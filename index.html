@@ -251,6 +251,48 @@ details.fs-card summary { cursor: pointer; font-family: var(--disp); font-size: 
   .fs-nav button { padding: 9px 11px; font-size: 14px; }
 }
 
+/* Gün seçici (Bugün / Yarın / 2 gün sonra) */
+.fs-gun { margin: 0 0 12px; }
+.fs-gun button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 7px 16px; line-height: 1.15; }
+.fs-gun button .g { font-family: var(--disp); font-size: 17px; font-weight: 700; }
+.fs-gun button .d { font-size: 12px; font-weight: 600; opacity: .75; }
+
+/* Favoriler listesi: güne göre gruplu satırlar */
+.fs-favlist { display: grid; gap: 18px; }
+.fs-favlist .fg { display: grid; gap: 8px; }
+.fs-favlist h3 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; margin: 0 0 2px; padding-bottom: 6px; border-bottom: 2px solid var(--gold); }
+.fs-favlist h3 .g { font-family: var(--disp); font-size: 22px; font-weight: 800; }
+.fs-favlist h3 .d { font-size: 14px; font-weight: 600; color: var(--color-fg-muted); }
+.fs-favlist h3 .n { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--color-fg-muted); }
+.fs-favlist .fr { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; padding: 10px 14px; border-radius: 12px; background: var(--color-panel); border: 1px solid var(--color-border-line); border-left: 4px solid var(--gold); }
+.fs-favlist .fr:hover { border-color: var(--gold); }
+.fs-favlist .fr.hit { border-left-color: var(--win); }
+.fs-favlist .fr.miss { border-left-color: var(--loss); }
+.fs-favlist .pc { display: grid; gap: 4px; }
+.fs-favlist .pc b { font-family: var(--disp); font-size: 26px; font-weight: 800; line-height: 1; color: var(--gold); font-variant-numeric: tabular-nums; }
+.fs-favlist .bar { display: block; height: 6px; border-radius: 3px; background: var(--color-border-line); overflow: hidden; }
+.fs-favlist .bar i { display: block; height: 100%; background: color-mix(in srgb, var(--gold) 55%, transparent); }
+.fs-favlist .bar i.md { background: var(--gold); }
+.fs-favlist .bar i.hi { background: var(--win); }
+.fs-favlist .who { display: grid; gap: 4px; min-width: 0; }
+.fs-favlist .nm { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; font-weight: 600; font-size: 14px; color: var(--color-fg-muted); }
+.fs-favlist .nm .fs-badge { width: 28px; height: 28px; font-size: 12px; border-width: 2px; }
+.fs-favlist .nm .n { font-family: var(--disp); font-size: 20px; font-weight: 700; color: var(--color-fg); }
+.fs-favlist .nm .rk { font-size: 13px; }
+.fs-favlist .nm .vs { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; padding: 1px 7px; border-radius: 999px; background: var(--ink); color: var(--gold); }
+.fs-favlist .sub { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 13px; font-weight: 600; color: var(--color-fg-muted); }
+.fs-favlist .sub .tm { font-family: var(--disp); font-weight: 700; color: var(--color-fg); }
+.fs-favlist .sub .st { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; }
+.fs-favlist .sub .st.live { background: var(--loss); color: #fff; }
+.fs-favlist .sub .st.done { background: var(--color-border-line); color: var(--color-fg); }
+.fs-favlist .end { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.fs-favlist .end .sc { font-family: var(--disp); font-size: 22px; font-weight: 800; padding: 2px 8px; border-radius: 6px; background: var(--ink); color: var(--gold); }
+.fs-favlist .end .od { font-size: 13px; font-weight: 700; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.fs-favlist .tag { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.fs-favlist .tag.ok { background: color-mix(in srgb, var(--win) 18%, transparent); color: var(--win); }
+.fs-favlist .tag.no { background: color-mix(in srgb, var(--loss) 16%, transparent); color: var(--loss); }
+@container (max-width: 560px) { .fs-favlist .fr { grid-template-columns: 64px minmax(0, 1fr); } .fs-favlist .end { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; } .fs-favlist .pc b { font-size: 21px; } }
+
 
 :root { --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 16px; --cds-gap-xl: 22px; --cds-pad-sm: 6px; --cds-pad-md: 10px; --cds-pad-lg: 18px;
   --cds-font-size-caption: 13px; --cds-font-size-body: 15px; --cds-font-size-heading: 22px; --cds-font-weight-medium: 600; --cds-chart-reference: #8a948e;
@@ -267,13 +309,14 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
 
 </style>
 </head>
-<body data-stamp="07.12.2026 22:46">
+<body data-stamp="07.12.2026 22:58">
 
 <div class="fs">
-  <p class="fs-snap">📦 Bu, panonun 07.12.2026 22:46 anındaki kopyasıdır; skorlar ve tablolar kendiliğinden güncellenmez. Güncel hali için yeni dosya iste.</p>
+  <p class="fs-snap">📦 Bu, panonun 07.12.2026 22:58 anındaki kopyasıdır; skorlar ve tablolar kendiliğinden güncellenmez. Güncel hali için yeni dosya iste.</p>
   <nav class="fs-nav" aria-label="Bölümler">
     <span class="brand">⚽ Futbol Panosu</span>
-    <button type="button" data-view="bugun">Bugün</button>
+    <button type="button" data-view="bugun">Maçlar</button>
+    <button type="button" data-view="favori">Favoriler</button>
     <button type="button" data-view="takim">Takım</button>
     <button type="button" data-view="kars">Karşılaştır</button>
     <button type="button" data-view="fikstur">Fikstür</button>
@@ -291,16 +334,24 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
       <div class="fs-pill"><p class="k">⚽ Gol / maç</p><p class="v" data-draw="mbg" data-source="ligort" data-field="gpm" data-row="0">—</p></div>
       <div class="fs-pill"><p class="k">📅 Oynanan maç</p><p class="v" data-draw="p-mac" data-source="ligort" data-field="matches" data-row="0">—</p></div>
     </div>
-    <p class="fs-fresh"><span class="fs-dot"></span>Bu kopyadaki veriler 07.12.2026 22:46 (TR saati) itibarıyla · son maç: <span data-draw="son-mac" data-source="guncel" data-field="last" data-row="0">—</span></p>
+    <p class="fs-fresh"><span class="fs-dot"></span>Bu kopyadaki veriler 07.12.2026 22:58 (TR saati) itibarıyla · son maç: <span data-draw="son-mac" data-source="guncel" data-field="last" data-row="0">—</span></p>
   </header>
 
   <section class="fs-card fs-anim" id="bugun" data-v="bugun">
-    <h2><span class="fs-ico">📅</span>Günün maçları <span class="fs-day" data-draw="bugun-gun" data-source="bugun" data-field="day" data-row="0">—</span><span class="fs-spacer"></span>
+    <h2><span class="fs-ico">📅</span>Maçlar <span class="fs-day" data-draw="bugun-gun" data-source="bugun" data-field="day" data-row="0">—</span><span class="fs-spacer"></span>
       <span class="fs-seg" role="group" aria-label="Sıralama"><button type="button" data-bsira="saat">Saat</button><button type="button" data-bsira="onem">Önem</button><button type="button" data-bsira="ust">2.5 üst</button><button type="button" data-bsira="fav">Favori</button></span>
     </h2>
-    <p class="fs-note">Tüm liglerden günün maçları, Türkiye saatiyle. Renkli çubuk bahis oranlarından hesaplanan 1 / X / 2 olasılığıdır; "2.5 üst" büyük yazı yine oranlardan, "sezonda" ise iki takımın bu sezonki maçlarında 2.5 üst bitenlerin ortalamasıdır. Bir maça tıklayınca Fikstür bölümünde ayrıntılı karşılaştırması açılır. İstatistiktir, kesin sonuç değildir; sakatlık ve kadro bilgisini içermez.</p>
+    <div class="fs-seg fs-gun" role="group" aria-label="Gün" data-draw="gun-sec" data-source="bugun"></div>
+    <p class="fs-note">Tüm liglerden bugünün, yarının ve 2 gün sonrasının maçları, Türkiye saatiyle. Renkli çubuk bahis oranlarından hesaplanan 1 / X / 2 olasılığıdır; "2.5 üst" büyük yazı yine oranlardan, "sezonda" ise iki takımın bu sezonki maçlarında 2.5 üst bitenlerin ortalamasıdır. Bir maça tıklayınca Fikstür bölümünde ayrıntılı karşılaştırması açılır. İstatistiktir, kesin sonuç değildir; sakatlık ve kadro bilgisini içermez.</p>
     <div class="fs-hls" data-draw="bugun-ozet" data-source="bugun"></div>
     <div class="fs-todaygrid" data-draw="bugun-kartlar" data-source="bugun"></div>
+  </section>
+
+  <section class="fs-card fs-anim" id="favoriler" data-v="favori">
+    <h2><span class="fs-ico">⭐</span>Favoriler <span class="fs-day">bugün · yarın · 2 gün sonra</span></h2>
+    <p class="fs-note">Önümüzdeki üç günün maçlarında bahis oranlarına göre kazanma şansı en az %50 olan takımlar, en güçlü favoriden başlayarak. Çubuk favorinin kazanma olasılığını, yanındaki sayı ortalama oranı gösterir. Biten maçlarda favorinin kazanıp kazanmadığı yazar. Bir satıra tıklayınca maçın ayrıntılı karşılaştırması açılır. İstatistiktir, kesin sonuç değildir.</p>
+    <div class="fs-hls" data-draw="favori-ozet" data-source="favoriler"></div>
+    <div class="fs-favlist" data-draw="favori-liste" data-source="favoriler"></div>
   </section>
 
   <section id="ligler" data-v="takim kars fikstur liderler tablo">
@@ -2659,76 +2710,89 @@ Süper Lig (Türkiye),2026-12-06,16:00,Trabzonspor,Corum,1.38,4.82,6.44,1.41,2.7
 Süper Lig (Türkiye),2026-12-07,17:00,Kasimpasa,Goztep,2.49,3.35,2.58,1.74,1.99
 </script>
 <script type="text/plain" id="d-skorlar">
-league,day,home,away,hg,ag,state,clock,kickoff,updated
-Süper Lig (Türkiye),2026-12-06,Erzurumspor,Kocaelispor,2,2,post,90'+5',2026-12-06T10:30:00Z,2026-12-07T19:46:24Z
-Süper Lig (Türkiye),2026-12-06,Besiktas,Samsunspor,6,2,post,90'+2',2026-12-06T13:00:00Z,2026-12-07T19:46:24Z
-Süper Lig (Türkiye),2026-12-06,Genclerbirligi,Eyupspor,0,0,post,90'+6',2026-12-06T13:00:00Z,2026-12-07T19:46:24Z
-Süper Lig (Türkiye),2026-12-06,Trabzonspor,Corum,3,0,post,90'+3',2026-12-06T16:00:00Z,2026-12-07T19:46:24Z
-Süper Lig (Türkiye),2026-12-07,Kasimpasa,Goztep,1,1,post,90'+3',2026-12-07T17:00:00Z,2026-12-07T19:46:24Z
-Premier League (İngiltere),2026-12-06,Everton,Fulham,2,2,post,90'+4',2026-12-06T14:00:00Z,2026-12-07T19:46:24Z
-Premier League (İngiltere),2026-12-06,Newcastle,Sunderland,0,1,post,90'+4',2026-12-06T14:00:00Z,2026-12-07T19:46:24Z
-Premier League (İngiltere),2026-12-06,Tottenham,Arsenal,1,1,post,90'+4',2026-12-06T16:30:00Z,2026-12-07T19:46:24Z
-Championship (İngiltere 2),2026-12-06,Burnley,Preston,1,1,post,90'+6',2026-12-06T12:00:00Z,2026-12-07T19:46:24Z
-Championship (İngiltere 2),2026-12-08,Blackburn,Norwich,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T19:46:24Z
-Championship (İngiltere 2),2026-12-08,Millwall,Sheffield United,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T19:46:24Z
-Championship (İngiltere 2),2026-12-08,QPR,Wolves,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T19:46:24Z
-Championship (İngiltere 2),2026-12-08,Swansea,Bolton,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T19:46:24Z
-Championship (İngiltere 2),2026-12-08,West Brom,Cardiff,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T19:46:24Z
-Championship (İngiltere 2),2026-12-08,Wrexham,Charlton,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T19:46:24Z
-Championship (İngiltere 2),2026-12-08,Birmingham,Watford,0,0,pre,0',2026-12-08T20:00:00Z,2026-12-07T19:46:24Z
-Championship (İngiltere 2),2026-12-08,West Ham,Middlesbrough,0,0,pre,0',2026-12-08T20:00:00Z,2026-12-07T19:46:24Z
-La Liga (İspanya),2026-12-06,Osasuna,Elche,2,0,post,90'+4',2026-12-06T13:00:00Z,2026-12-07T19:46:24Z
-La Liga (İspanya),2026-12-06,Ath Bilbao,Real Madrid,1,1,post,90'+5',2026-12-06T15:15:00Z,2026-12-07T19:46:24Z
-La Liga (İspanya),2026-12-06,Getafe,Valencia,0,3,post,90'+6',2026-12-06T17:30:00Z,2026-12-07T19:46:24Z
-La Liga (İspanya),2026-12-06,Ath Madrid,Betis,5,6,post,90'+10',2026-12-06T20:00:00Z,2026-12-07T19:46:24Z
-La Liga (İspanya),2026-12-07,Sevilla,Malaga,0,0,pre,0',2026-12-07T20:00:00Z,2026-12-07T19:46:24Z
-La Liga 2 (İspanya 2),2026-12-06,Celta B,Mallorca,0,1,post,90'+6',2026-12-06T13:00:00Z,2026-12-07T19:46:24Z
-La Liga 2 (İspanya 2),2026-12-06,Castellon,Almeria,2,0,post,90'+6',2026-12-06T15:15:00Z,2026-12-07T19:46:24Z
-La Liga 2 (İspanya 2),2026-12-06,Ceuta,Albacete,0,0,post,90'+4',2026-12-06T17:30:00Z,2026-12-07T19:46:24Z
-La Liga 2 (İspanya 2),2026-12-06,Sp Gijon,Granada,0,0,post,90'+8',2026-12-06T17:30:00Z,2026-12-07T19:46:24Z
-La Liga 2 (İspanya 2),2026-12-06,Girona,Valladolid,2,0,post,90'+6',2026-12-06T20:00:00Z,2026-12-07T19:46:24Z
-La Liga 2 (İspanya 2),2026-12-07,Burgos,Cadiz,4,3,post,90'+11',2026-12-07T15:15:00Z,2026-12-07T19:46:24Z
-La Liga 2 (İspanya 2),2026-12-07,Cordoba,Las Palmas,4,1,post,90'+9',2026-12-07T17:30:00Z,2026-12-07T19:46:24Z
-Serie A (İtalya),2026-12-06,Genoa,Torino,2,2,post,90'+4',2026-12-06T11:30:00Z,2026-12-07T19:46:24Z
-Serie A (İtalya),2026-12-06,Lazio,Atalanta,2,2,post,90'+8',2026-12-06T14:00:00Z,2026-12-07T19:46:24Z
-Serie A (İtalya),2026-12-06,Juventus,Udinese,4,0,post,90'+1',2026-12-06T17:00:00Z,2026-12-07T19:46:24Z
-Serie A (İtalya),2026-12-06,Milan,Parma,1,0,post,90'+6',2026-12-06T19:45:00Z,2026-12-07T19:46:24Z
-Serie A (İtalya),2026-12-07,Venezia,Sassuolo,2,1,post,90'+8',2026-12-07T17:30:00Z,2026-12-07T19:46:24Z
-Serie A (İtalya),2026-12-07,Fiorentina,Cagliari,0,0,pre,0',2026-12-07T19:45:00Z,2026-12-07T19:46:24Z
-Serie B (İtalya 2),2026-12-06,Cremonese,Catanzaro,1,1,post,90'+4',2026-12-06T14:00:00Z,2026-12-07T19:46:24Z
-Serie B (İtalya 2),2026-12-06,Avellino,Sudtirol,1,1,post,90'+7',2026-12-06T14:00:00Z,2026-12-07T19:46:24Z
-Serie B (İtalya 2),2026-12-06,Verona,Palermo,2,2,post,90'+3',2026-12-06T16:15:00Z,2026-12-07T19:46:24Z
-Serie B (İtalya 2),2026-12-06,Virtus Entella,Empoli,1,1,post,90'+5',2026-12-06T18:30:00Z,2026-12-07T19:46:24Z
-Serie B (İtalya 2),2026-12-08,Benevento,Padova,0,0,pre,0',2026-12-08T11:30:00Z,2026-12-07T19:46:24Z
-Serie B (İtalya 2),2026-12-08,Carrarese,Pisa,0,0,pre,0',2026-12-08T14:00:00Z,2026-12-07T19:46:24Z
-Serie B (İtalya 2),2026-12-08,Vicenza,Mantova,0,0,pre,0',2026-12-08T14:00:00Z,2026-12-07T19:46:24Z
-Serie B (İtalya 2),2026-12-08,Ascoli,Juve Stabia,0,0,pre,0',2026-12-08T16:15:00Z,2026-12-07T19:46:24Z
-Serie B (İtalya 2),2026-12-08,Sampdoria,Modena,0,0,pre,0',2026-12-08T18:30:00Z,2026-12-07T19:46:24Z
-Bundesliga (Almanya),2026-12-06,Schalke 04,Dortmund,0,1,post,90'+5',2026-12-06T14:30:00Z,2026-12-07T19:46:24Z
-Bundesliga (Almanya),2026-12-06,Elversberg,Stuttgart,5,2,post,90'+4',2026-12-06T16:30:00Z,2026-12-07T19:46:24Z
-2. Bundesliga (Almanya 2),2026-12-06,St Pauli,Heidenheim,2,1,post,90'+4',2026-12-06T12:30:00Z,2026-12-07T19:46:24Z
-2. Bundesliga (Almanya 2),2026-12-06,Darmstadt,Braunschweig,1,0,post,90'+4',2026-12-06T12:30:00Z,2026-12-07T19:46:24Z
-2. Bundesliga (Almanya 2),2026-12-06,Wolfsburg,Magdeburg,0,3,post,90'+4',2026-12-06T12:30:00Z,2026-12-07T19:46:24Z
-Ligue 1 (Fransa),2026-12-06,Troyes,Lyon,1,2,post,90'+5',2026-12-06T14:00:00Z,2026-12-07T19:46:24Z
-Ligue 1 (Fransa),2026-12-06,Rennes,Brest,4,3,post,90'+9',2026-12-06T16:15:00Z,2026-12-07T19:46:24Z
-Ligue 1 (Fransa),2026-12-06,Marseille,Nice,1,0,post,90'+9',2026-12-06T19:45:00Z,2026-12-07T19:46:24Z
-Ligue 2 (Fransa 2),2026-12-07,Rodez,Reims,0,0,in,1',2026-12-07T19:45:00Z,2026-12-07T19:46:24Z
-Eredivisie (Hollanda),2026-12-06,Heerenveen,Cambuur,2,1,post,90'+6',2026-12-06T11:15:00Z,2026-12-07T19:46:24Z
-Eredivisie (Hollanda),2026-12-06,Ajax,Utrecht,4,0,post,90'+2',2026-12-06T13:30:00Z,2026-12-07T19:46:24Z
-Eredivisie (Hollanda),2026-12-06,Go Ahead Eagles,Twente,3,2,post,90'+5',2026-12-06T13:30:00Z,2026-12-07T19:46:24Z
-Eredivisie (Hollanda),2026-12-06,Den Haag,Excelsior,0,0,ert,0',2026-12-06T15:45:00Z,2026-12-07T19:46:24Z
-Liga Portugal (Portekiz),2026-12-06,Estrela,Gil Vicente,1,0,post,90'+6',2026-12-06T15:30:00Z,2026-12-07T19:46:24Z
-Liga Portugal (Portekiz),2026-12-06,Rio Ave,Casa Pia,2,2,post,90'+5',2026-12-06T15:30:00Z,2026-12-07T19:46:24Z
-Liga Portugal (Portekiz),2026-12-06,Estoril,Guimaraes,0,0,post,90'+4',2026-12-06T18:00:00Z,2026-12-07T19:46:24Z
-Liga Portugal (Portekiz),2026-12-06,Famalicao,Academico Viseu,3,1,post,90'+6',2026-12-06T20:30:00Z,2026-12-07T19:46:24Z
-Liga Portugal (Portekiz),2026-12-07,Alverca,Moreirense,0,0,pre,0',2026-12-07T20:15:00Z,2026-12-07T19:46:24Z
-Premiership (İskoçya),2026-12-07,Hibernian,Rangers,0,0,pre,0',2026-12-07T20:00:00Z,2026-12-07T19:46:24Z
-Super League (Yunanistan),2026-12-06,Kalamata,Levadeiakos,3,1,post,90'+3',2026-12-06T13:00:00Z,2026-12-07T19:46:24Z
-Super League (Yunanistan),2026-12-06,Asteras Tripolis,Kifisia,1,4,post,90'+3',2026-12-06T14:00:00Z,2026-12-07T19:46:24Z
-Super League (Yunanistan),2026-12-06,Panathinaikos,Aris,2,0,post,90'+4',2026-12-06T15:30:00Z,2026-12-07T19:46:24Z
-Super League (Yunanistan),2026-12-06,OFI Crete,Iraklis,2,0,post,90'+4',2026-12-06T16:00:00Z,2026-12-07T19:46:24Z
-Super League (Yunanistan),2026-12-06,PAOK,Volos NFC,2,0,post,90'+5',2026-12-06T17:30:00Z,2026-12-07T19:46:24Z
-Super League (Yunanistan),2026-12-07,Panetolikos,Atromitos,2,1,post,90'+5',2026-12-07T17:00:00Z,2026-12-07T19:46:24Z
+league,day,home,away,hg,ag,state,clock,kickoff,updated,oh,od,oa,o25,u25
+Süper Lig (Türkiye),2026-12-06,Erzurumspor,Kocaelispor,2,2,post,90'+5',2026-12-06T10:30:00Z,2026-12-07T19:56:04Z,,,,,
+Süper Lig (Türkiye),2026-12-06,Besiktas,Samsunspor,6,2,post,90'+2',2026-12-06T13:00:00Z,2026-12-07T19:56:04Z,,,,,
+Süper Lig (Türkiye),2026-12-06,Genclerbirligi,Eyupspor,0,0,post,90'+6',2026-12-06T13:00:00Z,2026-12-07T19:56:04Z,,,,,
+Süper Lig (Türkiye),2026-12-06,Trabzonspor,Corum,3,0,post,90'+3',2026-12-06T16:00:00Z,2026-12-07T19:56:04Z,,,,,
+Süper Lig (Türkiye),2026-12-07,Kasimpasa,Goztep,1,1,post,90'+3',2026-12-07T17:00:00Z,2026-12-07T19:56:04Z,,,,,
+Premier League (İngiltere),2026-12-06,Everton,Fulham,2,2,post,90'+4',2026-12-06T14:00:00Z,2026-12-07T19:56:04Z,,,,,
+Premier League (İngiltere),2026-12-06,Newcastle,Sunderland,0,1,post,90'+4',2026-12-06T14:00:00Z,2026-12-07T19:56:04Z,,,,,
+Premier League (İngiltere),2026-12-06,Tottenham,Arsenal,1,1,post,90'+4',2026-12-06T16:30:00Z,2026-12-07T19:56:04Z,,,,,
+Championship (İngiltere 2),2026-12-06,Burnley,Preston,1,1,post,90'+6',2026-12-06T12:00:00Z,2026-12-07T19:56:04Z,,,,,
+Championship (İngiltere 2),2026-12-08,Blackburn,Norwich,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T19:56:04Z,3.30,3.75,2.10,1.71,2.10
+Championship (İngiltere 2),2026-12-08,Millwall,Sheffield United,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T19:56:04Z,2.45,3.40,2.85,1.91,1.87
+Championship (İngiltere 2),2026-12-08,QPR,Wolves,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T19:56:04Z,3.10,3.55,2.25,1.87,1.91
+Championship (İngiltere 2),2026-12-08,Swansea,Bolton,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T19:56:04Z,1.69,4.20,4.50,1.61,2.30
+Championship (İngiltere 2),2026-12-08,West Brom,Cardiff,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T19:56:04Z,1.67,4.30,4.70,,
+Championship (İngiltere 2),2026-12-08,Wrexham,Charlton,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T19:56:04Z,1.77,3.75,4.60,2.00,1.77
+Championship (İngiltere 2),2026-12-08,Birmingham,Watford,0,0,pre,0',2026-12-08T20:00:00Z,2026-12-07T19:56:04Z,1.49,4.60,6.50,1.67,2.20
+Championship (İngiltere 2),2026-12-08,West Ham,Middlesbrough,0,0,pre,0',2026-12-08T20:00:00Z,2026-12-07T19:56:04Z,2.30,3.75,2.85,1.59,2.35
+Championship (İngiltere 2),2026-12-09,Derby,Bristol City,0,0,pre,0',2026-12-09T19:45:00Z,2026-12-07T19:56:04Z,2.60,3.40,2.70,1.95,1.83
+Championship (İngiltere 2),2026-12-09,Lincoln,Stoke,0,0,pre,0',2026-12-09T19:45:00Z,2026-12-07T19:56:04Z,3.10,3.35,2.35,2.05,1.74
+Championship (İngiltere 2),2026-12-09,Preston,Portsmouth,0,0,pre,0',2026-12-09T19:45:00Z,2026-12-07T19:56:04Z,3.00,3.25,2.45,2.10,1.71
+Championship (İngiltere 2),2026-12-09,Southampton,Burnley,0,0,pre,0',2026-12-09T20:00:00Z,2026-12-07T19:56:04Z,1.67,4.30,4.70,,
+La Liga (İspanya),2026-12-06,Osasuna,Elche,2,0,post,90'+4',2026-12-06T13:00:00Z,2026-12-07T19:56:04Z,,,,,
+La Liga (İspanya),2026-12-06,Ath Bilbao,Real Madrid,1,1,post,90'+5',2026-12-06T15:15:00Z,2026-12-07T19:56:04Z,,,,,
+La Liga (İspanya),2026-12-06,Getafe,Valencia,0,3,post,90'+6',2026-12-06T17:30:00Z,2026-12-07T19:56:04Z,,,,,
+La Liga (İspanya),2026-12-06,Ath Madrid,Betis,5,6,post,90'+10',2026-12-06T20:00:00Z,2026-12-07T19:56:04Z,,,,,
+La Liga (İspanya),2026-12-07,Sevilla,Malaga,0,0,pre,0',2026-12-07T20:00:00Z,2026-12-07T19:56:04Z,1.45,4.60,7.00,1.65,2.25
+La Liga (İspanya),2026-12-09,Vallecano,Ath Bilbao,0,0,pre,0',2026-12-09T19:00:00Z,2026-12-07T19:56:04Z,3.05,3.25,2.40,2.10,1.74
+La Liga 2 (İspanya 2),2026-12-06,Celta B,Mallorca,0,1,post,90'+6',2026-12-06T13:00:00Z,2026-12-07T19:56:04Z,,,,,
+La Liga 2 (İspanya 2),2026-12-06,Castellon,Almeria,2,0,post,90'+6',2026-12-06T15:15:00Z,2026-12-07T19:56:04Z,,,,,
+La Liga 2 (İspanya 2),2026-12-06,Ceuta,Albacete,0,0,post,90'+4',2026-12-06T17:30:00Z,2026-12-07T19:56:04Z,,,,,
+La Liga 2 (İspanya 2),2026-12-06,Sp Gijon,Granada,0,0,post,90'+8',2026-12-06T17:30:00Z,2026-12-07T19:56:04Z,,,,,
+La Liga 2 (İspanya 2),2026-12-06,Girona,Valladolid,2,0,post,90'+6',2026-12-06T20:00:00Z,2026-12-07T19:56:04Z,,,,,
+La Liga 2 (İspanya 2),2026-12-07,Burgos,Cadiz,4,3,post,90'+11',2026-12-07T15:15:00Z,2026-12-07T19:56:04Z,,,,,
+La Liga 2 (İspanya 2),2026-12-07,Cordoba,Las Palmas,4,1,post,90'+9',2026-12-07T17:30:00Z,2026-12-07T19:56:04Z,,,,,
+La Liga 2 (İspanya 2),2026-12-09,Castellon,Eibar,0,0,pre,0',2026-12-09T20:00:00Z,2026-12-07T19:56:04Z,1.57,4.20,5.00,1.65,2.10
+La Liga 2 (İspanya 2),2026-12-09,Andorra,Mallorca,0,0,pre,0',2026-12-09T20:00:00Z,2026-12-07T19:56:04Z,2.40,3.25,2.90,2.00,1.74
+La Liga 2 (İspanya 2),2026-12-09,Granada,Tenerife,0,0,pre,0',2026-12-09T20:00:00Z,2026-12-07T19:56:04Z,1.95,3.35,3.95,2.15,1.65
+Serie A (İtalya),2026-12-06,Genoa,Torino,2,2,post,90'+4',2026-12-06T11:30:00Z,2026-12-07T19:56:04Z,,,,,
+Serie A (İtalya),2026-12-06,Lazio,Atalanta,2,2,post,90'+8',2026-12-06T14:00:00Z,2026-12-07T19:56:04Z,,,,,
+Serie A (İtalya),2026-12-06,Juventus,Udinese,4,0,post,90'+1',2026-12-06T17:00:00Z,2026-12-07T19:56:04Z,,,,,
+Serie A (İtalya),2026-12-06,Milan,Parma,1,0,post,90'+6',2026-12-06T19:45:00Z,2026-12-07T19:56:04Z,,,,,
+Serie A (İtalya),2026-12-07,Venezia,Sassuolo,2,1,post,90'+8',2026-12-07T17:30:00Z,2026-12-07T19:56:04Z,,,,,
+Serie A (İtalya),2026-12-07,Fiorentina,Cagliari,0,0,in,7',2026-12-07T19:45:00Z,2026-12-07T19:56:04Z,1.67,3.65,4.80,1.91,1.87
+Serie B (İtalya 2),2026-12-06,Cremonese,Catanzaro,1,1,post,90'+4',2026-12-06T14:00:00Z,2026-12-07T19:56:04Z,,,,,
+Serie B (İtalya 2),2026-12-06,Avellino,Sudtirol,1,1,post,90'+7',2026-12-06T14:00:00Z,2026-12-07T19:56:04Z,,,,,
+Serie B (İtalya 2),2026-12-06,Verona,Palermo,2,2,post,90'+3',2026-12-06T16:15:00Z,2026-12-07T19:56:04Z,,,,,
+Serie B (İtalya 2),2026-12-06,Virtus Entella,Empoli,1,1,post,90'+5',2026-12-06T18:30:00Z,2026-12-07T19:56:04Z,,,,,
+Serie B (İtalya 2),2026-12-08,Benevento,Padova,0,0,pre,0',2026-12-08T11:30:00Z,2026-12-07T19:56:04Z,1.48,4.40,6.50,1.77,2.00
+Serie B (İtalya 2),2026-12-08,Carrarese,Pisa,0,0,pre,0',2026-12-08T14:00:00Z,2026-12-07T19:56:04Z,2.80,3.20,2.60,1.95,1.80
+Serie B (İtalya 2),2026-12-08,Vicenza,Mantova,0,0,pre,0',2026-12-08T14:00:00Z,2026-12-07T19:56:04Z,3.35,3.55,2.10,1.80,1.95
+Serie B (İtalya 2),2026-12-08,Ascoli,Juve Stabia,0,0,pre,0',2026-12-08T16:15:00Z,2026-12-07T19:56:04Z,1.74,3.85,4.40,1.74,2.00
+Serie B (İtalya 2),2026-12-08,Sampdoria,Modena,0,0,pre,0',2026-12-08T18:30:00Z,2026-12-07T19:56:04Z,3.05,3.30,2.35,1.95,1.80
+Serie B (İtalya 2),2026-12-09,Verona,Avellino,0,0,pre,0',2026-12-09T18:00:00Z,2026-12-07T19:56:04Z,1.74,3.75,4.40,1.74,1.95
+Serie B (İtalya 2),2026-12-09,Arezzo,Cesena,0,0,pre,0',2026-12-09T19:00:00Z,2026-12-07T19:56:04Z,2.95,3.10,2.40,2.00,1.71
+Serie B (İtalya 2),2026-12-09,Catanzaro,Virtus Entella,0,0,pre,0',2026-12-09T19:00:00Z,2026-12-07T19:56:04Z,2.25,3.10,3.35,2.00,1.74
+Serie B (İtalya 2),2026-12-09,Empoli,Sudtirol,0,0,pre,0',2026-12-09T19:00:00Z,2026-12-07T19:56:04Z,2.45,3.15,2.85,2.00,1.74
+Serie B (İtalya 2),2026-12-09,Palermo,Cremonese,0,0,pre,0',2026-12-09T19:00:00Z,2026-12-07T19:56:04Z,1.87,3.70,3.80,1.69,2.05
+Bundesliga (Almanya),2026-12-06,Schalke 04,Dortmund,0,1,post,90'+5',2026-12-06T14:30:00Z,2026-12-07T19:56:04Z,,,,,
+Bundesliga (Almanya),2026-12-06,Elversberg,Stuttgart,5,2,post,90'+4',2026-12-06T16:30:00Z,2026-12-07T19:56:04Z,,,,,
+2. Bundesliga (Almanya 2),2026-12-06,St Pauli,Heidenheim,2,1,post,90'+4',2026-12-06T12:30:00Z,2026-12-07T19:56:04Z,,,,,
+2. Bundesliga (Almanya 2),2026-12-06,Darmstadt,Braunschweig,1,0,post,90'+4',2026-12-06T12:30:00Z,2026-12-07T19:56:04Z,,,,,
+2. Bundesliga (Almanya 2),2026-12-06,Wolfsburg,Magdeburg,0,3,post,90'+4',2026-12-06T12:30:00Z,2026-12-07T19:56:04Z,,,,,
+Ligue 1 (Fransa),2026-12-06,Troyes,Lyon,1,2,post,90'+5',2026-12-06T14:00:00Z,2026-12-07T19:56:04Z,,,,,
+Ligue 1 (Fransa),2026-12-06,Rennes,Brest,4,3,post,90'+9',2026-12-06T16:15:00Z,2026-12-07T19:56:04Z,,,,,
+Ligue 1 (Fransa),2026-12-06,Marseille,Nice,1,0,post,90'+9',2026-12-06T19:45:00Z,2026-12-07T19:56:04Z,,,,,
+Ligue 2 (Fransa 2),2026-12-07,Rodez,Reims,0,0,in,11',2026-12-07T19:45:00Z,2026-12-07T19:56:04Z,2.80,3.45,2.40,1.65,2.15
+Eredivisie (Hollanda),2026-12-06,Heerenveen,Cambuur,2,1,post,90'+6',2026-12-06T11:15:00Z,2026-12-07T19:56:04Z,,,,,
+Eredivisie (Hollanda),2026-12-06,Ajax,Utrecht,4,0,post,90'+2',2026-12-06T13:30:00Z,2026-12-07T19:56:04Z,,,,,
+Eredivisie (Hollanda),2026-12-06,Go Ahead Eagles,Twente,3,2,post,90'+5',2026-12-06T13:30:00Z,2026-12-07T19:56:04Z,,,,,
+Eredivisie (Hollanda),2026-12-06,Den Haag,Excelsior,0,0,ert,0',2026-12-06T15:45:00Z,2026-12-07T19:56:04Z,,,,,
+Liga Portugal (Portekiz),2026-12-06,Estrela,Gil Vicente,1,0,post,90'+6',2026-12-06T15:30:00Z,2026-12-07T19:56:04Z,,,,,
+Liga Portugal (Portekiz),2026-12-06,Rio Ave,Casa Pia,2,2,post,90'+5',2026-12-06T15:30:00Z,2026-12-07T19:56:04Z,,,,,
+Liga Portugal (Portekiz),2026-12-06,Estoril,Guimaraes,0,0,post,90'+4',2026-12-06T18:00:00Z,2026-12-07T19:56:04Z,,,,,
+Liga Portugal (Portekiz),2026-12-06,Famalicao,Academico Viseu,3,1,post,90'+6',2026-12-06T20:30:00Z,2026-12-07T19:56:04Z,,,,,
+Liga Portugal (Portekiz),2026-12-07,Alverca,Moreirense,0,0,pre,0',2026-12-07T20:15:00Z,2026-12-07T19:56:04Z,2.05,3.25,3.85,2.25,1.61
+Premiership (İskoçya),2026-12-07,Hibernian,Rangers,0,0,pre,0',2026-12-07T20:00:00Z,2026-12-07T19:56:04Z,5.25,4.30,1.57,1.61,2.25
+Super League (Yunanistan),2026-12-06,Kalamata,Levadeiakos,3,1,post,90'+3',2026-12-06T13:00:00Z,2026-12-07T19:56:04Z,,,,,
+Super League (Yunanistan),2026-12-06,Asteras Tripolis,Kifisia,1,4,post,90'+3',2026-12-06T14:00:00Z,2026-12-07T19:56:04Z,,,,,
+Super League (Yunanistan),2026-12-06,Panathinaikos,Aris,2,0,post,90'+4',2026-12-06T15:30:00Z,2026-12-07T19:56:04Z,,,,,
+Super League (Yunanistan),2026-12-06,OFI Crete,Iraklis,2,0,post,90'+4',2026-12-06T16:00:00Z,2026-12-07T19:56:04Z,,,,,
+Super League (Yunanistan),2026-12-06,PAOK,Volos NFC,2,0,post,90'+5',2026-12-06T17:30:00Z,2026-12-07T19:56:04Z,,,,,
+Super League (Yunanistan),2026-12-07,Panetolikos,Atromitos,2,1,post,90'+5',2026-12-07T17:00:00Z,2026-12-07T19:56:04Z,,,,,
 </script>
 
 <script>
@@ -2743,7 +2807,7 @@ Super League (Yunanistan),2026-12-07,Panetolikos,Atromitos,2,1,post,90'+5',2026-
   const KEY = 'futbol-panosu-kopya';
   const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch {} } };
   const base = { matches: csv('d-matches'), fixtures: csv('d-fixtures'), skorlar: csv('d-skorlar') };
-  let params = Object.assign({ league: 'Süper Lig (Türkiye)', team: '', mac: '', tablo: 'genel', rakip: '', ligmetrik: 'gpm', bugunsira: 'saat' }, store.get('params') || {});
+  let params = Object.assign({ league: 'Süper Lig (Türkiye)', team: '', mac: '', tablo: 'genel', rakip: '', ligmetrik: 'gpm', bugunsira: 'saat', gun: '0' }, store.get('params') || {});
   const calcs = {}, draws = {}, onData = [];
   let cache = {};
   const favRows = () => { const f = store.get('fav'); return f ? [f] : []; };
@@ -2806,6 +2870,14 @@ Super League (Yunanistan),2026-12-07,Panetolikos,Atromitos,2,1,post,90'+5',2026-
   }
   L._best = best;
   const ymd = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(d).replace(/-/g, '');
+  const dec = (v) => { const x = parseFloat(String(v || '').replace('+', '')); return x ? (x > 0 ? 1 + x / 100 : 1 + 100 / -x).toFixed(2) : ''; };
+  const oddsOf = (c) => {
+    const o = (c.odds && c.odds[0]) || {}, ml = o.moneyline || {}, pick = (d) => ((d && (d.close || d.open)) || {}).odds;
+    let r = { oh: dec(pick(ml.home)), od: dec(pick(ml.draw)), oa: dec(pick(ml.away)), o25: '', u25: '' };
+    if (!(r.oh && r.od && r.oa)) r = { oh: '', od: '', oa: '', o25: '', u25: '' };
+    if (o.overUnder === 2.5 && o.total) { const ov = dec(pick(o.total.over)), un = dec(pick(o.total.under)); if (ov && un) { r.o25 = ov; r.u25 = un; } }
+    return r;
+  };
   const ukParts = (ts) => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(ts).map((x) => [x.type, x.value])); return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` }; };
   const clock = (ts) => new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(ts);
 
@@ -2835,7 +2907,7 @@ Super League (Yunanistan),2026-12-07,Panetolikos,Atromitos,2,1,post,90'+5',2026-
           const st = e.status.type || {}, name = st.name || '';
           const state = /POSTPONED|CANCELED|ABANDONED|SUSPENDED/.test(name) ? 'ert' : st.state || '';
           const ts = Date.parse(e.date);
-          const row = { league: lg, day: ymd(ts), home: h, away: a, hg: side.home.score ?? '', ag: side.away.score ?? '', state, clock: e.status.displayClock || '', kickoff: e.date, updated: new Date().toISOString(), ts };
+          const row = { league: lg, day: ymd(ts), home: h, away: a, hg: side.home.score ?? '', ag: side.away.score ?? '', state, clock: e.status.displayClock || '', kickoff: e.date, updated: new Date().toISOString(), ts, ...oddsOf(c) };
           const old = events.get(e.id);
           if (!old || old.hg !== row.hg || old.ag !== row.ag || old.state !== row.state || old.clock !== row.clock) {
             changed = true;
@@ -2843,9 +2915,10 @@ Super League (Yunanistan),2026-12-07,Panetolikos,Atromitos,2,1,post,90'+5',2026-
             if (old && !first && state === 'post' && old.state === 'in') goals.push(`🏁 Maç bitti: ${h} ${row.hg}-${row.ag} ${a}`);
           }
           events.set(e.id, row);
-          if (!base.fixtures.some((f) => f.league === lg && f.home === h && f.away === a) && state !== 'ert' && ts > Date.now() - 2 * 864e5) {
-            const u = ukParts(ts); base.fixtures.push({ league: lg, date: u.date, time: u.time, home: h, away: a, oh: '', od: '', oa: '', o25: '', u25: '' }); changed = true;
-          }
+          const fx = base.fixtures.find((f) => f.league === lg && f.home === h && f.away === a);
+          if (!fx && state !== 'ert' && ts > Date.now() - 2 * 864e5) {
+            const u = ukParts(ts); base.fixtures.push({ league: lg, date: u.date, time: u.time, home: h, away: a, oh: row.oh, od: row.od, oa: row.oa, o25: row.o25, u25: row.u25, oddsSrc: 'espn' }); changed = true;
+          } else if (fx && !(+fx.oh > 0) && row.oh) { Object.assign(fx, { oh: row.oh, od: row.od, oa: row.oa, o25: row.o25, u25: row.u25, oddsSrc: 'espn' }); changed = true; }
         });
       });
       if (changed) {
@@ -2862,7 +2935,7 @@ Super League (Yunanistan),2026-12-07,Panetolikos,Atromitos,2,1,post,90'+5',2026-
       }
       first = false;
     }
-    const days = () => [-1, 0, 1].map((k) => ymd(Date.now() + k * 864e5));
+    const days = () => [-1, 0, 1, 2].map((k) => ymd(Date.now() + k * 864e5));
     async function tick() {
       try {
         const now = Date.now();
@@ -3208,55 +3281,74 @@ FS.skorOf = (map, f) => {
   return { hg: +s.hg, ag: +s.ag, state: s.state, clock: s.clock, scoreAt: s.updated };
 };
 
+// Fikstür dosyasında olmayan ama ESPN'de görünen maçları (yarın, 2 gün sonra) oranlarıyla ekler
+FS.allFx = (fixtures, skorlar) => {
+  const fx = fixtures.map((f) => ({ ...f, ...FS.trTime(f.date, f.time) }));
+  const at = new Map(fx.map((f) => [f.league + '|' + f.home + '|' + f.away, f]));
+  (skorlar || []).forEach((s) => {
+    if (!s.kickoff || s.state === 'ert') return;
+    const k = s.league + '|' + s.home + '|' + s.away, old = at.get(k);
+    const odds = { oh: s.oh || '', od: s.od || '', oa: s.oa || '', o25: s.o25 || '', u25: s.u25 || '' };
+    if (old) { if (!(+old.oh > 0) && +odds.oh > 0) Object.assign(old, odds, { oddsSrc: 'espn' }); return; }
+    const ts = Date.parse(s.kickoff);
+    if (!(ts > 0)) return;
+    const f = { league: s.league, home: s.home, away: s.away, ...odds, oddsSrc: 'espn', ts, day: FS.trDay(ts), clock: new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(ts) };
+    at.set(k, f); fx.push(f);
+  });
+  return fx;
+};
+FS.dayOf = (off) => FS.trDay(Date.now() + off * 864e5);
+// Bir günün tüm maçları: sıra, form, oranlardan olasılıklar, gol beklentisi, skor
+FS.dayRows = (fx, matches, sm, day) => {
+  const cache = {};
+  const rate = (L, fn) => (L.length ? (100 * L.filter(fn).length) / L.length : null);
+  const avg = (a, b) => (a == null || b == null ? null : Math.round((a + b) / 2));
+  const rows = fx.filter((f) => f.day === day).map((f) => {
+    if (!cache[f.league]) { const ms = FS.rows(matches, f.league); cache[f.league] = { ms, st: FS.table(ms, 'genel'), P: FS.persp(ms) }; }
+    const { ms, st, P } = cache[f.league];
+    const hr = st.find((r) => r.team === f.home), ar = st.find((r) => r.team === f.away);
+    const H = FS.side(ms, f.home), A = FS.side(ms, f.away), PH = P[f.home] || [], PA = P[f.away] || [];
+    const xH = FS.r1((H.gfpg + A.gapg) / 2), xA = FS.r1((A.gfpg + H.gapg) / 2);
+    const oh = +f.oh, od = +f.od, oa = +f.oa, ov = +f.o25, un = +f.u25;
+    const has = oh > 0 && od > 0 && oa > 0, s = has ? 1 / oh + 1 / od + 1 / oa : 1;
+    const hasO = ov > 0 && un > 0, so = hasO ? 1 / ov + 1 / un : 1;
+    const pH = has ? Math.round(100 / oh / s) : null, pA = has ? Math.round(100 / oa / s) : null, pD = has ? 100 - pH - pA : null;
+    const pO25 = hasO ? Math.round(100 / ov / so) : null;
+    const o25 = avg(rate(PH, (g) => g.gf + g.ga > 2), rate(PA, (g) => g.gf + g.ga > 2));
+    const btts = avg(rate(PH, (g) => g.gf > 0 && g.ga > 0), rate(PA, (g) => g.gf > 0 && g.ga > 0));
+    const L = FS.LEAGUES.find(([n]) => n === f.league) || [f.league, '⚽', f.league];
+    const res = FS.skorOf(sm, f);
+    if (res.state === 'post') {
+      const out = res.hg > res.ag ? '1' : res.hg < res.ag ? '2' : 'X';
+      const fav = has ? (pH >= pA && pH >= pD ? '1' : pA >= pD ? '2' : 'X') : null;
+      res.favHit = fav ? (fav === out ? 'evet' : 'hayır') : '';
+      res.overHit = res.hg + res.ag > 2 ? 'evet' : 'hayır';
+    } else { res.favHit = ''; res.overHit = ''; }
+    const xgT = FS.r1(xH + xA), tags = [];
+    let score = (L[3] === 2 ? 0 : 2) + (f.league === 'Süper Lig (Türkiye)' ? 3 : 0);
+    if (has && Math.max(pH, pA) >= 55) { tags.push('Net favori: ' + (pH > pA ? f.home : f.away)); score += 2; }
+    if ((pO25 != null && pO25 >= 58) || (pO25 == null && o25 >= 65 && xgT >= 3)) { tags.push('2.5 üst adayı'); score += 2; }
+    if (pO25 != null && pO25 <= 45 && o25 != null && o25 <= 50) { tags.push('2.5 alt adayı'); score += 1; }
+    if (btts != null && btts >= 65) tags.push('KG var eğilimi');
+    if (hr && ar && hr.rank <= 6 && ar.rank <= 6) { tags.push('Üst sıra maçı'); score += 3; }
+    if (hr && ar && st.length - Math.max(hr.rank, ar.rank) < 3 && Math.min(hr.rank, ar.rank) > st.length - 6) { tags.push('Düşme hattı'); score += 1; }
+    return {
+      key: f.home + ' - ' + f.away, league: f.league, flag: L[1], short: L[2] + (L[3] === 2 ? ' (2)' : ''), day, time: f.clock, ts: f.ts,
+      home: f.home, away: f.away, hRank: hr ? hr.rank : null, aRank: ar ? ar.rank : null, teams: st.length,
+      hForm: hr ? hr.form : '', aForm: ar ? ar.form : '', homeRec: H.homeRec, awayRec: A.awayRec,
+      pH, pD, pA, pO25, oh: has ? oh : null, oa: has ? oa : null, oddsSrc: f.oddsSrc || "", xgH: xH, xgA: xA, xgT, o25, btts, lean: FS.lean(H, A), tags: tags.join('|'), score, ...res,
+    };
+  });
+  return rows;
+};
+
 dash.calc('bugun', {
   inputs: ['fixtures', 'matches', 'skorlar'],
-  title: 'Bugünün maçları',
-  description: 'Tüm liglerde bugün (Türkiye saatiyle; bugün maç yoksa sıradaki gün) oynanacak maçlar: iki takımın sırası ve formu, bahis oranlarından hesaplanan 1/X/2 ve 2.5 üst olasılığı, gol beklentisi, iki takımın bu sezonki maçlarında 2.5 üst ve karşılıklı gol oranlarının ortalaması; başlamış maçların skoru ve biten maçlarda favorinin kazanıp kazanmadığı.',
+  title: 'Günün maçları',
+  description: 'Seçilen gün (bugün, yarın ya da 2 gün sonra; Türkiye saatiyle) tüm liglerde oynanacak maçlar: iki takımın sırası ve formu, bahis oranlarından hesaplanan 1/X/2 ve 2.5 üst olasılığı, gol beklentisi, iki takımın bu sezonki maçlarında 2.5 üst ve karşılıklı gol oranlarının ortalaması; başlamış maçların skoru ve biten maçlarda favorinin kazanıp kazanmadığı.',
   fn: (fixtures, matches, skorlar) => {
-    const sm = FS.skorMap(skorlar);
-    const fx = fixtures.map((f) => ({ ...f, ...FS.trTime(f.date, f.time) }));
-    const today = FS.trDay(Date.now());
-    const day = [...new Set(fx.map((f) => f.day))].filter((d) => d >= today).sort()[0];
-    if (!day) return [];
-    const cache = {};
-    const rate = (L, fn) => (L.length ? (100 * L.filter(fn).length) / L.length : null);
-    const avg = (a, b) => (a == null || b == null ? null : Math.round((a + b) / 2));
-    const rows = fx.filter((f) => f.day === day).map((f) => {
-      if (!cache[f.league]) { const ms = FS.rows(matches, f.league); cache[f.league] = { ms, st: FS.table(ms, 'genel'), P: FS.persp(ms) }; }
-      const { ms, st, P } = cache[f.league];
-      const hr = st.find((r) => r.team === f.home), ar = st.find((r) => r.team === f.away);
-      const H = FS.side(ms, f.home), A = FS.side(ms, f.away), PH = P[f.home] || [], PA = P[f.away] || [];
-      const xH = FS.r1((H.gfpg + A.gapg) / 2), xA = FS.r1((A.gfpg + H.gapg) / 2);
-      const oh = +f.oh, od = +f.od, oa = +f.oa, ov = +f.o25, un = +f.u25;
-      const has = oh > 0 && od > 0 && oa > 0, s = has ? 1 / oh + 1 / od + 1 / oa : 1;
-      const hasO = ov > 0 && un > 0, so = hasO ? 1 / ov + 1 / un : 1;
-      const pH = has ? Math.round(100 / oh / s) : null, pA = has ? Math.round(100 / oa / s) : null, pD = has ? 100 - pH - pA : null;
-      const pO25 = hasO ? Math.round(100 / ov / so) : null;
-      const o25 = avg(rate(PH, (g) => g.gf + g.ga > 2), rate(PA, (g) => g.gf + g.ga > 2));
-      const btts = avg(rate(PH, (g) => g.gf > 0 && g.ga > 0), rate(PA, (g) => g.gf > 0 && g.ga > 0));
-      const L = FS.LEAGUES.find(([n]) => n === f.league) || [f.league, '⚽', f.league];
-      const res = FS.skorOf(sm, f);
-      if (res.state === 'post') {
-        const out = res.hg > res.ag ? '1' : res.hg < res.ag ? '2' : 'X';
-        const fav = has ? (pH >= pA && pH >= pD ? '1' : pA >= pD ? '2' : 'X') : null;
-        res.favHit = fav ? (fav === out ? 'evet' : 'hayır') : '';
-        res.overHit = res.hg + res.ag > 2 ? 'evet' : 'hayır';
-      } else { res.favHit = ''; res.overHit = ''; }
-      const xgT = FS.r1(xH + xA), tags = [];
-      let score = (L[3] === 2 ? 0 : 2) + (f.league === 'Süper Lig (Türkiye)' ? 3 : 0);
-      if (has && Math.max(pH, pA) >= 55) { tags.push('Net favori: ' + (pH > pA ? f.home : f.away)); score += 2; }
-      if ((pO25 != null && pO25 >= 58) || (pO25 == null && o25 >= 65 && xgT >= 3)) { tags.push('2.5 üst adayı'); score += 2; }
-      if (pO25 != null && pO25 <= 45 && o25 != null && o25 <= 50) { tags.push('2.5 alt adayı'); score += 1; }
-      if (btts != null && btts >= 65) tags.push('KG var eğilimi');
-      if (hr && ar && hr.rank <= 6 && ar.rank <= 6) { tags.push('Üst sıra maçı'); score += 3; }
-      if (hr && ar && st.length - Math.max(hr.rank, ar.rank) < 3 && Math.min(hr.rank, ar.rank) > st.length - 6) { tags.push('Düşme hattı'); score += 1; }
-      return {
-        key: f.home + ' - ' + f.away, league: f.league, flag: L[1], short: L[2] + (L[3] === 2 ? ' (2)' : ''), day, time: f.clock, ts: f.ts,
-        home: f.home, away: f.away, hRank: hr ? hr.rank : null, aRank: ar ? ar.rank : null, teams: st.length,
-        hForm: hr ? hr.form : '', aForm: ar ? ar.form : '', homeRec: H.homeRec, awayRec: A.awayRec,
-        pH, pD, pA, pO25, xgH: xH, xgA: xA, xgT, o25, btts, lean: FS.lean(H, A), tags: tags.join('|'), score, ...res,
-      };
-    });
+    const off = Math.max(0, Math.min(2, +dash.params().gun || 0));
+    const rows = FS.dayRows(FS.allFx(fixtures, skorlar), matches, FS.skorMap(skorlar), FS.dayOf(off));
     const k = dash.params().bugunsira || 'saat';
     const by = {
       saat: (a, b) => a.ts - b.ts,
@@ -3265,6 +3357,30 @@ dash.calc('bugun', {
       fav: (a, b) => Math.max(b.pH ?? 0, b.pA ?? 0) - Math.max(a.pH ?? 0, a.pA ?? 0) || a.ts - b.ts,
     };
     return rows.sort(by[k] || by.saat);
+  },
+});
+
+dash.calc('favoriler', {
+  inputs: ['fixtures', 'matches', 'skorlar'],
+  title: 'Favoriler',
+  description: 'Bugün, yarın ve 2 gün sonra oynanacak maçlarda bahis oranlarına göre kazanma olasılığı en az %50 olan takımlar; güne göre ve olasılığa göre sıralı. Biten maçlarda favorinin kazanıp kazanmadığı da yazılır.',
+  fn: (fixtures, matches, skorlar) => {
+    const fx = FS.allFx(fixtures, skorlar), sm = FS.skorMap(skorlar), out = [];
+    [0, 1, 2].forEach((off) => {
+      const day = FS.dayOf(off);
+      FS.dayRows(fx, matches, sm, day).forEach((r) => {
+        if (r.pH == null || Math.max(r.pH, r.pA) < 50) return;
+        const h = r.pH >= r.pA;
+        out.push({
+          off, day, key: r.key, league: r.league, flag: r.flag, short: r.short, time: r.time, ts: r.ts,
+          fav: h ? r.home : r.away, opp: h ? r.away : r.home, side: h ? 'ev' : 'dep', favP: h ? r.pH : r.pA, pD: r.pD, oppP: h ? r.pA : r.pH,
+          odds: h ? r.oh : r.oa, favRank: h ? r.hRank : r.aRank, oppRank: h ? r.aRank : r.hRank, favForm: h ? r.hForm : r.aForm, pO25: r.pO25,
+          home: r.home, away: r.away, hg: r.hg, ag: r.ag, state: r.state, clock: r.clock,
+          favHit: r.state === 'post' ? ((h ? r.hg > r.ag : r.ag > r.hg) ? 'evet' : 'hayır') : '',
+        });
+      });
+    });
+    return out.sort((a, b) => a.off - b.off || b.favP - a.favP || a.ts - b.ts);
   },
 });
 
@@ -3680,12 +3796,25 @@ FS.status = (when, r, now) => {
   else if (now >= r.ts) when.append(FS.el('span', 'st live', '● Başladı'));
 };
 
+FS.GUNLER = ['Bugün', 'Yarın', '2 gün sonra'];
+FS.gun = () => Math.max(0, Math.min(2, +dash.params().gun || 0));
+FS.dayLbl = (d, o) => new Intl.DateTimeFormat('tr-TR', Object.assign({ day: 'numeric', month: 'long', weekday: 'long', timeZone: 'UTC' }, o || {})).format(new Date(d + 'T00:00:00Z'));
+
+dash.draw('gun-sec', (box) => {
+  const cur = FS.gun();
+  box.replaceChildren(...FS.GUNLER.map((t, i) => {
+    const b = FS.el('button', '');
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(i === cur));
+    b.append(FS.el('span', 'g', t), FS.el('span', 'd', FS.dayLbl(FS.dayOf(i), { month: 'short', weekday: 'short' })));
+    b.onclick = () => dash.setParams({ gun: String(i) });
+    return b;
+  }));
+});
+
 dash.draw('bugun-gun', (el) => {
-  const st = FS.state(el, 'bugun');
-  const d = FS.first('bugun', 'day');
-  if (st !== 'ok' || !d) { el.textContent = '—'; return; }
-  const lbl = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', weekday: 'long', timeZone: 'UTC' }).format(new Date(d + 'T00:00:00Z'));
-  el.textContent = (d === FS.trDay(Date.now()) ? 'Bugün · ' : 'Sıradaki gün · ') + lbl;
+  const i = FS.gun();
+  el.textContent = FS.GUNLER[i] + ' · ' + FS.dayLbl(FS.dayOf(i));
 });
 
 dash.draw('bugun-ozet', (box) => {
@@ -3711,7 +3840,7 @@ dash.draw('bugun-kartlar', (box) => {
   box.replaceChildren();
   FS.state(box, 'bugun');
   if (d.status !== 'ok') { if (d.status === 'error') FS.msg(box, 'fs-err', 'Bugünün maçları yüklenemedi.'); return; }
-  if (!d.data.length) { FS.msg(box, 'fs-note', 'Kaynakta önümüzdeki günler için maç yok.'); return; }
+  if (!d.data.length) { FS.msg(box, 'fs-note', FS.GUNLER[FS.gun()] + ' için takip edilen liglerde maç görünmüyor. Başka bir gün seç.'); return; }
   const now = Date.now(), pc = (v) => (v == null ? '—' : '%' + v);
   box.append(...d.data.map((r) => {
     const b = FS.el('button', 'fs-today');
@@ -3769,8 +3898,68 @@ dash.draw('bugun-kartlar', (box) => {
   }));
 });
 
+// Favoriler: üç günün en net favorileri
+dash.draw('favori-ozet', (box) => {
+  const d = dash.data('favoriler');
+  box.replaceChildren();
+  FS.state(box, 'favoriler');
+  if (d.status !== 'ok' || !d.data.length) return;
+  const rows = d.data;
+  const pill = (ico, k, v, s) => { const p = FS.el('div', 'fs-hl'); p.append(FS.el('span', 'ico', ico), FS.el('span', 'k', k), FS.el('span', 'v', v), FS.el('span', 's', s)); return p; };
+  box.append(pill('⭐', 'Favori sayısı', String(rows.length), FS.GUNLER.map((g, i) => `${g.toLowerCase()} ${rows.filter((r) => r.off === i).length}`).join(' · ')));
+  const top = [...rows].sort((a, b) => b.favP - a.favP)[0];
+  box.append(pill('💪', 'En güçlü favori', `${top.fav} %${top.favP}`, `${FS.GUNLER[top.off]} · ${top.opp} karşısında`));
+  const dep = rows.filter((r) => r.side === 'dep').sort((a, b) => b.favP - a.favP)[0];
+  if (dep) box.append(pill('✈️', 'Deplasmanda en güçlü', `${dep.fav} %${dep.favP}`, `${FS.GUNLER[dep.off]} · ${dep.opp} deplasmanı`));
+  const done = rows.filter((r) => r.favHit);
+  if (done.length) box.append(pill('✅', 'Biten maçlarda', `${done.filter((r) => r.favHit === 'evet').length} / ${done.length}`, 'favori kazandı'));
+});
+
+dash.draw('favori-liste', (box) => {
+  const d = dash.data('favoriler');
+  box.replaceChildren();
+  FS.state(box, 'favoriler');
+  if (d.status !== 'ok') { if (d.status === 'error') FS.msg(box, 'fs-err', 'Favoriler yüklenemedi.'); return; }
+  if (!d.data.length) { FS.msg(box, 'fs-note', 'Önümüzdeki üç günde oranı belli olan net favori yok.'); return; }
+  const now = Date.now();
+  [0, 1, 2].forEach((off) => {
+    const rows = d.data.filter((r) => r.off === off);
+    const g = FS.el('div', 'fg');
+    const h = FS.el('h3', '');
+    h.append(FS.el('span', 'g', FS.GUNLER[off]), FS.el('span', 'd', FS.dayLbl(FS.dayOf(off))), FS.el('span', 'n', rows.length ? rows.length + ' favori' : 'favori yok'));
+    g.append(h);
+    rows.forEach((r) => {
+      const b = FS.el('button', 'fr' + (r.favHit === 'evet' ? ' hit' : r.favHit === 'hayır' ? ' miss' : ''));
+      b.type = 'button';
+      b.title = 'Bu maçın ayrıntılı karşılaştırmasını aç';
+      const pct = FS.el('div', 'pc');
+      const bar = FS.el('span', 'bar'), fill = FS.el('i');
+      fill.style.width = r.favP + '%';
+      fill.className = r.favP >= 65 ? 'hi' : r.favP >= 55 ? 'md' : '';
+      bar.append(fill);
+      pct.append(FS.el('b', '', '%' + r.favP), bar);
+      const who = FS.el('div', 'who');
+      const nm = FS.el('div', 'nm');
+      nm.append(FS.badgeEl(r.fav), FS.el('span', 'n', r.fav), FS.el('span', 'rk', r.favRank ? r.favRank + '.' : ''), FS.el('span', 'vs', r.side === 'ev' ? 'evinde' : 'deplasmanda'), FS.el('span', 'op', r.opp + (r.oppRank ? ` (${r.oppRank}.)` : '')));
+      const sub = FS.el('div', 'sub');
+      sub.append(FS.el('span', 'lg', `${r.flag} ${r.short}`), FS.el('span', 'tm', r.time));
+      if (r.favForm) sub.append(FS.chips(r.favForm, true));
+      FS.status(sub, r, now);
+      who.append(nm, sub);
+      const end = FS.el('div', 'end');
+      if (r.hg != null) end.append(FS.el('span', 'sc', `${r.hg}-${r.ag}`));
+      if (r.favHit) end.append(FS.el('span', 'tag ' + (r.favHit === 'evet' ? 'ok' : 'no'), r.favHit === 'evet' ? '✓ Kazandı' : '✗ Kazanamadı'));
+      else end.append(FS.el('span', 'od', r.odds ? 'oran ' + (+r.odds).toFixed(2).replace('.', ',') : ''));
+      b.append(pct, who, end);
+      b.onclick = () => { dash.setParams({ league: r.league, team: r.home, mac: r.key, rakip: null }); FS.go('fikstur'); };
+      g.append(b);
+    });
+    box.append(g);
+  });
+});
+
 // Menü: sayfa bölümlere ayrılır, aynı anda bir bölüm görünür
-FS.VIEWS = ['bugun', 'takim', 'kars', 'fikstur', 'liderler', 'tablo', 'ligler'];
+FS.VIEWS = ['bugun', 'favori', 'takim', 'kars', 'fikstur', 'liderler', 'tablo', 'ligler'];
 FS.go = (v, scroll) => {
   if (!FS.VIEWS.includes(v)) v = 'bugun';
   FS.view = v;
