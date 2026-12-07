@@ -234,6 +234,23 @@ details.fs-card summary { cursor: pointer; font-family: var(--disp); font-size: 
 .fs-live { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--draw) 22%, transparent); color: var(--color-fg); }
 .fs-live.on { background: var(--loss); color: #fff; }
 
+/* Menü ve bölümler */
+.fs-nav { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 4px; padding: 7px; border-radius: 16px; background: rgba(4,10,28,.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.12); overflow-x: auto; scrollbar-width: none; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.fs-nav::-webkit-scrollbar { display: none; }
+.fs-nav .brand { font-family: var(--disp); font-weight: 800; font-size: 21px; color: #fff; padding: 0 12px 0 8px; white-space: nowrap; margin-right: auto; }
+.fs-nav button { font: inherit; font-size: 15px; font-weight: 600; color: rgba(255,255,255,.78); background: transparent; border: 0; padding: 10px 14px; border-radius: 11px; cursor: pointer; white-space: nowrap; min-height: 42px; }
+.fs-nav button:hover { background: rgba(255,255,255,.09); color: #fff; }
+.fs-nav button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.fs-nav button[aria-current="page"] { background: var(--gold); color: var(--ink); }
+.fs.tabs [data-v]:not(.on) { display: none; }
+.fs-hero { padding: clamp(18px, 2.4vw, 28px); }
+.fs-hero h1 { font-size: clamp(30px, 4.2vw, 46px); max-width: none; }
+.fs-pills { margin-top: 14px; }
+@container (max-width: 760px) {
+  .fs-nav .brand { display: none; }
+  .fs-nav button { padding: 9px 11px; font-size: 14px; }
+}
+
 
 :root { --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 16px; --cds-gap-xl: 22px; --cds-pad-sm: 6px; --cds-pad-md: 10px; --cds-pad-lg: 18px;
   --cds-font-size-caption: 13px; --cds-font-size-body: 15px; --cds-font-size-heading: 22px; --cds-font-weight-medium: 600; --cds-chart-reference: #8a948e;
@@ -250,10 +267,21 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
 
 </style>
 </head>
-<body data-stamp="07.12.2026 22:42">
+<body data-stamp="07.12.2026 22:46">
 
 <div class="fs">
-  <p class="fs-snap">📦 Bu, panonun 07.12.2026 22:42 anındaki kopyasıdır; skorlar ve tablolar kendiliğinden güncellenmez. Güncel hali için yeni dosya iste.</p>
+  <p class="fs-snap">📦 Bu, panonun 07.12.2026 22:46 anındaki kopyasıdır; skorlar ve tablolar kendiliğinden güncellenmez. Güncel hali için yeni dosya iste.</p>
+  <nav class="fs-nav" aria-label="Bölümler">
+    <span class="brand">⚽ Futbol Panosu</span>
+    <button type="button" data-view="bugun">Bugün</button>
+    <button type="button" data-view="takim">Takım</button>
+    <button type="button" data-view="kars">Karşılaştır</button>
+    <button type="button" data-view="fikstur">Fikstür</button>
+    <button type="button" data-view="liderler">Liderler</button>
+    <button type="button" data-view="tablo">Puan durumu</button>
+    <button type="button" data-view="ligler">Ligler</button>
+  </nav>
+
   <header class="fs-hero fs-anim" id="baslik">
     <div class="fs-row"><p class="fs-kicker">⚽ 2026-27 sezonu · 17 lig</p><span class="fs-spacer"></span><button type="button" class="fs-btn" data-draw="tema-btn">—</button></div>
     <h1>Avrupa Futbol İstatistikleri</h1>
@@ -263,23 +291,23 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
       <div class="fs-pill"><p class="k">⚽ Gol / maç</p><p class="v" data-draw="mbg" data-source="ligort" data-field="gpm" data-row="0">—</p></div>
       <div class="fs-pill"><p class="k">📅 Oynanan maç</p><p class="v" data-draw="p-mac" data-source="ligort" data-field="matches" data-row="0">—</p></div>
     </div>
-    <p class="fs-fresh"><span class="fs-dot"></span>Bu kopyadaki veriler 07.12.2026 22:42 (TR saati) itibarıyla · son maç: <span data-draw="son-mac" data-source="guncel" data-field="last" data-row="0">—</span></p>
+    <p class="fs-fresh"><span class="fs-dot"></span>Bu kopyadaki veriler 07.12.2026 22:46 (TR saati) itibarıyla · son maç: <span data-draw="son-mac" data-source="guncel" data-field="last" data-row="0">—</span></p>
   </header>
 
-  <section class="fs-card fs-anim" id="bugun">
+  <section class="fs-card fs-anim" id="bugun" data-v="bugun">
     <h2><span class="fs-ico">📅</span>Günün maçları <span class="fs-day" data-draw="bugun-gun" data-source="bugun" data-field="day" data-row="0">—</span><span class="fs-spacer"></span>
       <span class="fs-seg" role="group" aria-label="Sıralama"><button type="button" data-bsira="saat">Saat</button><button type="button" data-bsira="onem">Önem</button><button type="button" data-bsira="ust">2.5 üst</button><button type="button" data-bsira="fav">Favori</button></span>
     </h2>
-    <p class="fs-note">Tüm liglerden günün maçları, Türkiye saatiyle. Renkli çubuk bahis oranlarından hesaplanan 1 / X / 2 olasılığıdır; "2.5 üst" büyük yazı yine oranlardan, "sezonda" ise iki takımın bu sezonki maçlarında 2.5 üst bitenlerin ortalamasıdır. Bir maça tıklayınca aşağıda ayrıntılı karşılaştırması açılır. İstatistiktir, kesin sonuç değildir; sakatlık ve kadro bilgisini içermez.</p>
+    <p class="fs-note">Tüm liglerden günün maçları, Türkiye saatiyle. Renkli çubuk bahis oranlarından hesaplanan 1 / X / 2 olasılığıdır; "2.5 üst" büyük yazı yine oranlardan, "sezonda" ise iki takımın bu sezonki maçlarında 2.5 üst bitenlerin ortalamasıdır. Bir maça tıklayınca Fikstür bölümünde ayrıntılı karşılaştırması açılır. İstatistiktir, kesin sonuç değildir; sakatlık ve kadro bilgisini içermez.</p>
     <div class="fs-hls" data-draw="bugun-ozet" data-source="bugun"></div>
     <div class="fs-todaygrid" data-draw="bugun-kartlar" data-source="bugun"></div>
   </section>
 
-  <section id="ligler">
+  <section id="ligler" data-v="takim kars fikstur liderler tablo">
     <div class="fs-chips" data-draw="lig-sec" data-source="matches" role="group" aria-label="Lig"></div>
   </section>
 
-  <section id="takim" class="fs-anim">
+  <section id="takim" class="fs-anim" data-v="takim">
     <div class="fs-teamhead">
       <span class="fs-badge" data-draw="t-badge"></span>
       <div>
@@ -300,7 +328,7 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
     </div>
   </section>
 
-  <div class="fs-grid2">
+  <div class="fs-grid2" data-v="takim">
     <section class="fs-card" id="mac-mac">
       <h2><span class="fs-ico">📈</span>Maç maç goller</h2>
       <p class="fs-legend"><span><i style="background: var(--win)"></i>Atılan</span><span><i style="background: var(--loss)"></i>Yenilen</span><span>· alttaki noktalar: maç sonucu</span></p>
@@ -313,13 +341,13 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
     </section>
   </div>
 
-  <section class="fs-card" id="gidisat">
+  <section class="fs-card" id="gidisat" data-v="takim">
     <h2><span class="fs-ico">📉</span>Puan gidişatı</h2>
     <p class="fs-note">Her maçtan sonraki toplam puan: seçili takım (kalın çizgi), lig lideri ve aşağıdaki karşılaştırmada seçtiğin ikinci takım.</p>
     <div class="fs-chart" data-draw="gidisat-grafik" data-source="gidisat"></div>
   </section>
 
-  <section class="fs-card" id="ikili">
+  <section class="fs-card" id="ikili" data-v="kars">
     <h2><span class="fs-ico">🆚</span>İki takımı karşılaştır<span class="fs-spacer"></span><select class="dash-select" data-draw="rakip-sec" aria-label="Karşılaştırılacak takım" data-source="standings"></select></h2>
     <div class="fs-vs">
       <div class="tm"><span class="fs-badge lg" data-draw="ik-b1"></span><span class="nm" data-draw="ik-a" data-source="ikili" data-field="aTeam" data-row="0">—</span><span class="rec"><span data-draw="ik-ar" data-source="ikili" data-field="aRank" data-row="0">—</span>. sıra</span></div>
@@ -329,7 +357,7 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
     <div class="fs-chart" data-draw="ikili-grafik" data-source="ikili"></div>
   </section>
 
-  <section class="fs-card" id="fikstur">
+  <section class="fs-card" id="fikstur" data-v="fikstur">
     <h2><span class="fs-ico">🗓️</span>Fikstüre göre karşılaştırma</h2>
     <p class="fs-note">Sıradaki maçlar. Bir maça tıklayınca iki takım aşağıda yan yana karşılaştırılır. Eğilim tahmin değil, basit bir kuraldır: iki takımın bu sezonki maç başına puanı karşılaştırılır, ev sahibine 0,3 puan avantaj verilir; fark 0,4'ten büyükse o takım öne çıkar.</p>
     <div class="fs-fxgrid" data-draw="fx-kartlar" data-source="fikstur"></div>
@@ -346,23 +374,23 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
     </div>
   </section>
 
-  <section class="fs-card" id="liderler">
+  <section class="fs-card" id="liderler" data-v="liderler">
     <h2><span class="fs-ico">🥇</span>Lig liderleri</h2>
-    <p class="fs-note">Her kategoride ilk 5 takım. Bir takıma tıklayınca o takım seçilir.</p>
+    <p class="fs-note">Her kategoride ilk 5 takım. Bir takıma tıklayınca o takımın sayfası açılır.</p>
     <div class="fs-leaders" data-draw="liderler-kartlar" data-source="liderler"></div>
   </section>
 
-  <section class="fs-card" id="surprizler">
+  <section class="fs-card" id="surprizler" data-v="liderler">
     <h2><span class="fs-ico">🤯</span>Haftanın sürprizleri</h2>
     <p class="fs-note">Verideki son 7 günde, bugünkü puan durumunda en az 5 sıra aşağıdaki takımın kazandığı maçlar.</p>
     <div class="fs-surp" data-draw="surpriz-liste" data-source="surpriz"></div>
   </section>
 
-  <section class="fs-card" id="puan-durumu">
+  <section class="fs-card" id="puan-durumu" data-v="tablo">
     <h2><span class="fs-ico">🏆</span>Puan durumu<span class="fs-spacer"></span>
       <span class="fs-seg" role="group" aria-label="Tablo görünümü"><button type="button" data-mode="genel">Genel</button><button type="button" data-mode="ev">İç saha</button><button type="button" data-mode="dep">Deplasman</button><button type="button" data-mode="son5">Son 5</button><button type="button" data-mode="son10">Son 10</button></span>
     </h2>
-    <p class="fs-note">"Son 5" ve "Son 10" her takımın yalnızca son maçlarını sayar: kimin formda olduğunu gösterir. Bir satıra tıklayınca o takımın istatistikleri açılır.</p>
+    <p class="fs-note">"Son 5" ve "Son 10" her takımın yalnızca son maçlarını sayar: kimin formda olduğunu gösterir. Bir satıra tıklayınca o takımın sayfası açılır.</p>
     <div class="fs-tablewrap">
       <table class="fs-table" data-source="tablo" data-row-key="team">
         <thead><tr><th data-field="rank">#</th><th data-field="team">Takım</th><th data-field="p">O</th><th data-field="w">G</th><th data-field="d">B</th><th data-field="l">M</th><th data-field="gf">AG</th><th data-field="ga">YG</th><th data-field="gd">Av</th><th data-field="pts">P</th><th data-field="form">Form</th></tr></thead>
@@ -372,7 +400,7 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
     <p class="fs-zones"><span><i style="background: var(--win)"></i>İlk 4</span><span><i style="background: var(--loss)"></i>Son 3</span></p>
   </section>
 
-  <section class="fs-card" id="lig-karsilastirma">
+  <section class="fs-card" id="lig-karsilastirma" data-v="ligler">
     <h2><span class="fs-ico">🌍</span>Ligleri karşılaştır<span class="fs-spacer"></span>
       <select class="dash-select" id="lig-metrik" aria-label="Ölçüt"><option value="gpm">Gol / maç</option><option value="cardpm">Kart / maç</option><option value="corpm">Korner / maç</option><option value="shpm">Şut / maç</option><option value="homewin">Ev sahibi galibiyeti %</option><option value="draws">Beraberlik %</option></select>
     </h2>
@@ -380,7 +408,7 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
     <div class="fs-chart" data-draw="ligler-grafik" data-source="ligler"></div>
   </section>
 
-  <details class="fs-card" id="notlar">
+  <details class="fs-card" id="notlar" data-v="ligler">
     <summary>Veri ve tanımlar</summary>
     <p class="fs-note">Maç sonuçları, istatistikler ve fikstür football-data.co.uk'nın 2026-27 sezonu dosyalarından alınır ve her gün otomatik yenilenir. Kapsam: Süper Lig; İngiltere, İspanya, İtalya, Almanya, Fransa ve İskoçya'nın 1. ve 2. ligleri; Hollanda, Portekiz, Belçika ve Yunanistan'ın 1. ligleri. Puan durumu sonuçlardan hesaplanır: galibiyet 3, beraberlik 1 puan; eşitlikte averaj, sonra atılan gol. Puan silme gibi cezaları bilmez. Şampiyonlar Ligi bu kaynakta olmadığı için panoda yok. Kaynak yalnızca bu haftanın fikstürünü yayımladığı için "sıradaki rakip" tek maça bakar; "rakiplerin ortalama sırası" oynanan maçlardaki rakiplerin bugünkü sırasıdır. Favori takım ve gece teması yalnızca senin için kaydedilir. "Günün maçları" bölümündeki olasılıklar football-data.co.uk'nın yayımladığı ortalama bahis oranlarından, bahis payı çıkarılarak hesaplanır; maç saatleri İngiltere saatinden Türkiye saatine çevrilir. Takım rozetleri resmi logo değildir; takım adından üretilen renk ve baş harflerdir.</p>
   </details>
@@ -2632,75 +2660,75 @@ Süper Lig (Türkiye),2026-12-07,17:00,Kasimpasa,Goztep,2.49,3.35,2.58,1.74,1.99
 </script>
 <script type="text/plain" id="d-skorlar">
 league,day,home,away,hg,ag,state,clock,kickoff,updated
-Süper Lig (Türkiye),2026-12-06,Erzurumspor,Kocaelispor,2,2,post,90'+5',2026-12-06T10:30:00Z,2026-12-07T19:42:54Z
-Süper Lig (Türkiye),2026-12-06,Besiktas,Samsunspor,6,2,post,90'+2',2026-12-06T13:00:00Z,2026-12-07T19:42:54Z
-Süper Lig (Türkiye),2026-12-06,Genclerbirligi,Eyupspor,0,0,post,90'+6',2026-12-06T13:00:00Z,2026-12-07T19:42:54Z
-Süper Lig (Türkiye),2026-12-06,Trabzonspor,Corum,3,0,post,90'+3',2026-12-06T16:00:00Z,2026-12-07T19:42:54Z
-Süper Lig (Türkiye),2026-12-07,Kasimpasa,Goztep,1,1,post,90'+3',2026-12-07T17:00:00Z,2026-12-07T19:42:54Z
-Premier League (İngiltere),2026-12-06,Everton,Fulham,2,2,post,90'+4',2026-12-06T14:00:00Z,2026-12-07T19:42:54Z
-Premier League (İngiltere),2026-12-06,Newcastle,Sunderland,0,1,post,90'+4',2026-12-06T14:00:00Z,2026-12-07T19:42:54Z
-Premier League (İngiltere),2026-12-06,Tottenham,Arsenal,1,1,post,90'+4',2026-12-06T16:30:00Z,2026-12-07T19:42:54Z
-Championship (İngiltere 2),2026-12-06,Burnley,Preston,1,1,post,90'+6',2026-12-06T12:00:00Z,2026-12-07T19:42:54Z
-Championship (İngiltere 2),2026-12-08,Blackburn,Norwich,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T19:42:54Z
-Championship (İngiltere 2),2026-12-08,Millwall,Sheffield United,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T19:42:54Z
-Championship (İngiltere 2),2026-12-08,QPR,Wolves,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T19:42:54Z
-Championship (İngiltere 2),2026-12-08,Swansea,Bolton,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T19:42:54Z
-Championship (İngiltere 2),2026-12-08,West Brom,Cardiff,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T19:42:54Z
-Championship (İngiltere 2),2026-12-08,Wrexham,Charlton,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T19:42:54Z
-Championship (İngiltere 2),2026-12-08,Birmingham,Watford,0,0,pre,0',2026-12-08T20:00:00Z,2026-12-07T19:42:54Z
-Championship (İngiltere 2),2026-12-08,West Ham,Middlesbrough,0,0,pre,0',2026-12-08T20:00:00Z,2026-12-07T19:42:54Z
-La Liga (İspanya),2026-12-06,Osasuna,Elche,2,0,post,90'+4',2026-12-06T13:00:00Z,2026-12-07T19:42:54Z
-La Liga (İspanya),2026-12-06,Ath Bilbao,Real Madrid,1,1,post,90'+5',2026-12-06T15:15:00Z,2026-12-07T19:42:54Z
-La Liga (İspanya),2026-12-06,Getafe,Valencia,0,3,post,90'+6',2026-12-06T17:30:00Z,2026-12-07T19:42:54Z
-La Liga (İspanya),2026-12-06,Ath Madrid,Betis,5,6,post,90'+10',2026-12-06T20:00:00Z,2026-12-07T19:42:54Z
-La Liga (İspanya),2026-12-07,Sevilla,Malaga,0,0,pre,0',2026-12-07T20:00:00Z,2026-12-07T19:42:54Z
-La Liga 2 (İspanya 2),2026-12-06,Celta B,Mallorca,0,1,post,90'+6',2026-12-06T13:00:00Z,2026-12-07T19:42:54Z
-La Liga 2 (İspanya 2),2026-12-06,Castellon,Almeria,2,0,post,90'+6',2026-12-06T15:15:00Z,2026-12-07T19:42:54Z
-La Liga 2 (İspanya 2),2026-12-06,Ceuta,Albacete,0,0,post,90'+4',2026-12-06T17:30:00Z,2026-12-07T19:42:54Z
-La Liga 2 (İspanya 2),2026-12-06,Sp Gijon,Granada,0,0,post,90'+8',2026-12-06T17:30:00Z,2026-12-07T19:42:54Z
-La Liga 2 (İspanya 2),2026-12-06,Girona,Valladolid,2,0,post,90'+6',2026-12-06T20:00:00Z,2026-12-07T19:42:54Z
-La Liga 2 (İspanya 2),2026-12-07,Burgos,Cadiz,4,3,post,90'+11',2026-12-07T15:15:00Z,2026-12-07T19:42:54Z
-La Liga 2 (İspanya 2),2026-12-07,Cordoba,Las Palmas,4,1,post,90'+9',2026-12-07T17:30:00Z,2026-12-07T19:42:54Z
-Serie A (İtalya),2026-12-06,Genoa,Torino,2,2,post,90'+4',2026-12-06T11:30:00Z,2026-12-07T19:42:54Z
-Serie A (İtalya),2026-12-06,Lazio,Atalanta,2,2,post,90'+8',2026-12-06T14:00:00Z,2026-12-07T19:42:54Z
-Serie A (İtalya),2026-12-06,Juventus,Udinese,4,0,post,90'+1',2026-12-06T17:00:00Z,2026-12-07T19:42:54Z
-Serie A (İtalya),2026-12-06,Milan,Parma,1,0,post,90'+6',2026-12-06T19:45:00Z,2026-12-07T19:42:54Z
-Serie A (İtalya),2026-12-07,Venezia,Sassuolo,2,1,post,90'+8',2026-12-07T17:30:00Z,2026-12-07T19:42:54Z
-Serie A (İtalya),2026-12-07,Fiorentina,Cagliari,0,0,pre,0',2026-12-07T19:45:00Z,2026-12-07T19:42:54Z
-Serie B (İtalya 2),2026-12-06,Cremonese,Catanzaro,1,1,post,90'+4',2026-12-06T14:00:00Z,2026-12-07T19:42:54Z
-Serie B (İtalya 2),2026-12-06,Avellino,Sudtirol,1,1,post,90'+7',2026-12-06T14:00:00Z,2026-12-07T19:42:54Z
-Serie B (İtalya 2),2026-12-06,Verona,Palermo,2,2,post,90'+3',2026-12-06T16:15:00Z,2026-12-07T19:42:54Z
-Serie B (İtalya 2),2026-12-06,Virtus Entella,Empoli,1,1,post,90'+5',2026-12-06T18:30:00Z,2026-12-07T19:42:54Z
-Serie B (İtalya 2),2026-12-08,Benevento,Padova,0,0,pre,0',2026-12-08T11:30:00Z,2026-12-07T19:42:54Z
-Serie B (İtalya 2),2026-12-08,Carrarese,Pisa,0,0,pre,0',2026-12-08T14:00:00Z,2026-12-07T19:42:54Z
-Serie B (İtalya 2),2026-12-08,Vicenza,Mantova,0,0,pre,0',2026-12-08T14:00:00Z,2026-12-07T19:42:54Z
-Serie B (İtalya 2),2026-12-08,Ascoli,Juve Stabia,0,0,pre,0',2026-12-08T16:15:00Z,2026-12-07T19:42:54Z
-Serie B (İtalya 2),2026-12-08,Sampdoria,Modena,0,0,pre,0',2026-12-08T18:30:00Z,2026-12-07T19:42:54Z
-Bundesliga (Almanya),2026-12-06,Schalke 04,Dortmund,0,1,post,90'+5',2026-12-06T14:30:00Z,2026-12-07T19:42:54Z
-Bundesliga (Almanya),2026-12-06,Elversberg,Stuttgart,5,2,post,90'+4',2026-12-06T16:30:00Z,2026-12-07T19:42:54Z
-2. Bundesliga (Almanya 2),2026-12-06,St Pauli,Heidenheim,2,1,post,90'+4',2026-12-06T12:30:00Z,2026-12-07T19:42:54Z
-2. Bundesliga (Almanya 2),2026-12-06,Darmstadt,Braunschweig,1,0,post,90'+4',2026-12-06T12:30:00Z,2026-12-07T19:42:54Z
-2. Bundesliga (Almanya 2),2026-12-06,Wolfsburg,Magdeburg,0,3,post,90'+4',2026-12-06T12:30:00Z,2026-12-07T19:42:54Z
-Ligue 1 (Fransa),2026-12-06,Troyes,Lyon,1,2,post,90'+5',2026-12-06T14:00:00Z,2026-12-07T19:42:54Z
-Ligue 1 (Fransa),2026-12-06,Rennes,Brest,4,3,post,90'+9',2026-12-06T16:15:00Z,2026-12-07T19:42:54Z
-Ligue 1 (Fransa),2026-12-06,Marseille,Nice,1,0,post,90'+9',2026-12-06T19:45:00Z,2026-12-07T19:42:54Z
-Ligue 2 (Fransa 2),2026-12-07,Rodez,Reims,0,0,pre,0',2026-12-07T19:45:00Z,2026-12-07T19:42:54Z
-Eredivisie (Hollanda),2026-12-06,Heerenveen,Cambuur,2,1,post,90'+6',2026-12-06T11:15:00Z,2026-12-07T19:42:54Z
-Eredivisie (Hollanda),2026-12-06,Ajax,Utrecht,4,0,post,90'+2',2026-12-06T13:30:00Z,2026-12-07T19:42:54Z
-Eredivisie (Hollanda),2026-12-06,Go Ahead Eagles,Twente,3,2,post,90'+5',2026-12-06T13:30:00Z,2026-12-07T19:42:54Z
-Eredivisie (Hollanda),2026-12-06,Den Haag,Excelsior,0,0,ert,0',2026-12-06T15:45:00Z,2026-12-07T19:42:54Z
-Liga Portugal (Portekiz),2026-12-06,Estrela,Gil Vicente,1,0,post,90'+6',2026-12-06T15:30:00Z,2026-12-07T19:42:54Z
-Liga Portugal (Portekiz),2026-12-06,Rio Ave,Casa Pia,2,2,post,90'+5',2026-12-06T15:30:00Z,2026-12-07T19:42:54Z
-Liga Portugal (Portekiz),2026-12-06,Estoril,Guimaraes,0,0,post,90'+4',2026-12-06T18:00:00Z,2026-12-07T19:42:54Z
-Liga Portugal (Portekiz),2026-12-06,Famalicao,Academico Viseu,3,1,post,90'+6',2026-12-06T20:30:00Z,2026-12-07T19:42:54Z
-Liga Portugal (Portekiz),2026-12-07,Alverca,Moreirense,0,0,pre,0',2026-12-07T20:15:00Z,2026-12-07T19:42:54Z
-Premiership (İskoçya),2026-12-07,Hibernian,Rangers,0,0,pre,0',2026-12-07T20:00:00Z,2026-12-07T19:42:54Z
-Super League (Yunanistan),2026-12-06,Kalamata,Levadeiakos,3,1,post,90'+3',2026-12-06T13:00:00Z,2026-12-07T19:42:54Z
-Super League (Yunanistan),2026-12-06,Asteras Tripolis,Kifisia,1,4,post,90'+3',2026-12-06T14:00:00Z,2026-12-07T19:42:54Z
-Super League (Yunanistan),2026-12-06,Panathinaikos,Aris,2,0,post,90'+4',2026-12-06T15:30:00Z,2026-12-07T19:42:54Z
-Super League (Yunanistan),2026-12-06,OFI Crete,Iraklis,2,0,post,90'+4',2026-12-06T16:00:00Z,2026-12-07T19:42:54Z
-Super League (Yunanistan),2026-12-06,PAOK,Volos NFC,2,0,post,90'+5',2026-12-06T17:30:00Z,2026-12-07T19:42:54Z
-Super League (Yunanistan),2026-12-07,Panetolikos,Atromitos,2,1,post,90'+5',2026-12-07T17:00:00Z,2026-12-07T19:42:54Z
+Süper Lig (Türkiye),2026-12-06,Erzurumspor,Kocaelispor,2,2,post,90'+5',2026-12-06T10:30:00Z,2026-12-07T19:46:24Z
+Süper Lig (Türkiye),2026-12-06,Besiktas,Samsunspor,6,2,post,90'+2',2026-12-06T13:00:00Z,2026-12-07T19:46:24Z
+Süper Lig (Türkiye),2026-12-06,Genclerbirligi,Eyupspor,0,0,post,90'+6',2026-12-06T13:00:00Z,2026-12-07T19:46:24Z
+Süper Lig (Türkiye),2026-12-06,Trabzonspor,Corum,3,0,post,90'+3',2026-12-06T16:00:00Z,2026-12-07T19:46:24Z
+Süper Lig (Türkiye),2026-12-07,Kasimpasa,Goztep,1,1,post,90'+3',2026-12-07T17:00:00Z,2026-12-07T19:46:24Z
+Premier League (İngiltere),2026-12-06,Everton,Fulham,2,2,post,90'+4',2026-12-06T14:00:00Z,2026-12-07T19:46:24Z
+Premier League (İngiltere),2026-12-06,Newcastle,Sunderland,0,1,post,90'+4',2026-12-06T14:00:00Z,2026-12-07T19:46:24Z
+Premier League (İngiltere),2026-12-06,Tottenham,Arsenal,1,1,post,90'+4',2026-12-06T16:30:00Z,2026-12-07T19:46:24Z
+Championship (İngiltere 2),2026-12-06,Burnley,Preston,1,1,post,90'+6',2026-12-06T12:00:00Z,2026-12-07T19:46:24Z
+Championship (İngiltere 2),2026-12-08,Blackburn,Norwich,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T19:46:24Z
+Championship (İngiltere 2),2026-12-08,Millwall,Sheffield United,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T19:46:24Z
+Championship (İngiltere 2),2026-12-08,QPR,Wolves,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T19:46:24Z
+Championship (İngiltere 2),2026-12-08,Swansea,Bolton,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T19:46:24Z
+Championship (İngiltere 2),2026-12-08,West Brom,Cardiff,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T19:46:24Z
+Championship (İngiltere 2),2026-12-08,Wrexham,Charlton,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T19:46:24Z
+Championship (İngiltere 2),2026-12-08,Birmingham,Watford,0,0,pre,0',2026-12-08T20:00:00Z,2026-12-07T19:46:24Z
+Championship (İngiltere 2),2026-12-08,West Ham,Middlesbrough,0,0,pre,0',2026-12-08T20:00:00Z,2026-12-07T19:46:24Z
+La Liga (İspanya),2026-12-06,Osasuna,Elche,2,0,post,90'+4',2026-12-06T13:00:00Z,2026-12-07T19:46:24Z
+La Liga (İspanya),2026-12-06,Ath Bilbao,Real Madrid,1,1,post,90'+5',2026-12-06T15:15:00Z,2026-12-07T19:46:24Z
+La Liga (İspanya),2026-12-06,Getafe,Valencia,0,3,post,90'+6',2026-12-06T17:30:00Z,2026-12-07T19:46:24Z
+La Liga (İspanya),2026-12-06,Ath Madrid,Betis,5,6,post,90'+10',2026-12-06T20:00:00Z,2026-12-07T19:46:24Z
+La Liga (İspanya),2026-12-07,Sevilla,Malaga,0,0,pre,0',2026-12-07T20:00:00Z,2026-12-07T19:46:24Z
+La Liga 2 (İspanya 2),2026-12-06,Celta B,Mallorca,0,1,post,90'+6',2026-12-06T13:00:00Z,2026-12-07T19:46:24Z
+La Liga 2 (İspanya 2),2026-12-06,Castellon,Almeria,2,0,post,90'+6',2026-12-06T15:15:00Z,2026-12-07T19:46:24Z
+La Liga 2 (İspanya 2),2026-12-06,Ceuta,Albacete,0,0,post,90'+4',2026-12-06T17:30:00Z,2026-12-07T19:46:24Z
+La Liga 2 (İspanya 2),2026-12-06,Sp Gijon,Granada,0,0,post,90'+8',2026-12-06T17:30:00Z,2026-12-07T19:46:24Z
+La Liga 2 (İspanya 2),2026-12-06,Girona,Valladolid,2,0,post,90'+6',2026-12-06T20:00:00Z,2026-12-07T19:46:24Z
+La Liga 2 (İspanya 2),2026-12-07,Burgos,Cadiz,4,3,post,90'+11',2026-12-07T15:15:00Z,2026-12-07T19:46:24Z
+La Liga 2 (İspanya 2),2026-12-07,Cordoba,Las Palmas,4,1,post,90'+9',2026-12-07T17:30:00Z,2026-12-07T19:46:24Z
+Serie A (İtalya),2026-12-06,Genoa,Torino,2,2,post,90'+4',2026-12-06T11:30:00Z,2026-12-07T19:46:24Z
+Serie A (İtalya),2026-12-06,Lazio,Atalanta,2,2,post,90'+8',2026-12-06T14:00:00Z,2026-12-07T19:46:24Z
+Serie A (İtalya),2026-12-06,Juventus,Udinese,4,0,post,90'+1',2026-12-06T17:00:00Z,2026-12-07T19:46:24Z
+Serie A (İtalya),2026-12-06,Milan,Parma,1,0,post,90'+6',2026-12-06T19:45:00Z,2026-12-07T19:46:24Z
+Serie A (İtalya),2026-12-07,Venezia,Sassuolo,2,1,post,90'+8',2026-12-07T17:30:00Z,2026-12-07T19:46:24Z
+Serie A (İtalya),2026-12-07,Fiorentina,Cagliari,0,0,pre,0',2026-12-07T19:45:00Z,2026-12-07T19:46:24Z
+Serie B (İtalya 2),2026-12-06,Cremonese,Catanzaro,1,1,post,90'+4',2026-12-06T14:00:00Z,2026-12-07T19:46:24Z
+Serie B (İtalya 2),2026-12-06,Avellino,Sudtirol,1,1,post,90'+7',2026-12-06T14:00:00Z,2026-12-07T19:46:24Z
+Serie B (İtalya 2),2026-12-06,Verona,Palermo,2,2,post,90'+3',2026-12-06T16:15:00Z,2026-12-07T19:46:24Z
+Serie B (İtalya 2),2026-12-06,Virtus Entella,Empoli,1,1,post,90'+5',2026-12-06T18:30:00Z,2026-12-07T19:46:24Z
+Serie B (İtalya 2),2026-12-08,Benevento,Padova,0,0,pre,0',2026-12-08T11:30:00Z,2026-12-07T19:46:24Z
+Serie B (İtalya 2),2026-12-08,Carrarese,Pisa,0,0,pre,0',2026-12-08T14:00:00Z,2026-12-07T19:46:24Z
+Serie B (İtalya 2),2026-12-08,Vicenza,Mantova,0,0,pre,0',2026-12-08T14:00:00Z,2026-12-07T19:46:24Z
+Serie B (İtalya 2),2026-12-08,Ascoli,Juve Stabia,0,0,pre,0',2026-12-08T16:15:00Z,2026-12-07T19:46:24Z
+Serie B (İtalya 2),2026-12-08,Sampdoria,Modena,0,0,pre,0',2026-12-08T18:30:00Z,2026-12-07T19:46:24Z
+Bundesliga (Almanya),2026-12-06,Schalke 04,Dortmund,0,1,post,90'+5',2026-12-06T14:30:00Z,2026-12-07T19:46:24Z
+Bundesliga (Almanya),2026-12-06,Elversberg,Stuttgart,5,2,post,90'+4',2026-12-06T16:30:00Z,2026-12-07T19:46:24Z
+2. Bundesliga (Almanya 2),2026-12-06,St Pauli,Heidenheim,2,1,post,90'+4',2026-12-06T12:30:00Z,2026-12-07T19:46:24Z
+2. Bundesliga (Almanya 2),2026-12-06,Darmstadt,Braunschweig,1,0,post,90'+4',2026-12-06T12:30:00Z,2026-12-07T19:46:24Z
+2. Bundesliga (Almanya 2),2026-12-06,Wolfsburg,Magdeburg,0,3,post,90'+4',2026-12-06T12:30:00Z,2026-12-07T19:46:24Z
+Ligue 1 (Fransa),2026-12-06,Troyes,Lyon,1,2,post,90'+5',2026-12-06T14:00:00Z,2026-12-07T19:46:24Z
+Ligue 1 (Fransa),2026-12-06,Rennes,Brest,4,3,post,90'+9',2026-12-06T16:15:00Z,2026-12-07T19:46:24Z
+Ligue 1 (Fransa),2026-12-06,Marseille,Nice,1,0,post,90'+9',2026-12-06T19:45:00Z,2026-12-07T19:46:24Z
+Ligue 2 (Fransa 2),2026-12-07,Rodez,Reims,0,0,in,1',2026-12-07T19:45:00Z,2026-12-07T19:46:24Z
+Eredivisie (Hollanda),2026-12-06,Heerenveen,Cambuur,2,1,post,90'+6',2026-12-06T11:15:00Z,2026-12-07T19:46:24Z
+Eredivisie (Hollanda),2026-12-06,Ajax,Utrecht,4,0,post,90'+2',2026-12-06T13:30:00Z,2026-12-07T19:46:24Z
+Eredivisie (Hollanda),2026-12-06,Go Ahead Eagles,Twente,3,2,post,90'+5',2026-12-06T13:30:00Z,2026-12-07T19:46:24Z
+Eredivisie (Hollanda),2026-12-06,Den Haag,Excelsior,0,0,ert,0',2026-12-06T15:45:00Z,2026-12-07T19:46:24Z
+Liga Portugal (Portekiz),2026-12-06,Estrela,Gil Vicente,1,0,post,90'+6',2026-12-06T15:30:00Z,2026-12-07T19:46:24Z
+Liga Portugal (Portekiz),2026-12-06,Rio Ave,Casa Pia,2,2,post,90'+5',2026-12-06T15:30:00Z,2026-12-07T19:46:24Z
+Liga Portugal (Portekiz),2026-12-06,Estoril,Guimaraes,0,0,post,90'+4',2026-12-06T18:00:00Z,2026-12-07T19:46:24Z
+Liga Portugal (Portekiz),2026-12-06,Famalicao,Academico Viseu,3,1,post,90'+6',2026-12-06T20:30:00Z,2026-12-07T19:46:24Z
+Liga Portugal (Portekiz),2026-12-07,Alverca,Moreirense,0,0,pre,0',2026-12-07T20:15:00Z,2026-12-07T19:46:24Z
+Premiership (İskoçya),2026-12-07,Hibernian,Rangers,0,0,pre,0',2026-12-07T20:00:00Z,2026-12-07T19:46:24Z
+Super League (Yunanistan),2026-12-06,Kalamata,Levadeiakos,3,1,post,90'+3',2026-12-06T13:00:00Z,2026-12-07T19:46:24Z
+Super League (Yunanistan),2026-12-06,Asteras Tripolis,Kifisia,1,4,post,90'+3',2026-12-06T14:00:00Z,2026-12-07T19:46:24Z
+Super League (Yunanistan),2026-12-06,Panathinaikos,Aris,2,0,post,90'+4',2026-12-06T15:30:00Z,2026-12-07T19:46:24Z
+Super League (Yunanistan),2026-12-06,OFI Crete,Iraklis,2,0,post,90'+4',2026-12-06T16:00:00Z,2026-12-07T19:46:24Z
+Super League (Yunanistan),2026-12-06,PAOK,Volos NFC,2,0,post,90'+5',2026-12-06T17:30:00Z,2026-12-07T19:46:24Z
+Super League (Yunanistan),2026-12-07,Panetolikos,Atromitos,2,1,post,90'+5',2026-12-07T17:00:00Z,2026-12-07T19:46:24Z
 </script>
 
 <script>
@@ -3567,7 +3595,7 @@ dash.draw('liderler-kartlar', (box) => {
     list.forEach((r) => {
       const row = FS.el('div', 'fs-lrow');
       row.append(FS.el('span', 'pos', r.pos), FS.badgeEl(r.team), FS.el('span', '', r.team), FS.el('span', 'val', fmt(r.value)));
-      row.onclick = () => dash.setParams({ team: r.team, mac: null });
+      row.onclick = () => { dash.setParams({ team: r.team, mac: null }); FS.go('takim'); };
       c.append(row);
     });
     return c;
@@ -3633,7 +3661,7 @@ dash.draw('tablo', (tb) => {
     nm.append(FS.badgeEl(r.team), FS.el('span', '', r.team));
     td(nm);
     td(r.p); td(r.w); td(r.d); td(r.l); td(r.gf); td(r.ga); td(r.gd); td(r.pts, 'pts'); td(FS.chips(r.form, true));
-    tr.onclick = () => dash.setParams({ team: r.team, mac: null });
+    tr.onclick = () => { dash.setParams({ team: r.team, mac: null }); FS.go('takim'); };
     return tr;
   }));
 });
@@ -3735,11 +3763,27 @@ dash.draw('bugun-kartlar', (box) => {
     if (r.tags) { const tg = FS.el('div', 'tags'); r.tags.split('|').forEach((t) => tg.append(FS.el('span', 'tag' + (t.startsWith('2.5 üst') ? ' hot' : t.startsWith('2.5 alt') ? ' cold' : ''), t))); b.append(tg); }
     b.onclick = () => {
       dash.setParams({ league: r.league, team: r.home, mac: r.key, rakip: null });
-      setTimeout(() => document.querySelectorAll('#fikstur').forEach((s) => s.scrollIntoView({ behavior: 'smooth', block: 'start' })), 60);
+      FS.go('fikstur');
     };
     return b;
   }));
 });
+
+// Menü: sayfa bölümlere ayrılır, aynı anda bir bölüm görünür
+FS.VIEWS = ['bugun', 'takim', 'kars', 'fikstur', 'liderler', 'tablo', 'ligler'];
+FS.go = (v, scroll) => {
+  if (!FS.VIEWS.includes(v)) v = 'bugun';
+  FS.view = v;
+  document.querySelectorAll('.fs').forEach((r) => r.classList.add('tabs'));
+  document.querySelectorAll('[data-v]').forEach((el) => el.classList.toggle('on', el.dataset.v.split(' ').includes(v)));
+  document.querySelectorAll('.fs-nav [data-view]').forEach((b) => b.setAttribute('aria-current', b.dataset.view === v ? 'page' : 'false'));
+  try { if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v); } catch {}
+  ['mac-grafik', 'kars-grafik', 'gidisat-grafik', 'ikili-grafik', 'fx-grafik', 'ligler-grafik'].forEach((n) => dash.draw(n));
+  if (scroll !== false) document.querySelectorAll('.fs-nav').forEach((n) => { if (n.getBoundingClientRect().top < 0 || window.scrollY > n.offsetTop) window.scrollTo({ top: n.offsetTop, behavior: 'smooth' }); });
+};
+document.querySelectorAll('.fs-nav [data-view]').forEach((b) => b.addEventListener('click', () => FS.go(b.dataset.view)));
+window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (FS.VIEWS.includes(v) && v !== FS.view) FS.go(v, false); });
+FS.go(location.hash.slice(1), false);
 
 </script>
 </body>
