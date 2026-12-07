@@ -561,6 +561,13 @@ details.fs-card summary { cursor: pointer; font-family: var(--disp); font-size: 
 .fs-pn .tags .tag { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--color-panel); border: 1px solid var(--color-border-line); }
 .fs-pn .dis { margin: 0; font-size: 11.5px; color: var(--color-fg-muted); }
 
+/* Canlı kart: maç öncesi fikirler (şu an tutanlar yeşil, tutmayanlar kırmızı) */
+.fs-fk.pre li.ok { border-left-color: var(--win); }
+.fs-fk.pre li.no { border-left-color: var(--loss); }
+.fs-fk.pre li .st { font-weight: 700; }
+.fs-fk.pre li.ok .st { color: var(--win); }
+.fs-fk.pre li.no .st { color: var(--loss); }
+
 
 :root { --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 16px; --cds-gap-xl: 22px; --cds-pad-sm: 6px; --cds-pad-md: 10px; --cds-pad-lg: 18px;
   --cds-font-size-caption: 13px; --cds-font-size-body: 15px; --cds-font-size-heading: 22px; --cds-font-weight-medium: 600; --cds-chart-reference: #8a948e;
@@ -577,10 +584,10 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
 
 </style>
 </head>
-<body data-stamp="08.12.2026 00:17">
+<body data-stamp="08.12.2026 00:21">
 
 <div class="fs">
-  <p class="fs-snap">📦 Bu, panonun 08.12.2026 00:17 anındaki kopyasıdır; skorlar ve tablolar kendiliğinden güncellenmez. Güncel hali için yeni dosya iste.</p>
+  <p class="fs-snap">📦 Bu, panonun 08.12.2026 00:21 anındaki kopyasıdır; skorlar ve tablolar kendiliğinden güncellenmez. Güncel hali için yeni dosya iste.</p>
   <nav class="fs-nav" aria-label="Bölümler">
     <span class="brand">⚽ Çok Ekstra Futbol</span>
     <button type="button" data-view="bugun">Maçlar</button>
@@ -604,7 +611,7 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
       <div class="fs-pill"><p class="k">⚽ Gol / maç</p><p class="v" data-draw="mbg" data-source="ligort" data-field="gpm" data-row="0">—</p></div>
       <div class="fs-pill"><p class="k">📅 Oynanan maç</p><p class="v" data-draw="p-mac" data-source="ligort" data-field="matches" data-row="0">—</p></div>
     </div>
-    <p class="fs-fresh"><span class="fs-dot"></span>Bu kopyadaki veriler 08.12.2026 00:17 (TR saati) itibarıyla · son maç: <span data-draw="son-mac" data-source="guncel" data-field="last" data-row="0">—</span></p>
+    <p class="fs-fresh"><span class="fs-dot"></span>Bu kopyadaki veriler 08.12.2026 00:21 (TR saati) itibarıyla · son maç: <span data-draw="son-mac" data-source="guncel" data-field="last" data-row="0">—</span></p>
     </div>
     <aside class="hero-r" data-draw="hero-canli" data-source="canli" aria-label="Canlı skorlar"></aside>
   </header>
@@ -5091,6 +5098,28 @@ FS.preNow = (r) => {
   b.append(FS.el('p', 'dis', 'Yeşil: maç öncesi düşünce şu an tutuyor; kırmızı: tutmuyor. "Bu gidişle" mevcut tempo ile maç öncesi beklentinin karışımıdır.'));
   return b;
 };
+// Maç öncesi fikirler: oranlar, gol / korner / kart beklentisi, form; her biri için şu an tutuyor mu
+FS.preIdeas = (r) => {
+  const b = FS.el('div', 'fs-fk pre');
+  b.append(FS.el('div', 'hd', '🔮 Maç öncesi fikirler'));
+  const ul = FS.el('ul', '');
+  const live = r.state === 'in' || r.state === 'post', hg = +r.hg || 0, ag = +r.ag || 0, g = hg + ag, n = (v) => (FS.has(v) ? +v : 0);
+  const add = (t, ok) => { const li = FS.el('li', ok == null || !live ? '' : ok ? 'ok' : 'no'); li.append(document.createTextNode(t)); if (ok != null && live) li.append(FS.el('span', 'st', ok ? ' · şu an tutuyor' : ' · şu an tutmuyor')); ul.append(li); };
+  const t = FS.tahmin(r), cur = hg > ag ? '1' : hg < ag ? '2' : 'X';
+  if (r.pH != null) add(`🎯 Favori: ${FS.tahminAd(r, t.k)} (%${t.p}). Oranlar 1 ${FS.o2(r.oh)} · X ${FS.o2(r.od)} · 2 ${FS.o2(r.oa)} → 1 %${r.pH} · X %${r.pD} · 2 %${r.pA}.`, t.k === cur);
+  else add(`🎯 Oran yoktu; form eğilimi: ${FS.tahminAd(r, t.k)}.`, t.k === cur);
+  const po = r.pO25 ?? r.o25;
+  add(`⚽ Gol beklentisi ${FS.dec(r.xgH)} – ${FS.dec(r.xgA)} (toplam ${FS.dec(r.xgT)}); 2.5 üst olasılığı ${po != null ? '%' + po : '—'}, ${po != null && po >= 50 ? 'üst' : 'alt'} eğilimi.`, po == null ? null : po >= 50 ? g > 2 : g <= 2);
+  if (r.btts != null) add(`🤝 Karşılıklı gol: iki takımın maçlarında %${r.btts}; ${r.btts >= 55 ? 'KG var' : 'KG yok'} eğilimi.`, r.btts >= 55 ? hg > 0 && ag > 0 : !(hg > 0 && ag > 0));
+  const c = n(r.hcor) + n(r.acor), cUp = (r.c95 ?? 0) >= 50 || r.xcT >= 10;
+  add(`🚩 Korner beklentisi ${FS.dec(r.xcH)} – ${FS.dec(r.xcA)} (toplam ${FS.dec(r.xcT)}); 10+ korner ${r.c95 != null ? '%' + r.c95 : '—'}.`, FS.has(r.hcor) ? (cUp ? c >= 10 || (r.state === 'in' && c + (90 - (+r.dk || 0)) * (c / Math.max(1, +r.dk || 1)) >= 10) : c < 10) : null);
+  const k = n(r.hyc) + n(r.ayc) + n(r.hrc) + n(r.arc), kUp = (r.k45 ?? 0) >= 50 || r.xkT >= 5;
+  add(`🟨 Kart beklentisi ${FS.dec(r.xkH)} – ${FS.dec(r.xkA)} (toplam ${FS.dec(r.xkT)}); 5+ kart ${r.k45 != null ? '%' + r.k45 : '—'}.`, FS.has(r.hyc) ? (kUp ? k >= 5 || (r.state === 'in' && k + (90 - (+r.dk || 0)) * (k / Math.max(1, +r.dk || 1)) >= 5) : k < 5) : null);
+  add(`📋 Sıra ve form: ${r.home} ${r.hRank ? r.hRank + '.' : ''} (${r.hForm || '—'}, iç saha ${r.homeRec}) · ${r.away} ${r.aRank ? r.aRank + '.' : ''} (${r.aForm || '—'}, deplasman ${r.awayRec}).`, null);
+  if (r.tags) add('🏷️ ' + r.tags.split('|').join(' · ') + '.', null);
+  b.append(ul, FS.el('p', 'dis', 'Maçtan önce oranlar ve iki takımın bu sezonki maçlarından çıkarılmıştı; yeşil şu an tutanlar, kırmızı tutmayanlar.'));
+  return b;
+};
 FS.ideas = (r) => {
   const b = FS.el('div', 'fs-fk');
   b.append(FS.el('div', 'hd', '💡 Şu anki fikirler'));
@@ -5129,7 +5158,7 @@ dash.draw('canli-liste', (box) => {
     const body = FS.el('div', 'body');
     const lb = FS.liveBox(r);
     const side = FS.el('div', 'side');
-    side.append(FS.liveOdds(r), FS.ideas(r));
+    side.append(FS.liveOdds(r), FS.preIdeas(r), FS.ideas(r));
     const left = FS.el('div', 'left');
     if (lb) left.append(lb);
     left.append(FS.preNow(r));
