@@ -577,10 +577,10 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
 
 </style>
 </head>
-<body data-stamp="08.12.2026 00:12">
+<body data-stamp="08.12.2026 00:17">
 
 <div class="fs">
-  <p class="fs-snap">📦 Bu, panonun 08.12.2026 00:12 anındaki kopyasıdır; skorlar ve tablolar kendiliğinden güncellenmez. Güncel hali için yeni dosya iste.</p>
+  <p class="fs-snap">📦 Bu, panonun 08.12.2026 00:17 anındaki kopyasıdır; skorlar ve tablolar kendiliğinden güncellenmez. Güncel hali için yeni dosya iste.</p>
   <nav class="fs-nav" aria-label="Bölümler">
     <span class="brand">⚽ Çok Ekstra Futbol</span>
     <button type="button" data-view="bugun">Maçlar</button>
@@ -604,7 +604,7 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
       <div class="fs-pill"><p class="k">⚽ Gol / maç</p><p class="v" data-draw="mbg" data-source="ligort" data-field="gpm" data-row="0">—</p></div>
       <div class="fs-pill"><p class="k">📅 Oynanan maç</p><p class="v" data-draw="p-mac" data-source="ligort" data-field="matches" data-row="0">—</p></div>
     </div>
-    <p class="fs-fresh"><span class="fs-dot"></span>Bu kopyadaki veriler 08.12.2026 00:12 (TR saati) itibarıyla · son maç: <span data-draw="son-mac" data-source="guncel" data-field="last" data-row="0">—</span></p>
+    <p class="fs-fresh"><span class="fs-dot"></span>Bu kopyadaki veriler 08.12.2026 00:17 (TR saati) itibarıyla · son maç: <span data-draw="son-mac" data-source="guncel" data-field="last" data-row="0">—</span></p>
     </div>
     <aside class="hero-r" data-draw="hero-canli" data-source="canli" aria-label="Canlı skorlar"></aside>
   </header>
@@ -3476,7 +3476,14 @@ Super League (Yunanistan),2026-12-20,Aris,AEK,0,0,pre,0',2026-12-20T17:30:00Z,20
     return cache[id];
   }
   function runDraw(name) { const fn = draws[name]; if (!fn) return; document.querySelectorAll(`[data-draw="${name}"]`).forEach((el) => { try { fn(el); } catch (e) { console.error(name, e); } }); }
-  function refresh() { cache = {}; Object.keys(draws).forEach(runDraw); onData.forEach((f) => { try { f(); } catch (e) { console.error(e); } }); }
+  // Yeniden çizerken sayfa bir an kısalıp kaydırma yukarı kaçmasın: yüksekliği tut, konumu geri koy
+  function refresh() {
+    const b = document.body, y = window.scrollY;
+    if (b) b.style.minHeight = b.scrollHeight + 'px';
+    cache = {}; Object.keys(draws).forEach(runDraw); onData.forEach((f) => { try { f(); } catch (e) { console.error(e); } });
+    if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
+    requestAnimationFrame(() => { if (b) b.style.minHeight = ''; });
+  }
   window.dash = {
     colors: ['#2563eb', '#ff7a1a', '#1f9d55', '#e23d45', '#7c4dff'],
     params: () => ({ ...params }),
@@ -3488,7 +3495,8 @@ Super League (Yunanistan),2026-12-20,Aris,AEK,0,0,pre,0',2026-12-20T17:30:00Z,20
   };
   window.claude = { use: async (k) => (k === 'user' ? { id: async () => 'me' } : k === 'db' ? { doc: () => ({ set: async (row) => { store.set('fav', row); refresh(); } }) } : null) };
   window.addEventListener('DOMContentLoaded', () => { refresh(); if (window.FSLIVE) window.FSLIVE.start(base, refresh, document.body.dataset.stamp || ''); });
-  let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(refresh, 200); });
+  // Yalnızca genişlik değişince yeniden çiz (telefonda kaydırırken adres çubuğu yüksekliği değiştirir)
+  let t, lastW = window.innerWidth; window.addEventListener('resize', () => { if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(t); t = setTimeout(refresh, 200); });
 })();
 
 // Canlı skorlar: tarayıcı ESPN'in herkese açık skor servisini her dakika okur.
