@@ -607,6 +607,32 @@ details.fs-card summary { cursor: pointer; font-family: var(--disp); font-size: 
 .fs-bk .ldr p { margin: 0; }
 @container (max-width: 520px) { .fs-bk .tm .q { display: none; } .fs-bk .od { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
+/* Oran şeridi ve tüm oranlar tablosu */
+.fs-ors { display: flex; flex-wrap: wrap; gap: 5px; }
+.fs-ors .c { display: inline-flex; align-items: baseline; gap: 5px; padding: 3px 8px; border-radius: 99px; background: var(--color-bg); border: 1px dashed var(--color-border-line); font-size: 12px; font-variant-numeric: tabular-nums; }
+.fs-ors .c.real { border-style: solid; border-color: var(--acc); }
+.fs-ors .c i { font-style: normal; color: var(--color-fg-muted); }
+.fs-ors .c small { color: var(--color-fg-muted); }
+.fs-ort { border: 1px solid var(--color-border-line); border-radius: 12px; background: var(--color-panel); margin-top: 8px; }
+.fs-ort summary { cursor: pointer; padding: 9px 12px; font-weight: 800; font-size: 14px; list-style: none; }
+.fs-ort summary::-webkit-details-marker { display: none; }
+.fs-ort summary::after { content: ' ▾'; color: var(--color-fg-muted); }
+.fs-ort[open] summary::after { content: ' ▴'; }
+.fs-ort .grp { padding: 4px 12px 10px; display: grid; gap: 4px; }
+.fs-ort .gh { font-size: 12px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: var(--color-fg-muted); padding: 4px 0 2px; border-top: 1px dashed var(--color-border-line); }
+.fs-ort .r { display: grid; grid-template-columns: minmax(0, 1fr) 84px 84px 58px; align-items: center; gap: 6px; font-size: 13px; }
+.fs-ort .r.tri { grid-template-columns: minmax(0, 1fr) 64px 64px 64px 58px; }
+.fs-ort .r .ad { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fs-ort .r .o { display: flex; align-items: baseline; justify-content: center; gap: 4px; padding: 3px 4px; border-radius: 7px; background: var(--color-bg); font-variant-numeric: tabular-nums; }
+.fs-ort .r .o i { font-style: normal; font-size: 11px; color: var(--color-fg-muted); }
+.fs-ort .r .o small { font-size: 10.5px; color: var(--color-fg-muted); }
+.fs-ort .r .o.pk { background: var(--ink); color: #fff; }
+.fs-ort .r .o.pk i, .fs-ort .r .o.pk small { color: var(--gold); }
+.fs-ort .r .src { font-size: 10.5px; font-weight: 700; text-align: center; border-radius: 99px; padding: 1px 4px; color: var(--color-fg-muted); border: 1px dashed var(--color-border-line); }
+.fs-ort .r .src.gercek { color: var(--acc); border: 1px solid var(--acc); }
+.fs-ort .dis { margin: 0; padding: 0 12px 10px; font-size: 11.5px; color: var(--color-fg-muted); }
+@container (max-width: 520px) { .fs-ort .r { grid-template-columns: minmax(0, 1fr) 72px 72px; } .fs-ort .r.tri { grid-template-columns: repeat(3, minmax(0, 1fr)); } .fs-ort .r.tri .ad { grid-column: 1 / -1; } .fs-ort .r .src { display: none; } }
+
 
 :root { --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 16px; --cds-gap-xl: 22px; --cds-pad-sm: 6px; --cds-pad-md: 10px; --cds-pad-lg: 18px;
   --cds-font-size-caption: 13px; --cds-font-size-body: 15px; --cds-font-size-heading: 22px; --cds-font-weight-medium: 600; --cds-chart-reference: #8a948e;
@@ -623,10 +649,10 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
 
 </style>
 </head>
-<body data-stamp="08.12.2026 00:31">
+<body data-stamp="08.12.2026 00:38">
 
 <div class="fs">
-  <p class="fs-snap">📦 Bu, panonun 08.12.2026 00:31 anındaki kopyasıdır; skorlar ve tablolar kendiliğinden güncellenmez. Güncel hali için yeni dosya iste.</p>
+  <p class="fs-snap">📦 Bu, panonun 08.12.2026 00:38 anındaki kopyasıdır; skorlar ve tablolar kendiliğinden güncellenmez. Güncel hali için yeni dosya iste.</p>
   <nav class="fs-nav" aria-label="Bölümler">
     <span class="brand">⚽ Çok Ekstra Futbol</span>
     <button type="button" data-view="bugun">Maçlar</button>
@@ -651,17 +677,17 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
       <div class="fs-pill"><p class="k">⚽ Gol / maç</p><p class="v" data-draw="mbg" data-source="ligort" data-field="gpm" data-row="0">—</p></div>
       <div class="fs-pill"><p class="k">📅 Oynanan maç</p><p class="v" data-draw="p-mac" data-source="ligort" data-field="matches" data-row="0">—</p></div>
     </div>
-    <p class="fs-fresh"><span class="fs-dot"></span>Bu kopyadaki veriler 08.12.2026 00:31 (TR saati) itibarıyla · son maç: <span data-draw="son-mac" data-source="guncel" data-field="last" data-row="0">—</span></p>
+    <p class="fs-fresh"><span class="fs-dot"></span>Bu kopyadaki veriler 08.12.2026 00:38 (TR saati) itibarıyla · son maç: <span data-draw="son-mac" data-source="guncel" data-field="last" data-row="0">—</span></p>
     </div>
     <aside class="hero-r" data-draw="hero-canli" data-source="canli" aria-label="Canlı skorlar"></aside>
   </header>
 
   <section class="fs-card fs-anim" id="bugun" data-v="bugun">
     <h2><span class="fs-ico">📅</span>Maçlar <span class="fs-day" data-draw="bugun-gun" data-source="bugun" data-field="day" data-row="0">—</span><span class="fs-spacer"></span>
-      <span class="fs-seg" role="group" aria-label="Sıralama"><button type="button" data-bsira="saat">Saat</button><button type="button" data-bsira="onem">Önem</button><button type="button" data-bsira="ust">2.5 üst</button><button type="button" data-bsira="fav">Favori</button></span>
+      <span class="fs-seg" role="group" aria-label="Sıralama"><button type="button" data-bsira="saat">Saat</button><button type="button" data-bsira="onem">Önem</button><button type="button" data-bsira="ust">2.5 gol üst</button><button type="button" data-bsira="fav">Favori</button></span>
     </h2>
     <div class="fs-seg fs-gun" role="group" aria-label="Gün" data-draw="gun-sec" data-source="bugun"></div>
-    <p class="fs-note">Tüm liglerden bugünün, yarının ve 2 gün sonrasının maçları, Türkiye saatiyle. Renkli çubuk bahis oranlarından hesaplanan 1 / X / 2 olasılığıdır; "2.5 üst" büyük yazı yine oranlardan, "sezonda" ise iki takımın bu sezonki maçlarında 2.5 üst bitenlerin ortalamasıdır. Bir maça tıklayınca o maçın penceresi açılır: oynanıyorsa ya da bittiyse istatistikleri ve golleri, her zaman da maç öncesi tahmini. İstatistiktir, kesin sonuç değildir; sakatlık ve kadro bilgisini içermez.</p>
+    <p class="fs-note">Tüm liglerden bugünün, yarının ve 2 gün sonrasının maçları, Türkiye saatiyle. Renkli çubuk bahis oranlarından hesaplanan 1 / X / 2 olasılığıdır; "2.5 gol üst" büyük yazı yine oranlardan, "sezonda" ise iki takımın bu sezonki maçlarında 2.5 gol üst bitenlerin ortalamasıdır. Bir maça tıklayınca o maçın penceresi açılır: oynanıyorsa ya da bittiyse istatistikleri ve golleri, her zaman da maç öncesi tahmini. İstatistiktir, kesin sonuç değildir; sakatlık ve kadro bilgisini içermez.</p>
     <div class="fs-hls" data-draw="bugun-ozet" data-source="bugun"></div>
     <div class="fs-todaygrid" data-draw="bugun-kartlar" data-source="bugun"></div>
   </section>
@@ -683,7 +709,7 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
   <section class="fs-card fs-anim" id="favoriler" data-v="favori">
     <h2><span class="fs-ico">⭐</span>Favoriler <span class="fs-day">bugün · yarın · 2 gün sonra</span></h2>
     <div class="fs-seg fs-gun fs-tur" role="group" aria-label="Favori türü" data-draw="favori-tur" data-source="favoriler"></div>
-    <p class="fs-note"><b>Kazanır:</b> bahis oranlarına göre kazanma şansı en az %50 olan takımlar. <b>Gol:</b> 2.5 üst olasılığı en az %55 olan maçlar. <b>Korner</b> ve <b>Kart:</b> iki takımın bu sezonki maç başı ortalamalarından en çok korner ve kart beklenen maçlar (her gün ilk 6); koyu yazılan takım o başlıkta öne çıkan taraftır. Biten maçlarda tahminin tutup tutmadığı yazar. Bir satıra tıklayınca o maçın istatistik penceresi açılır. İstatistiktir, kesin sonuç değildir.</p>
+    <p class="fs-note"><b>Kazanır:</b> bahis oranlarına göre kazanma şansı en az %50 olan takımlar. <b>Gol:</b> 2.5 gol üst olasılığı en az %55 olan maçlar. <b>Korner</b> ve <b>Kart:</b> iki takımın bu sezonki maç başı ortalamalarından en çok korner ve kart beklenen maçlar (her gün ilk 6); koyu yazılan takım o başlıkta öne çıkan taraftır. Biten maçlarda tahminin tutup tutmadığı yazar. Bir satıra tıklayınca o maçın istatistik penceresi açılır. İstatistiktir, kesin sonuç değildir.</p>
     <div class="fs-hls" data-draw="favori-ozet" data-source="favoriler"></div>
     <div class="fs-favlist" data-draw="favori-liste" data-source="favoriler"></div>
   </section>
@@ -4074,7 +4100,7 @@ FS.verdicts = (r) => {
   const hg = +r.hg, ag = +r.ag, res = hg > ag ? '1' : hg < ag ? '2' : 'X', t = FS.tahmin(r), out = [];
   out.push([t.k === res, 'Maç sonucu: ' + FS.tahminAd(r, t.k) + (t.p != null ? ` (%${t.p})` : ''), 'Sonuç ' + t.k]);
   const po = r.pO25 ?? r.o25;
-  if (po != null) { const up = po >= 50; out.push([up === hg + ag > 2, (up ? '2.5 üst' : '2.5 alt') + ` (%${up ? po : 100 - po})`, up ? '2.5 üst' : '2.5 alt']); }
+  if (po != null) { const up = po >= 50; out.push([up === hg + ag > 2, (up ? '2.5 gol üst' : '2.5 gol alt') + ` (%${up ? po : 100 - po})`, up ? '2.5 gol üst' : '2.5 gol alt']); }
   if (r.btts != null) { const kg = r.btts >= 55; out.push([kg === (hg > 0 && ag > 0), 'KG ' + (kg ? 'var' : 'yok'), 'KG ' + (kg ? 'var' : 'yok')]); }
   if (r.xgT != null) out.push([Math.abs(hg + ag - r.xgT) <= 1, `Gol beklentisi ${d1(r.xgT)}, maçta ${hg + ag} gol`, `xG ${d1(r.xgT)}`]);
   if (h(r.hcor)) { const c = +r.hcor + +r.acor, up = (r.c95 ?? 0) >= 50 || r.xcT >= 10; out.push([up === c >= 10, `Korner ${up ? '10+' : '9 ve altı'} (beklenti ${d1(r.xcT)}, oldu ${c})`, `Korner ${up ? '10+' : '9-'}`]); }
@@ -4103,7 +4129,7 @@ dash.calc('macBilgi', {
 dash.calc('macKars', {
   inputs: ['macBilgi', 'matches'],
   title: 'Seçili maçın takım karşılaştırması',
-  description: 'Seçili maçtaki iki takımın bu sezonki maç başına ortalamaları ve yüzdeleri: puan, galibiyet, gol, yenilen gol, gol yemediği maç, şut, isabetli şut, 2.5 üst, karşılıklı gol, korner, sarı ve kırmızı kart. better: hangi yönün iyi olduğu (yüksek, düşük ya da yok).',
+  description: 'Seçili maçtaki iki takımın bu sezonki maç başına ortalamaları ve yüzdeleri: puan, galibiyet, gol, yenilen gol, gol yemediği maç, şut, isabetli şut, 2.5 gol üst, karşılıklı gol, korner, sarı ve kırmızı kart. better: hangi yönün iyi olduğu (yüksek, düşük ya da yok).',
   fn: (macBilgi, matches) => {
     const b = macBilgi[0];
     if (!b) return [];
@@ -4120,7 +4146,7 @@ dash.calc('macKars', {
     const h = st(b.home), a = st(b.away);
     return [
       ['Genel', 'ppg', '⭐ Puan / maç', 'up'], ['Genel', 'win', '🏆 Galibiyet %', 'up'],
-      ['Gol', 'gf', '⚽ Attığı gol / maç', 'up'], ['Gol', 'ga', '🥅 Yediği gol / maç', 'down'], ['Gol', 'cs', '🧤 Gol yemediği maç %', 'up'], ['Gol', 'o25', '🔥 2.5 üst biten %', ''], ['Gol', 'btts', '🤝 KG var biten %', ''],
+      ['Gol', 'gf', '⚽ Attığı gol / maç', 'up'], ['Gol', 'ga', '🥅 Yediği gol / maç', 'down'], ['Gol', 'cs', '🧤 Gol yemediği maç %', 'up'], ['Gol', 'o25', '🔥 2.5 gol üst biten %', ''], ['Gol', 'btts', '🤝 KG var biten %', ''],
       ['Hücum', 'sh', '🎯 Şut / maç', 'up'], ['Hücum', 'sot', '🥊 İsabetli şut / maç', 'up'], ['Hücum', 'cor', '🚩 Korner / maç', 'up'],
       ['Disiplin', 'yc', '🟨 Sarı kart / maç', 'down'], ['Disiplin', 'rc', '🟥 Kırmızı kart / maç', 'down'],
     ].map(([grp, k, label, better]) => ({ grp, metric: k, label, home: h[k], away: a[k], better }));
@@ -4194,7 +4220,7 @@ FS.canli = (p, s) => {
     if (proj(sh[0] + sh[1]) >= 26 && sotT >= m / 12) F.push(`🔥 Tempo yüksek: bu gidişle ~${Math.round(proj(sh[0] + sh[1]))} şut; yeni gol ihtimali yüksek.`);
     else if (m >= 30 && sotT <= 1) F.push(`🧊 Net pozisyon çok az (isabetli şut ${sotT}); skor değişmeyebilir, alt eğilimi.`);
   }
-  if (hasO) F.push(`📊 Canlı piyasa: toplam ${String(s.lline).replace('.', ',')} gol üstü için olasılık %${lpO}.` + (hg + ag >= 3 ? ' 2.5 üst zaten tuttu.' : ''));
+  if (hasO) F.push(`📊 Canlı piyasa: toplam ${String(s.lline).replace('.', ',')} gol üstü için olasılık %${lpO}.` + (hg + ag >= 3 ? ' 2.5 gol üst zaten tuttu.' : ''));
   if (m >= 15) {
     const c = cor[0] + cor[1], cp = mix(c, p.xcT);
     F.push(`🚩 Korner: şu an ${c}, bu gidişle ~${d1(cp)}` + (p.xcT ? ` (maç öncesi beklenti ${d1(p.xcT)})` : '') + (cp >= 11 ? '; 10+ korner yolunda.' : cp <= 7 ? '; korner az gelir.' : '.'));
@@ -4255,16 +4281,16 @@ FS.dayRows = (fx, matches, sm, day) => {
       const xgT = FS.r1(xH + xA), tags = [];
       let score = (L[3] === 2 ? 0 : 2) + (f.league === 'Süper Lig (Türkiye)' ? 3 : 0);
       if (has && Math.max(pH, pA) >= 55) { tags.push('Net favori: ' + (pH > pA ? f.home : f.away)); score += 2; }
-      if ((pO25 != null && pO25 >= 58) || (pO25 == null && o25 >= 65 && xgT >= 3)) { tags.push('2.5 üst adayı'); score += 2; }
-      if (pO25 != null && pO25 <= 45 && o25 != null && o25 <= 50) { tags.push('2.5 alt adayı'); score += 1; }
-      if (btts != null && btts >= 65) tags.push('KG var eğilimi');
+      if ((pO25 != null && pO25 >= 58) || (pO25 == null && o25 >= 65 && xgT >= 3)) { tags.push('2.5 gol üst adayı (3+ gol)'); score += 2; }
+      if (pO25 != null && pO25 <= 45 && o25 != null && o25 <= 50) { tags.push('2.5 gol alt adayı (en çok 2 gol)'); score += 1; }
+      if (btts != null && btts >= 65) tags.push('KG var eğilimi (iki takım da gol atar)');
       if (hr && ar && hr.rank <= 6 && ar.rank <= 6) { tags.push('Üst sıra maçı'); score += 3; }
       if (hr && ar && st.length - Math.max(hr.rank, ar.rank) < 3 && Math.min(hr.rank, ar.rank) > st.length - 6) { tags.push('Düşme hattı'); score += 1; }
       return {
         key: f.home + ' - ' + f.away, league: f.league, flag: L[1], short: L[2] + (L[3] === 2 ? ' (2)' : ''), day, time: f.clock, ts: f.ts,
         home: f.home, away: f.away, hRank: hr ? hr.rank : null, aRank: ar ? ar.rank : null, teams: st.length,
         hForm: hr ? hr.form : '', aForm: ar ? ar.form : '', homeRec: H.homeRec, awayRec: A.awayRec,
-        pH, pD, pA, pO25, oh: has ? oh : null, od: has ? od : null, oa: has ? oa : null, oddsSrc: f.oddsSrc || '', xgH: xH, xgA: xA, xgT, o25, btts, xcH, xcA, xcT: FS.r1(xcH + xcA), c95, xkH, xkA, xkT: FS.r1(xkH + xkA), k45, lean: FS.lean(H, A), tags: tags.join('|'), score, ...res, ...FS.canli({ home: f.home, away: f.away, pH, pA, xcT: FS.r1(xcH + xcA), xkT: FS.r1(xkH + xkA) }, res),
+        pH, pD, pA, pO25, ov: hasO ? ov : null, un: hasO ? un : null, oh: has ? oh : null, od: has ? od : null, oa: has ? oa : null, oddsSrc: f.oddsSrc || '', xgH: xH, xgA: xA, xgT, o25, btts, xcH, xcA, xcT: FS.r1(xcH + xcA), c95, xkH, xkA, xkT: FS.r1(xkH + xkA), k45, lean: FS.lean(H, A), tags: tags.join('|'), score, ...res, ...FS.canli({ home: f.home, away: f.away, pH, pA, xcT: FS.r1(xcH + xcA), xkT: FS.r1(xkH + xkA) }, res),
       };
     });
     return rows;
@@ -4273,7 +4299,7 @@ FS.dayRows = (fx, matches, sm, day) => {
 dash.calc('bugun', {
   inputs: ['fixtures', 'matches', 'skorlar'],
   title: 'Günün maçları',
-  description: 'Seçilen gün (bugün, yarın ya da 2 gün sonra; Türkiye saatiyle) tüm liglerde oynanacak maçlar: iki takımın sırası ve formu, bahis oranlarından hesaplanan 1/X/2 ve 2.5 üst olasılığı, gol beklentisi, iki takımın bu sezonki maçlarında 2.5 üst ve karşılıklı gol oranlarının ortalaması; başlamış maçların skoru ve biten maçlarda favorinin kazanıp kazanmadığı.',
+  description: 'Seçilen gün (bugün, yarın ya da 2 gün sonra; Türkiye saatiyle) tüm liglerde oynanacak maçlar: iki takımın sırası ve formu, bahis oranlarından hesaplanan 1/X/2 ve 2.5 gol üst olasılığı, gol beklentisi, iki takımın bu sezonki maçlarında 2.5 gol üst ve karşılıklı gol oranlarının ortalaması; başlamış maçların skoru ve biten maçlarda favorinin kazanıp kazanmadığı.',
   fn: (fixtures, matches, skorlar) => {
     const off = Math.max(0, Math.min(2, +dash.params().gun || 0));
     const rows = FS.dayRows(FS.allFx(fixtures, skorlar), matches, FS.skorMap(skorlar), FS.dayOf(off));
@@ -4291,7 +4317,7 @@ dash.calc('bugun', {
 dash.calc('favoriler', {
   inputs: ['fixtures', 'matches', 'skorlar'],
   title: 'Favoriler',
-  description: 'Bugün, yarın ve 2 gün sonra oynanacak tüm maçlar: bahis oranlarından kazanma favorisi ve olasılığı, 2.5 üst olasılığı ve gol beklentisi, iki takımın bu sezonki korner ve kart ortalamalarından beklenen korner ve kart sayısı ile 10+ korner ve 5+ kart görülen maç oranı. Favoriler bölümü bunları Kazanır, Gol, Korner ve Kart başlıklarında sıralar.',
+  description: 'Bugün, yarın ve 2 gün sonra oynanacak tüm maçlar: bahis oranlarından kazanma favorisi ve olasılığı, 2.5 gol üst olasılığı ve gol beklentisi, iki takımın bu sezonki korner ve kart ortalamalarından beklenen korner ve kart sayısı ile 10+ korner ve 5+ kart görülen maç oranı. Favoriler bölümü bunları Kazanır, Gol, Korner ve Kart başlıklarında sıralar.',
   fn: (fixtures, matches, skorlar) => {
     const fx = FS.allFx(fixtures, skorlar), sm = FS.skorMap(skorlar), out = [];
     [0, 1, 2].forEach((off) => {
@@ -4394,6 +4420,43 @@ dash.calc('basket', {
     }).sort((a, b) => (a.state === 'in') === (b.state === 'in') ? a.ts - b.ts : a.state === 'in' ? -1 : 1);
   },
 });
+
+// Tüm oranlar: 1/X/2 ve toplam gol 2.5 bahis şirketinden (ESPN), diğerleri gol/korner/kart beklentisinden (Poisson) hesaplanan tahmini oranlar
+FS.poisGE = (lam, k) => { if (!(lam > 0)) return null; let p = Math.exp(-lam), c = p; for (let i = 1; i < k; i++) { p *= lam / i; c += p; } return 1 - c; };
+FS.oranlar = (r) => {
+  const G = [], cl = (p) => Math.min(0.97, Math.max(0.03, p)), odd = (p) => (p == null ? null : 1 / cl(p)), pc = (p) => (p == null ? null : Math.round(100 * cl(p)));
+  const row = (ad, p, src, a, b, real) => ({ ad, src, a: a || 'Üst', b: b || 'Alt', pa: pc(p), pb: p == null ? null : 100 - pc(p), oa: real ? real[0] : odd(p), ob: real ? real[1] : p == null ? null : odd(1 - p) });
+  if (r.pH != null) {
+    const h = r.pH / 100, d = r.pD / 100, a = r.pA / 100;
+    G.push({ hd: '🏆 Maç sonucu', note: 'bahis şirketi', rows: [
+      { ad: '1 · X · 2', src: 'gercek', tri: [['1', r.oh, r.pH], ['X', r.od, r.pD], ['2', r.oa, r.pA]] },
+      { ad: 'Çifte şans', src: 'hesap', tri: [['1X', odd(h + d), pc(h + d)], ['X2', odd(d + a), pc(d + a)], ['12', odd(h + a), pc(h + a)]] },
+    ] });
+  }
+  // Toplam gol: bahis oranındaki 2.5 üst olasılığına uyan gol ortalaması bulunur, diğer baremler ondan hesaplanır
+  let lam = r.xgT > 0 ? +r.xgT : null;
+  if (r.pO25 != null) { let lo = 0.2, hi = 7; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (FS.poisGE(m, 3) < r.pO25 / 100) lo = m; else hi = m; } lam = (lo + hi) / 2; }
+  if (lam) {
+    const rows = [0.5, 1.5, 2.5, 3.5, 4.5].map((l) => (l === 2.5 && r.ov ? row(`Toplam gol ${String(l).replace('.', ',')}`, r.pO25 / 100, 'gercek', 0, 0, [r.ov, r.un]) : row(`Toplam gol ${String(l).replace('.', ',')}`, FS.poisGE(lam, Math.ceil(l)), 'tahmini')));
+    const sh = r.xgT > 0 ? lam / r.xgT : 1, gh = (+r.xgH || 0) * sh, ga = (+r.xgA || 0) * sh;
+    if (gh > 0 && ga > 0) {
+      const pk = (1 - Math.exp(-gh)) * (1 - Math.exp(-ga)), pb = r.btts != null ? (pk + r.btts / 100) / 2 : pk;
+      rows.push(row('KG (karşılıklı gol)', pb, 'tahmini', 'Var', 'Yok'));
+      rows.push(row(`${r.home} 0,5 gol`, FS.poisGE(gh, 1), 'tahmini'), row(`${r.away} 0,5 gol`, FS.poisGE(ga, 1), 'tahmini'));
+      rows.push(row(`${r.home} 1,5 gol`, FS.poisGE(gh, 2), 'tahmini'), row(`${r.away} 1,5 gol`, FS.poisGE(ga, 2), 'tahmini'));
+    }
+    G.push({ hd: '⚽ Gol', note: r.ov ? '2,5 bahis şirketi, diğerleri tahmini' : 'tahmini', rows });
+  }
+  if (r.xcT > 0) G.push({ hd: '🚩 Korner', note: 'tahmini', rows: [
+    ...[7.5, 8.5, 9.5, 10.5, 11.5].map((l) => row(`Toplam korner ${String(l).replace('.', ',')}`, FS.poisGE(+r.xcT, Math.ceil(l)), 'tahmini')),
+    row(`${r.home} 4,5 korner`, FS.poisGE(+r.xcH, 5), 'tahmini'), row(`${r.away} 4,5 korner`, FS.poisGE(+r.xcA, 5), 'tahmini'),
+  ] });
+  if (r.xkT > 0) G.push({ hd: '🟨 Kart', note: 'tahmini', rows: [
+    ...[2.5, 3.5, 4.5, 5.5, 6.5].map((l) => row(`Toplam kart ${String(l).replace('.', ',')}`, FS.poisGE(+r.xkT, Math.ceil(l)), 'tahmini')),
+    row(`${r.home} 1,5 kart`, FS.poisGE(+r.xkH, 2), 'tahmini'), row(`${r.away} 1,5 kart`, FS.poisGE(+r.xkA, 2), 'tahmini'),
+  ] });
+  return G;
+};
 
 </script>
 <script>
@@ -4655,7 +4718,7 @@ dash.draw('fx-grafik', (el) => {
     });
     box.append(sec);
   });
-  el.append(box, FS.el('p', 'fs-tvn', 'Kalın ve renkli değer o ölçütte daha iyi olan takım. Yediği gol ve kartlarda düşük olan daha iyidir; 2.5 üst ve KG oranları iyi ya da kötü sayılmaz.'));
+  el.append(box, FS.el('p', 'fs-tvn', 'Kalın ve renkli değer o ölçütte daha iyi olan takım. Yediği gol ve kartlarda düşük olan daha iyidir; 2.5 gol üst ve KG oranları iyi ya da kötü sayılmaz.'));
 });
 
 // Puan gidişatı
@@ -4719,6 +4782,43 @@ FS.verdictEl = (r, cls) => {
   return box;
 };
 FS.o2 = (v) => (v == null || v === '' ? '—' : (+v).toFixed(2).replace('.', ','));
+// Oran şeridi: kartlarda öne çıkan pazarlar (gol, KG, korner, kart) ve oranları
+FS.oranSerit = (r) => {
+  const G = FS.oranlar(r), find = (re) => { for (const g of G) for (const x of g.rows) if (re.test(x.ad)) return x; return null; };
+  const b = FS.el('div', 'fs-ors');
+  [[/^Toplam gol 2,5/, '⚽ Gol 2,5'], [/^KG/, '🤝 KG'], [/^Toplam korner 9,5/, '🚩 Korner 9,5'], [/^Toplam kart 4,5/, '🟨 Kart 4,5']].forEach(([re, t]) => {
+    const x = find(re);
+    if (!x || x.oa == null) return;
+    const up = x.pa >= 50, c = FS.el('span', 'c' + (x.src === 'gercek' ? ' real' : ''));
+    c.title = x.src === 'gercek' ? 'Bahis şirketi oranı' : 'Tahmini oran (sezon istatistiklerinden)';
+    c.append(FS.el('i', '', t), FS.el('b', '', `${up ? x.a : x.b} ${FS.o2(up ? x.oa : x.ob)}`), FS.el('small', '', `%${up ? x.pa : x.pb}`));
+    b.append(c);
+  });
+  return b;
+};
+// Tüm oranlar tablosu
+FS.oranTablo = (r) => {
+  const G = FS.oranlar(r), w = FS.el('details', 'fs-ort');
+  if (!G.length) return w;
+  const sm = FS.el('summary', '', '💱 Tüm oranlar: maç sonucu, gol, korner, kart');
+  w.append(sm);
+  G.forEach((g) => {
+    const box = FS.el('div', 'grp');
+    box.append(FS.el('div', 'gh', `${g.hd} · ${g.note}`));
+    g.rows.forEach((x) => {
+      const rw = FS.el('div', 'r' + (x.tri ? ' tri' : ''));
+      rw.append(FS.el('span', 'ad', x.ad));
+      const cell = (l, o, p, on) => { const c = FS.el('span', 'o' + (on ? ' pk' : '')); c.append(FS.el('i', '', l), FS.el('b', '', FS.o2(o)), FS.el('small', '', p == null ? '' : '%' + p)); return c; };
+      if (x.tri) { const mx = Math.max(...x.tri.map((t) => +t[2] || 0)); x.tri.forEach(([l, o, p]) => rw.append(cell(l, o, p, x.src !== 'hesap' && +p === mx))); }
+      else rw.append(cell(x.a, x.oa, x.pa, x.pa >= 50), cell(x.b, x.ob, x.pb, x.pb > 50));
+      rw.append(FS.el('span', 'src ' + x.src, x.src === 'gercek' ? 'bahis' : x.src === 'hesap' ? 'hesap' : 'tahmini'));
+      box.append(rw);
+    });
+    w.append(box);
+  });
+  w.append(FS.el('p', 'dis', '"bahis": ESPN\'in verdiği bahis şirketi oranı. "hesap": bahis oranlarından türetildi (çifte şans). "tahmini": iki takımın bu sezonki gol, korner ve kart ortalamalarından hesaplanan adil oran; bahis şirketi korner ve kart oranı vermediği için gerçek bahis oranı değildir. Üst = baremin üstü (ör. toplam gol 2,5 üst = maçta 3 ya da daha fazla gol).'));
+  return w;
+};
 dash.draw('hafta-sec', (box) => {
   const cur = +dash.params().hafta || 0;
   box.replaceChildren();
@@ -4769,7 +4869,7 @@ dash.draw('fx-kartlar', (box) => {
     if (r.pH != null) pr.append(odds);
     pr.append(FS.el('p', 'tp', `🔮 ${FS.tahminAd(r, t.k)}` + (t.p != null ? ` (%${t.p})` : ' (form eğilimi, oran yok)')));
     const po = r.pO25 ?? r.o25;
-    pr.append(FS.el('p', 'mx', `⚽ ${FS.dec(r.xgH)}–${FS.dec(r.xgA)} · 2.5 üst ${po != null ? '%' + po : '—'} · 🚩 ${FS.dec(r.xcT)} · 🟨 ${FS.dec(r.xkT)}`));
+    pr.append(FS.el('p', 'mx', `⚽ Gol beklentisi ${FS.dec(r.xgH)}–${FS.dec(r.xgA)} · 🚩 korner ${FS.dec(r.xcT)} · 🟨 kart ${FS.dec(r.xkT)}`), FS.oranSerit(r));
     b.append(pr);
     const v = FS.verdictEl(r, 'sm');
     if (v) b.append(v);
@@ -4798,6 +4898,7 @@ dash.draw('fx-sonuc', (box) => {
     if (r.pH != null) box.append(FS.el('p', 'sub', `Oranlar 1 ${FS.o2(r.oh)} · X ${FS.o2(r.od)} · 2 ${FS.o2(r.oa)}  →  1 %${r.pH} · X %${r.pD} · 2 %${r.pA}`));
     if (r.tags) box.append(FS.el('p', 'sub', r.tags.split('|').join(' · ')));
   }
+  box.append(FS.oranTablo(r));
 });
 
 // Lig liderleri
@@ -4934,8 +5035,8 @@ dash.draw('bugun-ozet', (box) => {
   const done = rows.filter((r) => r.favHit);
   if (done.length) box.append(pill('✅', 'Biten maçlarda favori', `${done.filter((r) => r.favHit === 'evet').length} / ${done.length}`, 'maçta kazandı'));
   if (fav) { const h = fav.pH >= fav.pA; box.append(pill('💪', 'En net favori', (h ? fav.home : fav.away) + ' %' + Math.max(fav.pH, fav.pA), fav.key)); }
-  if (ust) box.append(pill('🔥', 'En güçlü 2.5 üst', '%' + (ust.pO25 ?? ust.o25), ust.key));
-  if (alt && alt !== ust) box.append(pill('🧊', 'En düşük gol beklentisi', '2.5 üst %' + alt.pO25, alt.key));
+  if (ust) box.append(pill('🔥', 'En güçlü 2.5 gol üst', '%' + (ust.pO25 ?? ust.o25), ust.key));
+  if (alt && alt !== ust) box.append(pill('🧊', 'En düşük gol beklentisi', '2.5 gol üst %' + alt.pO25, alt.key));
 });
 
 // Oynanan ve biten maçların istatistikleri (ESPN): topla oynama, şut, korner, kart, faul ve goller
@@ -5029,19 +5130,19 @@ dash.draw('bugun-kartlar', (box) => {
     };
     stats.append(
       stat('Gol beklentisi', `${FS.dec(r.xgH)}–${FS.dec(r.xgA)}`, `toplam ${FS.dec(r.xgT)}`),
-      stat('2.5 üst', pc(r.pO25), `sezonda ${pc(r.o25)}`, r.pO25 ?? r.o25),
+      stat('2.5 gol üst', pc(r.pO25), `sezonda ${pc(r.o25)}`, r.pO25 ?? r.o25),
       stat('KG var', pc(r.btts), 'sezonda', r.btts),
     );
-    b.append(when, teams, prob, stats);
+    b.append(when, teams, prob, stats, FS.oranSerit(r));
     const lb = FS.liveBox(r);
     if (lb) b.append(lb);
     if (r.state === 'post') {
       const rs = FS.el('div', 'tags');
       if (r.favHit) rs.append(FS.el('span', 'tag ' + (r.favHit === 'evet' ? 'ok' : 'no'), r.favHit === 'evet' ? '✓ Favori kazandı' : '✗ Favori kazanamadı'));
-      rs.append(FS.el('span', 'tag res', r.overHit === 'evet' ? '2.5 üst bitti' : '2.5 alt bitti'));
+      rs.append(FS.el('span', 'tag res', r.overHit === 'evet' ? '2.5 gol üst bitti' : '2.5 gol alt bitti'));
       b.append(rs);
     }
-    if (r.tags) { const tg = FS.el('div', 'tags'); r.tags.split('|').forEach((t) => tg.append(FS.el('span', 'tag' + (t.startsWith('2.5 üst') ? ' hot' : t.startsWith('2.5 alt') ? ' cold' : ''), t))); b.append(tg); }
+    if (r.tags) { const tg = FS.el('div', 'tags'); r.tags.split('|').forEach((t) => tg.append(FS.el('span', 'tag' + (t.startsWith('2.5 gol üst') ? ' hot' : t.startsWith('2.5 gol alt') ? ' cold' : ''), t))); b.append(tg); }
     b.onclick = () => FS.detay(r);
     return b;
   }));
@@ -5095,11 +5196,11 @@ dash.draw('favori-ozet', (box) => {
     if (done.length) box.append(pill('✅', 'Biten maçlarda', `${done.filter((r) => r.favHit === 'evet').length} / ${done.length}`, 'favori kazandı'));
   } else if (tur === 'gol') {
     const t = top((r) => r.pO25 ?? r.o25), x = top((r) => r.xgT), k = top((r) => r.btts ?? 0);
-    box.append(pill('🔥', 'En güçlü 2.5 üst', '%' + (t.pO25 ?? t.o25), `${g(t)} · ${t.key}`));
+    box.append(pill('🔥', 'En güçlü 2.5 gol üst', '%' + (t.pO25 ?? t.o25), `${g(t)} · ${t.key}`));
     box.append(pill('⚽', 'En yüksek gol beklentisi', FS.dec(x.xgT) + ' gol', `${g(x)} · ${x.key}`));
     if (k.btts != null) box.append(pill('🤝', 'Karşılıklı gol eğilimi', '%' + k.btts, `${g(k)} · ${k.key}`));
     const done = rows.filter((r) => r.overHit);
-    if (done.length) box.append(pill('✅', 'Biten maçlarda', `${done.filter((r) => r.overHit === 'evet').length} / ${done.length}`, '2.5 üst bitti'));
+    if (done.length) box.append(pill('✅', 'Biten maçlarda', `${done.filter((r) => r.overHit === 'evet').length} / ${done.length}`, '2.5 gol üst bitti'));
   } else if (tur === 'korner') {
     const t = top((r) => r.xcT), s = top((r) => Math.max(r.xcH, r.xcA)), c = top((r) => r.c95 ?? 0);
     box.append(pill('🚩', 'En çok korner beklenen', FS.dec(t.xcT) + ' korner', `${g(t)} · ${t.key}`));
@@ -5138,7 +5239,7 @@ dash.draw('favori-liste', (box) => {
       fill.style.width = w + '%';
       fill.className = w >= 65 ? 'hi' : w >= 55 ? 'md' : '';
       bar.append(fill);
-      pct.append(FS.el('b', '', tur === 'kazan' || tur === 'gol' ? '%' + v : D(v)), FS.el('small', '', { kazan: 'kazanma', gol: '2.5 üst', korner: 'korner', kart: 'kart' }[tur]), bar);
+      pct.append(FS.el('b', '', tur === 'kazan' || tur === 'gol' ? '%' + v : D(v)), FS.el('small', '', { kazan: 'kazanma', gol: '2.5 gol üst', korner: 'korner', kart: 'kart' }[tur]), bar);
       const who = FS.el('div', 'who');
       const nm = FS.el('div', 'nm');
       if (tur === 'kazan') {
@@ -5154,14 +5255,14 @@ dash.draw('favori-liste', (box) => {
       const ex = FS.el('div', 'ex');
       const chip = (t, on) => ex.append(FS.el('span', 'x' + (on ? ' on' : ''), t));
       if (tur === 'kazan') {
-        chip(`⚽ 2.5 üst ${pc(r.pO25 ?? r.o25)}`, (r.pO25 ?? r.o25) >= 55);
+        chip(`⚽ 2.5 gol üst ${pc(r.pO25 ?? r.o25)}`, (r.pO25 ?? r.o25) >= 55);
         chip(`🎯 gol ${D(r.xgH)}–${D(r.xgA)}`);
         chip(`🚩 korner ${D(r.xcT)}`, r.xcT >= 10.5);
         chip(`🟨 kart ${D(r.xkT)}`, r.xkT >= 5);
       } else if (tur === 'gol') {
         chip(`🎯 gol beklentisi ${D(r.xgH)}–${D(r.xgA)} (toplam ${D(r.xgT)})`);
         chip(`🤝 KG var ${pc(r.btts)}`, r.btts >= 60);
-        chip(`📅 sezonda 2.5 üst ${pc(r.o25)}`);
+        chip(`📅 sezonda 2.5 gol üst ${pc(r.o25)}`);
       } else if (tur === 'korner') {
         chip(`🚩 ${r.home} ${D(r.xcH)} · ${r.away} ${D(r.xcA)}`);
         chip(`📈 10+ korner ${pc(r.c95)} maçta`, r.c95 >= 55);
@@ -5175,7 +5276,7 @@ dash.draw('favori-liste', (box) => {
       const end = FS.el('div', 'end');
       if (r.hg != null) end.append(FS.el('span', 'sc', `${r.hg}-${r.ag}`));
       if (tur === 'kazan' && r.favHit) end.append(FS.el('span', 'tag ' + (r.favHit === 'evet' ? 'ok' : 'no'), r.favHit === 'evet' ? '✓ Kazandı' : '✗ Kazanamadı'));
-      else if (tur === 'gol' && r.overHit) end.append(FS.el('span', 'tag ' + (r.overHit === 'evet' ? 'ok' : 'no'), r.overHit === 'evet' ? '✓ 2.5 üst' : '✗ 2.5 alt'));
+      else if (tur === 'gol' && r.overHit) end.append(FS.el('span', 'tag ' + (r.overHit === 'evet' ? 'ok' : 'no'), r.overHit === 'evet' ? '✓ 2.5 gol üst' : '✗ 2.5 gol alt'));
       else if (hit && (tur === 'korner' || tur === 'kart')) { const n = tur === 'korner' ? +r.hcor + +r.acor : +r.hyc + +r.ayc + +r.hrc + +r.arc; end.append(FS.el('span', 'tag ' + (hit === 'evet' ? 'ok' : 'no'), `${hit === 'evet' ? '✓' : '✗'} ${n} ${tur}`)); }
       else if (tur === 'kazan' && r.odds) end.append(FS.el('span', 'od', 'oran ' + (+r.odds).toFixed(2).replace('.', ',')));
       b.append(pct, who, end);
@@ -5250,7 +5351,7 @@ FS.preNow = (r) => {
   const g = hg + ag, gp = gidis(g, r.xgT);
   row('⚽ Toplam gol', FS.dec(r.xgT), String(g), '~' + FS.dec(FS.r1(gp)), null);
   const po = r.pO25 ?? r.o25;
-  if (po != null) row('🔥 2.5 üst', pct(po), g > 2 ? 'tuttu' : (+r.lline === 2.5 && r.lpO != null ? pct(r.lpO) : `${3 - g} gol lazım`), g > 2 ? '✓' : gp >= 2.6 ? 'olası' : 'zor', g > 2 ? true : gp >= 2.6);
+  if (po != null) row('🔥 2.5 gol üst', pct(po), g > 2 ? 'tuttu' : (+r.lline === 2.5 && r.lpO != null ? pct(r.lpO) : `${3 - g} gol lazım`), g > 2 ? '✓' : gp >= 2.6 ? 'olası' : 'zor', g > 2 ? true : gp >= 2.6);
   const c = n(r.hcor) + n(r.acor), cp = gidis(c, r.xcT);
   row('🚩 Korner', FS.dec(r.xcT), String(c), '~' + FS.dec(FS.r1(cp)), (r.c95 ?? 0) >= 50 || r.xcT >= 10 ? cp >= 10 : cp < 10);
   const k = n(r.hyc) + n(r.ayc) + n(r.hrc) + n(r.arc), kp = gidis(k, r.xkT);
@@ -5271,7 +5372,7 @@ FS.preIdeas = (r) => {
   if (r.pH != null) add(`🎯 Favori: ${FS.tahminAd(r, t.k)} (%${t.p}). Oranlar 1 ${FS.o2(r.oh)} · X ${FS.o2(r.od)} · 2 ${FS.o2(r.oa)} → 1 %${r.pH} · X %${r.pD} · 2 %${r.pA}.`, t.k === cur);
   else add(`🎯 Oran yoktu; form eğilimi: ${FS.tahminAd(r, t.k)}.`, t.k === cur);
   const po = r.pO25 ?? r.o25;
-  add(`⚽ Gol beklentisi ${FS.dec(r.xgH)} – ${FS.dec(r.xgA)} (toplam ${FS.dec(r.xgT)}); 2.5 üst olasılığı ${po != null ? '%' + po : '—'}, ${po != null && po >= 50 ? 'üst' : 'alt'} eğilimi.`, po == null ? null : po >= 50 ? g > 2 : g <= 2);
+  add(`⚽ Gol beklentisi ${FS.dec(r.xgH)} – ${FS.dec(r.xgA)} (toplam ${FS.dec(r.xgT)}); 2.5 gol üst olasılığı ${po != null ? '%' + po : '—'}, ${po != null && po >= 50 ? 'üst' : 'alt'} eğilimi.`, po == null ? null : po >= 50 ? g > 2 : g <= 2);
   if (r.btts != null) add(`🤝 Karşılıklı gol: iki takımın maçlarında %${r.btts}; ${r.btts >= 55 ? 'KG var' : 'KG yok'} eğilimi.`, r.btts >= 55 ? hg > 0 && ag > 0 : !(hg > 0 && ag > 0));
   const c = n(r.hcor) + n(r.acor), cUp = (r.c95 ?? 0) >= 50 || r.xcT >= 10;
   add(`🚩 Korner beklentisi ${FS.dec(r.xcH)} – ${FS.dec(r.xcA)} (toplam ${FS.dec(r.xcT)}); 10+ korner ${r.c95 != null ? '%' + r.c95 : '—'}.`, FS.has(r.hcor) ? (cUp ? c >= 10 || (r.state === 'in' && c + (90 - (+r.dk || 0)) * (c / Math.max(1, +r.dk || 1)) >= 10) : c < 10) : null);
@@ -5396,13 +5497,13 @@ dash.draw('mac-detay', (box) => {
   const cell = (k, v, s) => { const c = FS.el('div', 'c'); c.append(FS.el('span', 'k', k), FS.el('b', '', v), FS.el('span', 's', s)); return c; };
   g.append(
     cell('⚽ Gol beklentisi', `${D(r.xgH)} – ${D(r.xgA)}`, `toplam ${D(r.xgT)}`),
-    cell('🔥 2.5 üst', pc(r.pO25 ?? r.o25), `sezonda ${pc(r.o25)}`),
+    cell('🔥 2.5 gol üst', pc(r.pO25 ?? r.o25), `sezonda ${pc(r.o25)}`),
     cell('🤝 KG var', pc(r.btts), 'iki takımın sezonu'),
     cell('🚩 Korner', `${D(r.xcH)} – ${D(r.xcA)}`, `toplam ${D(r.xcT)} · 10+ ${pc(r.c95)}`),
     cell('🟨 Kart', `${D(r.xkH)} – ${D(r.xkA)}`, `toplam ${D(r.xkT)} · 5+ ${pc(r.k45)}`),
     cell('🏠 İç / dış saha', `${r.homeRec} · ${r.awayRec}`, 'galibiyet-beraberlik-mağlubiyet'),
   );
-  pre.append(prob, g);
+  pre.append(prob, g, FS.oranTablo(r));
   if (r.tags) { const tg = FS.el('div', 'tags'); r.tags.split('|').forEach((t) => tg.append(FS.el('span', 'tag', t))); pre.append(tg); }
   p.append(pre);
   const act = FS.el('div', 'act');
