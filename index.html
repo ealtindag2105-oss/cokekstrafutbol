@@ -8,9 +8,9 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap');
 /* VOICE everyday, a matchday broadcast for friends
-   IDEA the page is a stadium under floodlights: mown pitch as the ground, TV scoreboard graphics on top
-   PICTURE hero drawn as the pitch (halfway line, centre circle, box) with scoreboard tiles; today's matches as scorebug cards
-   COLOUR night-blue ground, white or deep-navy panels, floodlight orange #ff7a1a as the one accent, win green / loss red for results
+   IDEA a matchday programme on the pitch: mown grass green, chalk white, TV scorebug figures
+   PICTURE hero as a mown pitch under one floodlight with the live scoreboard beside the title; matches as scorebug cards
+   COLOUR chalk ground, white panels, deep grass green #0e2b20 for dark surfaces, lime #c6f135 as the one accent, live red, win green / loss red
    TYPE Barlow Condensed for titles and figures + Barlow for text
    LAYOUT unchanged structure; full-width hero, then today's cards, chips, team, charts, tables */
 .fs { --pitch: #0b1f4a; --pitch2: #2563eb; --win: #1f9d55; --loss: #e23d45; --draw: #8a948e; --gold: #ff7a1a; --blue: #2f6fe4; --violet: #7c4dff; --ink: #0a1430;
@@ -437,6 +437,48 @@ details.fs-card summary { cursor: pointer; font-family: var(--disp); font-size: 
 .hero-r .more:hover { text-decoration: underline; }
 @container (max-width: 760px) { .fs-hero { grid-template-columns: 1fr; } }
 
+/* Tema: çim yeşili ve tebeşir beyazı, tek vurgu limon yeşili (eski lacivert + turuncu yerine) */
+.fs { --pitch: #0e2b20; --pitch2: #17784a; --win: #1f9d55; --loss: #e5484d; --draw: #8b958f; --gold: #c6f135; --blue: #3d7bfd; --ink: #0e2b20; --acc: #3d7a0c;
+  --color-panel: #ffffff; --color-bg: #f3f5f0; --color-fg: #0f1a14; --color-fg-muted: #5a6b61; --color-border-line: #dde4da;
+  --cds-chart-grid: #e6ebe3; --cds-chart-axis: #b9c4b9; --cds-text-secondary: #5a6b61; --cds-chart-muted: #c4cec3; --cds-surface-popover: #ffffff; --cds-border: #dde4da;
+  --ground: #e9ede6; }
+.fs.night { --pitch: #08170f; --pitch2: #7fd39f; --ink: #0b2219; --acc: #c6f135; --color-panel: #101b16; --color-bg: #0b1410; --color-fg: #e8efe9; --color-fg-muted: #9db0a5; --color-border-line: #21322a;
+  --cds-chart-grid: #1c2b24; --cds-chart-axis: #34483e; --cds-text-secondary: #9db0a5; --cds-chart-muted: #3a4f44; --cds-surface-popover: #13211b; --cds-border: #2a3d34;
+  --ground: #070d0a; }
+.fs-nav { background: rgba(14, 43, 32, .96); border-color: rgba(255,255,255,.06); }
+.fs-ico { box-shadow: none; }
+.fs-hl { box-shadow: none; }
+.fs-pill { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.10); box-shadow: none; backdrop-filter: none; }
+.fs-pill .v { text-shadow: none; }
+.fs-fx.sel { box-shadow: 0 0 0 3px color-mix(in srgb, var(--pitch2) 25%, transparent); border-color: var(--pitch2); }
+.fs-favlist .pc b, .fs-lo .c b, .fs-soon .row .tm { color: var(--acc); }
+.fs-favlist .fr, .fs-favlist .fr.hit, .fs-favlist .fr.miss { border-left-width: 1px; }
+.fs-favlist .fr.hit { box-shadow: inset 3px 0 0 var(--win); }
+.fs-favlist .fr.miss { box-shadow: inset 3px 0 0 var(--loss); }
+.fs-favlist .fr:hover, .fs-soon .row:hover { border-color: var(--pitch2); }
+.fs-favlist h3 { border-bottom: 1px solid var(--color-border-line); }
+.fs-favlist .ex .x.on { border-color: color-mix(in srgb, var(--pitch2) 55%, transparent); background: color-mix(in srgb, var(--pitch2) 10%, transparent); }
+.fs-fk li { border-left-color: var(--pitch2); }
+.fs-ls .cmp i.a { background: var(--pitch2); }
+.fs-ls .ev .e.hm { border-left-color: var(--pitch2); }
+.fs-hero { border: 0;
+  background:
+    radial-gradient(ellipse 70% 90% at 70% -20%, rgba(255,255,255,.14), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 72px, transparent 72px 144px),
+    linear-gradient(180deg, #14402f 0%, #0e2b20 100%);
+  box-shadow: 0 10px 30px rgba(8, 25, 18, .25); }
+.fs-hero::after { height: 2px; background: var(--gold); opacity: .85; }
+.fs-hero h1 { background: none; color: #fff; -webkit-background-clip: border-box; background-clip: border-box; }
+.fs-kicker { color: rgba(255,255,255,.75); font-weight: 500; }
+.fs-kicker .brandtag { font-family: var(--text); font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--ink); background: var(--gold); padding: 3px 9px; }
+.fs-lede b { color: var(--gold); }
+.hero-r { background: rgba(0,0,0,.22); border-color: rgba(255,255,255,.10); backdrop-filter: none; box-shadow: none; }
+.hero-r .m { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.07); }
+.hero-r .m:hover { background: rgba(198,241,53,.10); border-color: rgba(198,241,53,.45); }
+.hero-r .m .c { color: #ff9a9d; }
+.fs-snap.on { background: var(--ink); color: #e9f5ec; }
+.fs-toast { border-bottom-color: var(--gold); }
+
 
 :root { --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 16px; --cds-gap-xl: 22px; --cds-pad-sm: 6px; --cds-pad-md: 10px; --cds-pad-lg: 18px;
   --cds-font-size-caption: 13px; --cds-font-size-body: 15px; --cds-font-size-heading: 22px; --cds-font-weight-medium: 600; --cds-chart-reference: #8a948e;
@@ -448,15 +490,15 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
 .dash-select { font: inherit; font-size: 15px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); max-width: 100%; }
 .dash-skeleton { opacity: .5; }
 .fs-toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 50; max-width: calc(100% - 32px); white-space: pre-line; background: var(--ink); color: #fff; font-weight: 700; font-size: 16px; padding: 12px 18px; border-radius: 14px; border-bottom: 4px solid var(--gold); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
-.fs-snap.on { background: #0f3d22; color: #eafff1; }
+.fs-snap.on { background: #0e2b20; color: #e9f5ec; }
 .fs-snap { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--gold); color: var(--ink); font-weight: 600; font-size: 14px; }
 
 </style>
 </head>
-<body data-stamp="07.12.2026 23:37">
+<body data-stamp="07.12.2026 23:49">
 
 <div class="fs">
-  <p class="fs-snap">📦 Bu, panonun 07.12.2026 23:37 anındaki kopyasıdır; skorlar ve tablolar kendiliğinden güncellenmez. Güncel hali için yeni dosya iste.</p>
+  <p class="fs-snap">📦 Bu, panonun 07.12.2026 23:49 anındaki kopyasıdır; skorlar ve tablolar kendiliğinden güncellenmez. Güncel hali için yeni dosya iste.</p>
   <nav class="fs-nav" aria-label="Bölümler">
     <span class="brand">⚽ Çok Ekstra Futbol</span>
     <button type="button" data-view="bugun">Maçlar</button>
@@ -480,7 +522,7 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
       <div class="fs-pill"><p class="k">⚽ Gol / maç</p><p class="v" data-draw="mbg" data-source="ligort" data-field="gpm" data-row="0">—</p></div>
       <div class="fs-pill"><p class="k">📅 Oynanan maç</p><p class="v" data-draw="p-mac" data-source="ligort" data-field="matches" data-row="0">—</p></div>
     </div>
-    <p class="fs-fresh"><span class="fs-dot"></span>Bu kopyadaki veriler 07.12.2026 23:37 (TR saati) itibarıyla · son maç: <span data-draw="son-mac" data-source="guncel" data-field="last" data-row="0">—</span></p>
+    <p class="fs-fresh"><span class="fs-dot"></span>Bu kopyadaki veriler 07.12.2026 23:49 (TR saati) itibarıyla · son maç: <span data-draw="son-mac" data-source="guncel" data-field="last" data-row="0">—</span></p>
     </div>
     <aside class="hero-r" data-draw="hero-canli" data-source="canli" aria-label="Canlı skorlar"></aside>
   </header>
