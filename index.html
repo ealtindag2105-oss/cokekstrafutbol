@@ -522,10 +522,10 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
 
 </style>
 </head>
-<body data-stamp="07.12.2026 23:56">
+<body data-stamp="07.12.2026 23:57">
 
 <div class="fs">
-  <p class="fs-snap">📦 Bu, panonun 07.12.2026 23:56 anındaki kopyasıdır; skorlar ve tablolar kendiliğinden güncellenmez. Güncel hali için yeni dosya iste.</p>
+  <p class="fs-snap">📦 Bu, panonun 07.12.2026 23:57 anındaki kopyasıdır; skorlar ve tablolar kendiliğinden güncellenmez. Güncel hali için yeni dosya iste.</p>
   <nav class="fs-nav" aria-label="Bölümler">
     <span class="brand">⚽ Çok Ekstra Futbol</span>
     <button type="button" data-view="bugun">Maçlar</button>
@@ -549,7 +549,7 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
       <div class="fs-pill"><p class="k">⚽ Gol / maç</p><p class="v" data-draw="mbg" data-source="ligort" data-field="gpm" data-row="0">—</p></div>
       <div class="fs-pill"><p class="k">📅 Oynanan maç</p><p class="v" data-draw="p-mac" data-source="ligort" data-field="matches" data-row="0">—</p></div>
     </div>
-    <p class="fs-fresh"><span class="fs-dot"></span>Bu kopyadaki veriler 07.12.2026 23:56 (TR saati) itibarıyla · son maç: <span data-draw="son-mac" data-source="guncel" data-field="last" data-row="0">—</span></p>
+    <p class="fs-fresh"><span class="fs-dot"></span>Bu kopyadaki veriler 07.12.2026 23:57 (TR saati) itibarıyla · son maç: <span data-draw="son-mac" data-source="guncel" data-field="last" data-row="0">—</span></p>
     </div>
     <aside class="hero-r" data-draw="hero-canli" data-source="canli" aria-label="Canlı skorlar"></aside>
   </header>
@@ -3867,13 +3867,13 @@ FS.verdicts = (r) => {
   if (r.state !== 'post' || r.hg == null || r.hg === '') return [];
   const h = (v) => v !== '' && v != null, d1 = (v) => String(Math.round(v * 10) / 10).replace('.', ',');
   const hg = +r.hg, ag = +r.ag, res = hg > ag ? '1' : hg < ag ? '2' : 'X', t = FS.tahmin(r), out = [];
-  out.push([t.k === res, 'Maç sonucu: ' + FS.tahminAd(r, t.k) + (t.p != null ? ` (%${t.p})` : '')]);
+  out.push([t.k === res, 'Maç sonucu: ' + FS.tahminAd(r, t.k) + (t.p != null ? ` (%${t.p})` : ''), 'Sonuç ' + t.k]);
   const po = r.pO25 ?? r.o25;
-  if (po != null) { const up = po >= 50; out.push([up === hg + ag > 2, (up ? '2.5 üst' : '2.5 alt') + ` (%${up ? po : 100 - po})`]); }
-  if (r.btts != null) { const kg = r.btts >= 55; out.push([kg === (hg > 0 && ag > 0), 'KG ' + (kg ? 'var' : 'yok')]); }
-  if (r.xgT != null) out.push([Math.abs(hg + ag - r.xgT) <= 1, `Gol beklentisi ${d1(r.xgT)}, maçta ${hg + ag} gol`]);
-  if (h(r.hcor)) { const c = +r.hcor + +r.acor, up = (r.c95 ?? 0) >= 50 || r.xcT >= 10; out.push([up === c >= 10, `Korner ${up ? '10+' : '9 ve altı'} (beklenti ${d1(r.xcT)}, oldu ${c})`]); }
-  if (h(r.hyc)) { const k = +r.hyc + +r.ayc + +r.hrc + +r.arc, up = (r.k45 ?? 0) >= 50 || r.xkT >= 5; out.push([up === k >= 5, `Kart ${up ? '5+' : '4 ve altı'} (beklenti ${d1(r.xkT)}, oldu ${k})`]); }
+  if (po != null) { const up = po >= 50; out.push([up === hg + ag > 2, (up ? '2.5 üst' : '2.5 alt') + ` (%${up ? po : 100 - po})`, up ? '2.5 üst' : '2.5 alt']); }
+  if (r.btts != null) { const kg = r.btts >= 55; out.push([kg === (hg > 0 && ag > 0), 'KG ' + (kg ? 'var' : 'yok'), 'KG ' + (kg ? 'var' : 'yok')]); }
+  if (r.xgT != null) out.push([Math.abs(hg + ag - r.xgT) <= 1, `Gol beklentisi ${d1(r.xgT)}, maçta ${hg + ag} gol`, `xG ${d1(r.xgT)}`]);
+  if (h(r.hcor)) { const c = +r.hcor + +r.acor, up = (r.c95 ?? 0) >= 50 || r.xcT >= 10; out.push([up === c >= 10, `Korner ${up ? '10+' : '9 ve altı'} (beklenti ${d1(r.xcT)}, oldu ${c})`, `Korner ${up ? '10+' : '9-'}`]); }
+  if (h(r.hyc)) { const k = +r.hyc + +r.ayc + +r.hrc + +r.arc, up = (r.k45 ?? 0) >= 50 || r.xkT >= 5; out.push([up === k >= 5, `Kart ${up ? '5+' : '4 ve altı'} (beklenti ${d1(r.xkT)}, oldu ${k})`, `Kart ${up ? '5+' : '4-'}`]); }
   return out;
 };
 
@@ -4413,7 +4413,7 @@ FS.verdictEl = (r, cls) => {
   const box = FS.el('div', 'fs-vd' + (cls ? ' ' + cls : ''));
   const n = v.filter(([ok]) => ok).length;
   box.append(FS.el('span', 'sum', `Tahmin karnesi ${n}/${v.length}`));
-  v.forEach(([ok, t]) => box.append(FS.el('span', 'tag ' + (ok ? 'ok' : 'no'), (ok ? '✓ ' : '✗ ') + t + (ok ? ' · tuttu' : ' · tutmadı'))));
+  v.forEach(([ok, t, s]) => { const e = FS.el('span', 'tag ' + (ok ? 'ok' : 'no'), (ok ? '✓ ' : '✗ ') + (cls === 'sm' ? s : t + (ok ? ' · tuttu' : ' · tutmadı'))); e.title = t + (ok ? ' · tuttu' : ' · tutmadı'); box.append(e); });
   return box;
 };
 FS.o2 = (v) => (v == null || v === '' ? '—' : (+v).toFixed(2).replace('.', ','));
@@ -4464,7 +4464,7 @@ dash.draw('fx-kartlar', (box) => {
       c.append(FS.el('i', '', l), FS.el('b', '', o ? FS.o2(o) : '—'), FS.el('small', '', pp != null ? '%' + pp : ''));
       odds.append(c);
     });
-    pr.append(odds);
+    if (r.pH != null) pr.append(odds);
     pr.append(FS.el('p', 'tp', `🔮 ${FS.tahminAd(r, t.k)}` + (t.p != null ? ` (%${t.p})` : ' (form eğilimi, oran yok)')));
     const po = r.pO25 ?? r.o25;
     pr.append(FS.el('p', 'mx', `⚽ ${FS.dec(r.xgH)}–${FS.dec(r.xgA)} · 2.5 üst ${po != null ? '%' + po : '—'} · 🚩 ${FS.dec(r.xcT)} · 🟨 ${FS.dec(r.xkT)}`));
