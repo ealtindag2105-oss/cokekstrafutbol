@@ -506,6 +506,35 @@ details.fs-card summary { cursor: pointer; font-family: var(--disp); font-size: 
 .fs-fxres .sub { margin: 0; font-size: 14px; color: var(--color-fg-muted); }
 .fs-fxres .fs-vd .tag { font-size: 13.5px; padding: 4px 10px; }
 
+/* Fikstür: iki takımın sezon karşılaştırması (maç yayını tarzı) */
+.fs-tvc { display: grid; gap: 14px; max-width: 760px; margin: 0 auto; }
+.fs-tvc .th { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--color-border-line); }
+.fs-tvc .th .tm { display: flex; align-items: center; gap: 10px; }
+.fs-tvc .th .tm.b { flex-direction: row-reverse; text-align: right; }
+.fs-tvc .th .tm b { font-family: var(--disp); font-size: 20px; }
+.fs-tvc .th .tm .w { font-size: 12px; font-weight: 600; color: var(--color-fg-muted); }
+.fs-tvc .th .tm.a .w { margin-left: auto; } .fs-tvc .th .tm.b .w { margin-right: auto; }
+.fs-tvc .th .mid { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--color-fg-muted); }
+.fs-tvc .grp { display: grid; gap: 4px; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 12px; padding: 10px 14px 12px; }
+.fs-tvc .gh { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--color-fg-muted); text-align: center; margin-bottom: 2px; }
+.fs-tvc .r { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; row-gap: 4px; padding: 4px 0; }
+.fs-tvc .r .k { text-align: center; font-size: 14px; font-weight: 600; }
+.fs-tvc .r .va, .fs-tvc .r .vb { font-size: 17px; font-weight: 600; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.fs-tvc .r .vb { text-align: right; }
+.fs-tvc .r .va.on, .fs-tvc .r .vb.on { color: var(--color-fg); font-weight: 800; }
+.fs-tvc .r .va.on::after { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ca); margin-left: 6px; vertical-align: middle; }
+.fs-tvc .r .vb.on::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--cb); margin-right: 6px; vertical-align: middle; }
+.fs-tvc .bar { grid-column: 1 / -1; display: flex; gap: 3px; height: 8px; }
+.fs-tvc .bar .h { flex: 1; display: flex; background: var(--color-bg); overflow: hidden; }
+.fs-tvc .bar .h.a { justify-content: flex-end; border-radius: 99px 0 0 99px; }
+.fs-tvc .bar .h.b { border-radius: 0 99px 99px 0; }
+.fs-tvc .bar i { display: block; height: 100%; }
+.fs-tvc .bar .h.a i { background: var(--ca); border-radius: 99px 0 0 99px; }
+.fs-tvc .bar .h.b i { background: var(--cb); border-radius: 0 99px 99px 0; }
+.fs-tvc .bar i.dim { opacity: .35; }
+.fs-tvn { max-width: 760px; margin: 10px auto 0; font-size: 12.5px; color: var(--color-fg-muted); text-align: center; }
+@container (max-width: 560px) { .fs-tvc .th { grid-template-columns: 1fr 1fr; } .fs-tvc .th .mid { display: none; } .fs-tvc .r { grid-template-columns: 52px 1fr 52px; } .fs-tvc .r .k { font-size: 13px; } }
+
 
 :root { --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 16px; --cds-gap-xl: 22px; --cds-pad-sm: 6px; --cds-pad-md: 10px; --cds-pad-lg: 18px;
   --cds-font-size-caption: 13px; --cds-font-size-body: 15px; --cds-font-size-heading: 22px; --cds-font-weight-medium: 600; --cds-chart-reference: #8a948e;
@@ -522,10 +551,10 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
 
 </style>
 </head>
-<body data-stamp="07.12.2026 23:57">
+<body data-stamp="08.12.2026 00:08">
 
 <div class="fs">
-  <p class="fs-snap">📦 Bu, panonun 07.12.2026 23:57 anındaki kopyasıdır; skorlar ve tablolar kendiliğinden güncellenmez. Güncel hali için yeni dosya iste.</p>
+  <p class="fs-snap">📦 Bu, panonun 08.12.2026 00:08 anındaki kopyasıdır; skorlar ve tablolar kendiliğinden güncellenmez. Güncel hali için yeni dosya iste.</p>
   <nav class="fs-nav" aria-label="Bölümler">
     <span class="brand">⚽ Çok Ekstra Futbol</span>
     <button type="button" data-view="bugun">Maçlar</button>
@@ -549,7 +578,7 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
       <div class="fs-pill"><p class="k">⚽ Gol / maç</p><p class="v" data-draw="mbg" data-source="ligort" data-field="gpm" data-row="0">—</p></div>
       <div class="fs-pill"><p class="k">📅 Oynanan maç</p><p class="v" data-draw="p-mac" data-source="ligort" data-field="matches" data-row="0">—</p></div>
     </div>
-    <p class="fs-fresh"><span class="fs-dot"></span>Bu kopyadaki veriler 07.12.2026 23:57 (TR saati) itibarıyla · son maç: <span data-draw="son-mac" data-source="guncel" data-field="last" data-row="0">—</span></p>
+    <p class="fs-fresh"><span class="fs-dot"></span>Bu kopyadaki veriler 08.12.2026 00:08 (TR saati) itibarıyla · son maç: <span data-draw="son-mac" data-source="guncel" data-field="last" data-row="0">—</span></p>
     </div>
     <aside class="hero-r" data-draw="hero-canli" data-source="canli" aria-label="Canlı skorlar"></aside>
   </header>
@@ -635,7 +664,7 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
   <section class="fs-card" id="fikstur" data-v="fikstur">
     <h2><span class="fs-ico">🗓️</span>Haftanın maçları ve tahminler</h2>
     <div class="fs-seg fs-gun" role="group" aria-label="Hafta" data-draw="hafta-sec" data-source="fikstur"></div>
-    <p class="fs-note">Seçili ligin bu haftaki ya da gelecek haftaki maçları (hafta salıdan pazartesiye). Her kartta bahis oranları, oranlardan çıkan 1 / X / 2 olasılığı ve maç tahmini var; biten maçlarda tahminlerin tutup tutmadığı yazar. Bir maça tıklayınca iki takım aşağıda yan yana karşılaştırılır. Eğilim tahmin değil, basit bir kuraldır: iki takımın bu sezonki maç başına puanı karşılaştırılır, ev sahibine 0,3 puan avantaj verilir; fark 0,4'ten büyükse o takım öne çıkar.</p>
+    <p class="fs-note">Seçili ligin geçen, bu ya da gelecek haftaki maçları (hafta salıdan pazartesiye). Her kartta bahis oranları, oranlardan çıkan 1 / X / 2 olasılığı ve maç tahmini var; biten maçlarda tahminlerin tutup tutmadığı yazar. Bir maça tıklayınca iki takım aşağıda yan yana karşılaştırılır. Eğilim tahmin değil, basit bir kuraldır: iki takımın bu sezonki maç başına puanı karşılaştırılır, ev sahibine 0,3 puan avantaj verilir; fark 0,4'ten büyükse o takım öne çıkar.</p>
     <div class="fs-fxgrid" data-draw="fx-kartlar" data-source="fikstur"></div>
     <div class="fs-h2h" id="fikstur-detay">
       <div class="fs-vs">
@@ -3898,13 +3927,27 @@ dash.calc('macBilgi', {
 dash.calc('macKars', {
   inputs: ['macBilgi', 'matches'],
   title: 'Seçili maçın takım karşılaştırması',
-  description: 'Seçili maçtaki iki takımın bu sezonki maç başına puan, gol, yenilen gol, şut, isabetli şut ve korner ortalamaları.',
+  description: 'Seçili maçtaki iki takımın bu sezonki maç başına ortalamaları ve yüzdeleri: puan, galibiyet, gol, yenilen gol, gol yemediği maç, şut, isabetli şut, 2.5 üst, karşılıklı gol, korner, sarı ve kırmızı kart. better: hangi yönün iyi olduğu (yüksek, düşük ya da yok).',
   fn: (macBilgi, matches) => {
     const b = macBilgi[0];
     if (!b) return [];
-    const ms = FS.rows(matches, FS.league()), h = FS.side(ms, b.home), a = FS.side(ms, b.away);
-    return [['ppg', 'Puan'], ['gfpg', 'Atılan gol'], ['gapg', 'Yenilen gol'], ['shpg', 'Şut'], ['sotpg', 'İsabetli şut'], ['corpg', 'Korner']]
-      .map(([k, label]) => ({ metric: k, label, home: h[k], away: a[k] }));
+    const P = FS.persp(FS.rows(matches, FS.league()));
+    const st = (team) => {
+      const L = P[team] || [], n = L.length || 1, s = (f) => L.reduce((x, g) => x + f(g), 0), pc = (f) => Math.round((100 * L.filter(f).length) / n);
+      return {
+        ppg: Math.round((s((g) => (g.gf > g.ga ? 3 : g.gf === g.ga ? 1 : 0)) / n) * 100) / 100, win: pc((g) => g.gf > g.ga),
+        gf: FS.r1(s((g) => g.gf) / n), ga: FS.r1(s((g) => g.ga) / n), cs: pc((g) => g.ga === 0),
+        sh: FS.r1(s((g) => g.sh) / n), sot: FS.r1(s((g) => g.sot) / n), o25: pc((g) => g.gf + g.ga > 2), btts: pc((g) => g.gf > 0 && g.ga > 0),
+        cor: FS.r1(s((g) => g.cor) / n), yc: FS.r1(s((g) => g.yc) / n), rc: Math.round((s((g) => g.rc) / n) * 100) / 100,
+      };
+    };
+    const h = st(b.home), a = st(b.away);
+    return [
+      ['Genel', 'ppg', '⭐ Puan / maç', 'up'], ['Genel', 'win', '🏆 Galibiyet %', 'up'],
+      ['Gol', 'gf', '⚽ Attığı gol / maç', 'up'], ['Gol', 'ga', '🥅 Yediği gol / maç', 'down'], ['Gol', 'cs', '🧤 Gol yemediği maç %', 'up'], ['Gol', 'o25', '🔥 2.5 üst biten %', ''], ['Gol', 'btts', '🤝 KG var biten %', ''],
+      ['Hücum', 'sh', '🎯 Şut / maç', 'up'], ['Hücum', 'sot', '🥊 İsabetli şut / maç', 'up'], ['Hücum', 'cor', '🚩 Korner / maç', 'up'],
+      ['Disiplin', 'yc', '🟨 Sarı kart / maç', 'down'], ['Disiplin', 'rc', '🟥 Kırmızı kart / maç', 'down'],
+    ].map(([grp, k, label, better]) => ({ grp, metric: k, label, home: h[k], away: a[k], better }));
   },
 });
 
@@ -4352,8 +4395,38 @@ dash.draw('fx-grafik', (el) => {
   if (st !== 'ok') { if (st === 'error') FS.msg(el, 'fs-err', 'Karşılaştırma yüklenemedi.'); return; }
   const rows = dash.data('macKars').data, b = (dash.data('macBilgi').data || [])[0];
   if (!rows.length || !b) { FS.msg(el, 'fs-note', 'Karşılaştırılacak maç yok.'); return; }
-  pairBars(el, rows.map((r) => ({ k: r.metric, label: r.label, a: r.home, b: r.away })), FS.color(b.home), FS.color(b.away), b.home, b.away, fmt2,
-    `${b.home} ve ${b.away} takımlarının maç başına karşılaştırması`);
+  // Maç yayınlarındaki gibi: değerler iki yanda, ölçüt ortada, altında ortadan iki yana açılan çubuk
+  const pct = (k) => ['win', 'cs', 'o25', 'btts'].includes(k), fm = (k, v) => (pct(k) ? '%' + v : k === 'ppg' || k === 'rc' ? d3.format('.2f')(v).replace('.', ',') : FS.dec(v));
+  const box = FS.el('div', 'fs-tvc');
+  box.style.setProperty('--ca', FS.color(b.home));
+  box.style.setProperty('--cb', FS.color(b.away));
+  const win = (r) => (!r.better || r.home === r.away ? 0 : (r.home > r.away) === (r.better === 'up') ? 1 : 2);
+  const sc = [0, 0, 0];
+  rows.forEach((r) => sc[win(r)]++);
+  const head = FS.el('div', 'th');
+  const tm = (n, cls, w) => { const t = FS.el('div', 'tm ' + cls); t.append(FS.badgeEl(n), FS.el('b', '', n), FS.el('span', 'w', `${w} ölçütte önde`)); return t; };
+  head.append(tm(b.home, 'a', sc[1]), FS.el('span', 'mid', 'Sezon ortalamaları'), tm(b.away, 'b', sc[2]));
+  box.append(head);
+  d3.groups(rows, (r) => r.grp).forEach(([g, rs]) => {
+    const sec = FS.el('div', 'grp');
+    sec.append(FS.el('div', 'gh', g));
+    rs.forEach((r) => {
+      const w = win(r), row = FS.el('div', 'r'), tot = r.home + r.away || 1;
+      row.append(FS.el('b', 'va' + (w === 1 ? ' on' : ''), fm(r.metric, r.home)), FS.el('span', 'k', r.label), FS.el('b', 'vb' + (w === 2 ? ' on' : ''), fm(r.metric, r.away)));
+      const bar = FS.el('div', 'bar'), mx = Math.max(r.home, r.away, 1e-9);
+      [['a', r.home, w === 2], ['b', r.away, w === 1]].forEach(([c, v, dim]) => {
+        const h = FS.el('span', 'h ' + c), i = FS.el('i', dim ? 'dim' : '');
+        i.style.width = (100 * v) / mx + '%';
+        h.append(i);
+        bar.append(h);
+      });
+      row.append(bar);
+      row.title = `${r.label}: ${b.home} ${fm(r.metric, r.home)} · ${b.away} ${fm(r.metric, r.away)}` + (r.better ? (r.better === 'up' ? ' (yüksek olan iyi)' : ' (düşük olan iyi)') : '');
+      sec.append(row);
+    });
+    box.append(sec);
+  });
+  el.append(box, FS.el('p', 'fs-tvn', 'Kalın ve renkli değer o ölçütte daha iyi olan takım. Yediği gol ve kartlarda düşük olan daha iyidir; 2.5 üst ve KG oranları iyi ya da kötü sayılmaz.'));
 });
 
 // Puan gidişatı
@@ -4420,7 +4493,7 @@ FS.o2 = (v) => (v == null || v === '' ? '—' : (+v).toFixed(2).replace('.', ','
 dash.draw('hafta-sec', (box) => {
   const cur = +dash.params().hafta || 0;
   box.replaceChildren();
-  [[0, 'Bu hafta'], [1, 'Gelecek hafta']].forEach(([v, t]) => {
+  [[-1, 'Geçen hafta'], [0, 'Bu hafta'], [1, 'Gelecek hafta']].forEach(([v, t]) => {
     const [a, b] = FS.hafta(v), fm = (x) => x.slice(8, 10) + '.' + x.slice(5, 7);
     const btn = FS.el('button', '');
     btn.type = 'button';
@@ -4438,7 +4511,7 @@ dash.draw('fx-kartlar', (box) => {
   if (!d.data.length) { FS.msg(box, 'fs-note', +dash.params().hafta ? 'Bu ligin gelecek haftaki maçları henüz yayımlanmadı.' : 'Bu ligde bu hafta maç yok.'); return; }
   const sel = FS.pickFx(d.data, dash.data('standings').data || []);
   const n = d.data.filter((r) => r.state === 'post'), hit = n.reduce((a, r) => { const v = FS.verdicts(r)[0]; return a + (v && v[0] ? 1 : 0); }, 0);
-  if (n.length) box.append(FS.el('p', 'fs-fxsum', `Bu haftanın biten ${n.length} maçında maç sonucu tahmini ${hit} kez tuttu (%${Math.round((100 * hit) / n.length)}).`));
+  if (n.length) box.append(FS.el('p', 'fs-fxsum', `${['Geçen haftanın', 'Bu haftanın', 'Gelecek haftanın'][(+dash.params().hafta || 0) + 1]} biten ${n.length} maçında maç sonucu tahmini ${hit} kez tuttu (%${Math.round((100 * hit) / n.length)}).`));
   box.append(...d.data.map((r) => {
     const b = FS.el('button', 'fs-fx' + (r.key === sel ? ' sel' : '') + (r.state === 'post' ? ' done' : ''));
     b.type = 'button';
