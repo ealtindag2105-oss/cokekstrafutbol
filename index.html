@@ -362,6 +362,50 @@ details.fs-card summary { cursor: pointer; font-family: var(--disp); font-size: 
 .fs-modal .act { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; padding: 0 16px; }
 .fs:has(> .fs-modal:not([hidden])) { container-type: normal; }
 
+/* Canlı bölümü */
+.fs-nav .fs-cnt { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; margin-left: 4px; border-radius: 999px; background: var(--loss); color: #fff; font-size: 12px; font-weight: 800; }
+.fs-nav .fs-cnt[hidden] { display: none; }
+.fs-livegrid { display: grid; gap: 14px; }
+.fs-lc { border-radius: 14px; overflow: hidden; background: var(--color-panel); border: 1px solid color-mix(in srgb, var(--loss) 45%, var(--color-border-line)); }
+.fs-lc .head { display: block; width: 100%; font: inherit; color: inherit; text-align: left; border: 0; padding: 0; cursor: pointer; background: transparent; }
+.fs-lc .top { display: flex; align-items: center; gap: 10px; padding: 8px 14px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 600; }
+.fs-lc .top .st { margin-left: auto; font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 999px; background: var(--loss); }
+.fs-lc .sb { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 12px 14px 4px; }
+.fs-lc .tm { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.fs-lc .tm:last-child { flex-direction: row-reverse; text-align: right; }
+.fs-lc .tm .fs-badge { width: 34px; height: 34px; font-size: 13px; border-width: 2px; }
+.fs-lc .tm b { font-family: var(--disp); font-size: 21px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-lc .tm .rk { font-size: 12px; color: var(--color-fg-muted); font-weight: 600; }
+.fs-lc .sc { font-family: var(--disp); font-size: 34px; font-weight: 800; line-height: 1; padding: 4px 12px; border-radius: 10px; background: var(--ink); color: var(--gold); }
+.fs-lc .body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 12px; padding: 4px 14px 14px; align-items: start; }
+.fs-lc .body > .fs-ls { margin: 0; }
+.fs-lc .side { display: grid; gap: 10px; }
+@container (max-width: 700px) { .fs-lc .body { grid-template-columns: 1fr; } }
+.fs-lo, .fs-fk { padding: 10px 12px; border-radius: 10px; background: var(--color-bg); border: 1px solid var(--color-border-line); display: grid; gap: 8px; font-size: 13px; }
+.fs-lo .hd, .fs-fk .hd { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--color-fg-muted); }
+.fs-lo .g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.fs-lo .c { display: grid; justify-items: center; gap: 1px; padding: 6px 4px; border-radius: 8px; background: var(--color-panel); border: 1px solid var(--color-border-line); }
+.fs-lo .c .l { font-size: 12px; font-weight: 800; color: var(--color-fg-muted); }
+.fs-lo .c b { font-family: var(--disp); font-size: 22px; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; }
+.fs-lo .c .p { font-weight: 700; }
+.fs-lo .c .ch { font-size: 11px; color: var(--color-fg-muted); }
+.fs-lo .c .ch.up::before { content: '▲ '; color: var(--win); }
+.fs-lo .c .ch.dn::before { content: '▼ '; color: var(--loss); }
+.fs-lo .off { margin: 0; color: var(--color-fg-muted); }
+.fs-lo .tot { font-weight: 600; }
+.fs-fk ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.fs-fk li { line-height: 1.4; padding: 6px 9px; border-radius: 8px; background: var(--color-panel); border-left: 3px solid var(--gold); }
+.fs-fk .dis { margin: 0; font-size: 11px; color: var(--color-fg-muted); }
+.fs-soon { display: grid; gap: 6px; margin-top: 18px; }
+.fs-soon h3 { margin: 0 0 4px; font-family: var(--disp); font-size: 20px; font-weight: 800; }
+.fs-soon .row { display: grid; grid-template-columns: 56px auto minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; padding: 8px 12px; border-radius: 10px; background: var(--color-panel); border: 1px solid var(--color-border-line); }
+.fs-soon .row:hover { border-color: var(--gold); }
+.fs-soon .row .tm { font-family: var(--disp); font-size: 18px; font-weight: 800; color: var(--gold); }
+.fs-soon .row .lg { font-size: 12px; font-weight: 600; color: var(--color-fg-muted); }
+.fs-soon .row .k { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-soon .row .p { font-size: 12px; font-weight: 600; color: var(--color-fg-muted); }
+.fs-modal .fs-lo, .fs-modal .fs-fk { margin: 0 16px; }
+
 
 :root { --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 16px; --cds-gap-xl: 22px; --cds-pad-sm: 6px; --cds-pad-md: 10px; --cds-pad-lg: 18px;
   --cds-font-size-caption: 13px; --cds-font-size-body: 15px; --cds-font-size-heading: 22px; --cds-font-weight-medium: 600; --cds-chart-reference: #8a948e;
@@ -378,13 +422,14 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
 
 </style>
 </head>
-<body data-stamp="07.12.2026 23:25">
+<body data-stamp="07.12.2026 23:34">
 
 <div class="fs">
-  <p class="fs-snap">📦 Bu, panonun 07.12.2026 23:25 anındaki kopyasıdır; skorlar ve tablolar kendiliğinden güncellenmez. Güncel hali için yeni dosya iste.</p>
+  <p class="fs-snap">📦 Bu, panonun 07.12.2026 23:34 anındaki kopyasıdır; skorlar ve tablolar kendiliğinden güncellenmez. Güncel hali için yeni dosya iste.</p>
   <nav class="fs-nav" aria-label="Bölümler">
     <span class="brand">⚽ Futbol Panosu</span>
     <button type="button" data-view="bugun">Maçlar</button>
+    <button type="button" data-view="canli">🔴 Canlı <span class="fs-cnt" data-draw="canli-say" data-source="canli" hidden></span></button>
     <button type="button" data-view="favori">Favoriler</button>
     <button type="button" data-view="takim">Takım</button>
     <button type="button" data-view="kars">Karşılaştır</button>
@@ -403,7 +448,7 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
       <div class="fs-pill"><p class="k">⚽ Gol / maç</p><p class="v" data-draw="mbg" data-source="ligort" data-field="gpm" data-row="0">—</p></div>
       <div class="fs-pill"><p class="k">📅 Oynanan maç</p><p class="v" data-draw="p-mac" data-source="ligort" data-field="matches" data-row="0">—</p></div>
     </div>
-    <p class="fs-fresh"><span class="fs-dot"></span>Bu kopyadaki veriler 07.12.2026 23:25 (TR saati) itibarıyla · son maç: <span data-draw="son-mac" data-source="guncel" data-field="last" data-row="0">—</span></p>
+    <p class="fs-fresh"><span class="fs-dot"></span>Bu kopyadaki veriler 07.12.2026 23:34 (TR saati) itibarıyla · son maç: <span data-draw="son-mac" data-source="guncel" data-field="last" data-row="0">—</span></p>
   </header>
 
   <section class="fs-card fs-anim" id="bugun" data-v="bugun">
@@ -414,6 +459,12 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
     <p class="fs-note">Tüm liglerden bugünün, yarının ve 2 gün sonrasının maçları, Türkiye saatiyle. Renkli çubuk bahis oranlarından hesaplanan 1 / X / 2 olasılığıdır; "2.5 üst" büyük yazı yine oranlardan, "sezonda" ise iki takımın bu sezonki maçlarında 2.5 üst bitenlerin ortalamasıdır. Bir maça tıklayınca o maçın penceresi açılır: oynanıyorsa ya da bittiyse istatistikleri ve golleri, her zaman da maç öncesi tahmini. İstatistiktir, kesin sonuç değildir; sakatlık ve kadro bilgisini içermez.</p>
     <div class="fs-hls" data-draw="bugun-ozet" data-source="bugun"></div>
     <div class="fs-todaygrid" data-draw="bugun-kartlar" data-source="bugun"></div>
+  </section>
+
+  <section class="fs-card fs-anim" id="canli" data-v="canli">
+    <h2><span class="fs-ico">🔴</span>Canlı maçlar</h2>
+    <p class="fs-note">Şu an oynanan maçlar: skor ve dakika, topla oynama, şut, korner, kart, goller; o anki bahis oranları ve bunlardan hesaplanan olasılık (yanında maç öncesi olasılık); istatistiklere göre o anki fikirler. Bir maçın üst kısmına tıklayınca maç penceresi açılır. Fikirler otomatik çıkarılır; kesin sonuç değildir.</p>
+    <div data-draw="canli-liste" data-source="canli"></div>
   </section>
 
   <section class="fs-card fs-anim" id="favoriler" data-v="favori">
@@ -2782,89 +2833,89 @@ Süper Lig (Türkiye),2026-12-06,16:00,Trabzonspor,Corum,1.38,4.82,6.44,1.41,2.7
 Süper Lig (Türkiye),2026-12-07,17:00,Kasimpasa,Goztep,2.49,3.35,2.58,1.74,1.99
 </script>
 <script type="text/plain" id="d-skorlar">
-league,day,home,away,hg,ag,state,clock,kickoff,updated,oh,od,oa,o25,u25,hpos,apos,hsh,ash,hsot,asot,hcor,acor,hfl,afl,hyc,ayc,hrc,arc,olay
-Süper Lig (Türkiye),2026-12-06,Erzurumspor,Kocaelispor,2,2,post,90'+5',2026-12-06T10:30:00Z,2026-12-07T20:24:29Z,,,,,,58.2,41.8,10,15,6,8,5,6,15,11,2,2,0,0,38'~Y~Tayfur Bingöl~a|45'+1'~Y~Rigoberto Rivas~a|53'~G~Florian Ayé~a|72'~Y~Amar Gerxhaliu~h|79'~P~Eren Tozlu~h|83'~G~Amar Gerxhaliu~h|86'~Y~Mustafa Fettahoglu~h|90'+2'~G~Metehan Altunbas~a
-Süper Lig (Türkiye),2026-12-06,Besiktas,Samsunspor,6,2,post,90'+2',2026-12-06T13:00:00Z,2026-12-07T20:24:29Z,,,,,,71.4,28.6,26,7,14,4,11,2,14,10,1,3,0,1,19'~G~Dusan Vlahovic~h|20'~Y~~a|45'~R~Josafat Mendes~a|45'+2'~Y~Antoine Sekongo~a|53'~G~Mohamed Bayo~a|65'~Y~Tanguy Coulibaly~a|66'~Y~Leandro Trossard~h|70'~G~Fabio Miretti~h|73'~G~Oh Hyeon-Gyu~h|76'~G~Mohamed Bayo~a|83'~G~Fabio Miretti~h|88'~G~Fabio Miretti~h|90'+1'~G~Oh Hyeon-Gyu~h
-Süper Lig (Türkiye),2026-12-06,Genclerbirligi,Eyupspor,0,0,post,90'+6',2026-12-06T13:00:00Z,2026-12-07T20:24:29Z,,,,,,64.3,35.7,17,9,3,2,10,4,14,8,4,3,0,1,45'~Y~Tashkin Ilter~a|45'+1'~Y~Arda Çelik~h|61'~Y~Pedro Pereira~h|70'~Y~Lenny Pintor~a|73'~Y~Yiğit Demir~a|80'~R~Lenny Pintor~a|86'~Y~Ogulcan Ülgün~h|90'+6'~Y~Cheikh Niasse~h
-Süper Lig (Türkiye),2026-12-06,Trabzonspor,Corum,3,0,post,90'+3',2026-12-06T16:00:00Z,2026-12-07T20:24:29Z,,,,,,51.1,48.9,16,19,4,5,3,3,8,16,0,2,0,0,10'~G~Mohamed Salah~h|24'~G~Ali Habesoglu~h|40'~Y~Arda Hilmi Şengül~a|69'~Y~Ermin Mahmic~a|90'+1'~G~Paul Onuachu~h
-Süper Lig (Türkiye),2026-12-07,Kasimpasa,Goztep,1,1,post,90'+3',2026-12-07T17:00:00Z,2026-12-07T20:24:29Z,,,,,,59.6,40.4,9,12,4,3,2,5,9,19,3,1,0,0,55'~G~Thiemoko Diarra~h|70'~Y~Adem Arous~h|71'~Y~Cláudio Winck~h|88'~G~André Henrique~a|88'~Y~Sinclair Armstrong~a|88'~Y~Andreas Gianniotis~h
-Premier League (İngiltere),2026-12-06,Everton,Fulham,2,2,post,90'+4',2026-12-06T14:00:00Z,2026-12-07T20:24:29Z,,,,,,48.8,51.2,20,15,6,6,11,5,5,12,1,2,0,0,10'~Y~Calvin Bassey~a|19'~G~Thierno Barry~h|22'~G~Hugo Larsson~a|24'~Y~Tyler Dibling~h|68'~G~Kiernan Dewsbury-Hall~h|73'~Y~Rodrigo Muniz~a|82'~G~Kenny Tete~a
-Premier League (İngiltere),2026-12-06,Newcastle,Sunderland,0,1,post,90'+4',2026-12-06T14:00:00Z,2026-12-07T20:24:29Z,,,,,,69,31,20,5,4,3,16,0,13,16,2,3,1,0,45'+4'~Y~Amar Dedic~h|45'+5'~P~Trai Hume~a|45'+6'~Y~Nordi Mukiele~a|45'+7'~R~Amar Dedic~h|64'~Y~Kevin Danso~a|89'~Y~Dan Burn~h|89'~Y~Trai Hume~a
-Premier League (İngiltere),2026-12-06,Tottenham,Arsenal,1,1,post,90'+4',2026-12-06T16:30:00Z,2026-12-07T20:24:29Z,,,,,,38.9,61.1,13,10,4,4,3,3,16,12,2,1,0,0,28'~Y~James Maddison~h|37'~G~Mohammed Kudus~h|38'~Y~Sandro Tonali~h|43'~Y~Ezri Konsa~a|74'~G~Gabriel Magalhães~a
-Championship (İngiltere 2),2026-12-06,Burnley,Preston,1,1,post,90'+6',2026-12-06T12:00:00Z,2026-12-07T20:24:29Z,,,,,,62.8,37.2,22,13,6,3,5,5,6,11,2,5,0,0,16'~Y~Andrija Vukcevic~a|17'~G~Reo Hatate~h|40'~Y~Jordan Thompson~a|45'+1'~Y~Andy Moran~a|51'~Y~Josh Cullen~h|63'~Y~Reo Hatate~h|66'~P~Alfie Devine~a|67'~Y~Andrew Hughes~a|90'~Y~Greg Docherty~a
-Championship (İngiltere 2),2026-12-08,Blackburn,Norwich,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T20:24:29Z,3.25,3.65,2.15,1.71,2.10,,,,,,,,,,,,,,,
-Championship (İngiltere 2),2026-12-08,Millwall,Sheffield United,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T20:24:29Z,2.50,3.40,2.85,1.91,1.87,,,,,,,,,,,,,,,
-Championship (İngiltere 2),2026-12-08,QPR,Wolves,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T20:24:29Z,3.10,3.55,2.25,1.87,1.91,,,,,,,,,,,,,,,
-Championship (İngiltere 2),2026-12-08,Swansea,Bolton,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T20:24:29Z,1.69,4.20,4.50,1.61,2.30,,,,,,,,,,,,,,,
-Championship (İngiltere 2),2026-12-08,West Brom,Cardiff,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T20:24:29Z,1.67,4.30,4.70,,,,,,,,,,,,,,,,,
-Championship (İngiltere 2),2026-12-08,Wrexham,Charlton,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T20:24:29Z,1.77,3.75,4.60,2.00,1.77,,,,,,,,,,,,,,,
-Championship (İngiltere 2),2026-12-08,Birmingham,Watford,0,0,pre,0',2026-12-08T20:00:00Z,2026-12-07T20:24:29Z,1.49,4.60,6.50,1.65,2.25,,,,,,,,,,,,,,,
-Championship (İngiltere 2),2026-12-08,West Ham,Middlesbrough,0,0,pre,0',2026-12-08T20:00:00Z,2026-12-07T20:24:29Z,2.30,3.75,2.85,1.59,2.35,,,,,,,,,,,,,,,
-Championship (İngiltere 2),2026-12-09,Derby,Bristol City,0,0,pre,0',2026-12-09T19:45:00Z,2026-12-07T20:24:29Z,2.60,3.40,2.70,1.95,1.83,,,,,,,,,,,,,,,
-Championship (İngiltere 2),2026-12-09,Lincoln,Stoke,0,0,pre,0',2026-12-09T19:45:00Z,2026-12-07T20:24:29Z,3.10,3.35,2.35,2.05,1.74,,,,,,,,,,,,,,,
-Championship (İngiltere 2),2026-12-09,Preston,Portsmouth,0,0,pre,0',2026-12-09T19:45:00Z,2026-12-07T20:24:29Z,3.00,3.25,2.45,2.10,1.71,,,,,,,,,,,,,,,
-Championship (İngiltere 2),2026-12-09,Southampton,Burnley,0,0,pre,0',2026-12-09T20:00:00Z,2026-12-07T20:24:29Z,1.67,4.30,4.70,,,,,,,,,,,,,,,,,
-La Liga (İspanya),2026-12-06,Osasuna,Elche,2,0,post,90'+4',2026-12-06T13:00:00Z,2026-12-07T20:24:29Z,,,,,,28.6,71.4,11,15,4,4,1,11,15,12,1,1,0,0,3'~G~Aimar Oroz~h|20'~Y~Javier Morcillo~a|33'~Y~Lucas Torró~h|50'~P~Ante Budimir~h
-La Liga (İspanya),2026-12-06,Ath Bilbao,Real Madrid,1,1,post,90'+5',2026-12-06T15:15:00Z,2026-12-07T20:24:29Z,,,,,,59.3,40.7,18,9,5,3,8,4,27,8,6,3,0,1,20'~Y~Eduardo Camavinga~a|27'~Y~Nico Williams~h|33'~R~Aurélien Tchouaméni~a|39'~Y~Oihan Sancet~h|42'~Y~~a|45'+1'~Y~Beñat Gerenabarrena~h|51'~G~Aymeric Laporte~h|56'~G~Dean Huijsen~a|57'~Y~Beñat Prados~h|74'~Y~Hugo Rincón~h|90'+3'~Y~Denzel Dumfries~a|90'+4'~Y~Aitor Paredes~h
-La Liga (İspanya),2026-12-06,Getafe,Valencia,0,3,post,90'+6',2026-12-06T17:30:00Z,2026-12-07T20:24:29Z,,,,,,59.5,40.5,19,5,4,3,6,1,14,15,3,1,1,0,54'~Y~Enes Ünal~h|55'~Y~Pepelu~a|56'~Y~Ramón Terrats~h|58'~Y~Sebastián Boselli~h|65'~P~Pepelu~a|68'~G~Arnaut Danjuma~a|78'~G~Arnaut Danjuma~a|90'+2'~R~Sebastián Boselli~h
-La Liga (İspanya),2026-12-06,Ath Madrid,Betis,5,6,post,90'+10',2026-12-06T20:00:00Z,2026-12-07T20:24:29Z,,,,,,60.6,39.4,15,13,7,9,8,3,12,6,0,2,0,0,6'~G~Marc Pubill~h|31'~G~Giuliano Simeone~h|39'~G~Isco~a|46'~G~Abde Ezzalzouli~a|51'~G~Cucho Hernández~a|55'~G~Nelson Deossa~a|64'~G~Álex Baena~h|67'~G~Jonathan David~h|78'~Y~Marc Bartra~a|81'~P~Alejandro Grimaldo~h|86'~G~Troy Parrott~a|90'+5'~Y~Dani Ceballos~a|90'+9'~G~Abde Ezzalzouli~a
-La Liga (İspanya),2026-12-07,Sevilla,Malaga,1,1,in,21',2026-12-07T20:00:00Z,2026-12-07T20:24:29Z,1.45,4.60,7.00,1.65,2.25,45.4,54.6,1,4,1,0,0,1,4,2,0,0,0,0,8'~G~Rubén Vargas~h|13'~O~Enrique Salas~a
-La Liga (İspanya),2026-12-09,Vallecano,Ath Bilbao,0,0,pre,0',2026-12-09T19:00:00Z,2026-12-07T20:24:29Z,3.05,3.25,2.40,2.10,1.74,,,,,,,,,,,,,,,
-La Liga 2 (İspanya 2),2026-12-06,Celta B,Mallorca,0,1,post,90'+6',2026-12-06T13:00:00Z,2026-12-07T20:24:29Z,,,,,,52.6,47.4,5,15,1,2,2,7,14,14,2,1,0,0,42'~Y~Adrià Capdevila~h|65'~G~Martin Valjent~a|90'+2'~Y~John Donald~a|90'+4'~Y~Óscar Marcos~h
-La Liga 2 (İspanya 2),2026-12-06,Castellon,Almeria,2,0,post,90'+6',2026-12-06T15:15:00Z,2026-12-07T20:24:29Z,,,,,,58.5,41.5,14,3,6,2,5,4,20,20,5,2,0,0,32'~Y~Quim Junyent~a|39'~Y~Israel Suero~h|53'~Y~Matías Orozco~h|56'~Y~Alberto~h|63'~Y~Diego Hernández Barriuso~h|67'~G~Antonio Gala~h|75'~G~Ousmane Camara~h|82'~Y~Antonio Gala~h|85'~Y~Miguel de la Fuente~a
-La Liga 2 (İspanya 2),2026-12-06,Ceuta,Albacete,0,0,post,90'+4',2026-12-06T17:30:00Z,2026-12-07T20:24:29Z,,,,,,44.5,55.5,7,13,1,7,5,2,18,15,3,3,0,0,31'~Y~Edgar Sevikyan~h|45'~Y~Ortu~a|45'+1'~Y~Cedric Teguia~h|52'~Y~Carlos Neva~a|80'~Y~Jesús Vallejo~a|89'~Y~Anuar~h
-La Liga 2 (İspanya 2),2026-12-06,Sp Gijon,Granada,0,0,post,90'+8',2026-12-06T17:30:00Z,2026-12-07T20:24:29Z,,,,,,52.9,47.1,19,4,6,0,9,2,14,16,1,4,2,0,19'~Y~Jorge~h|47'~Y~Gerard Gumbau~a|53'~R~~h|71'~Y~Jorge Pascual Medina~a|81'~Y~Dylan Rodríguez Vellisca~a|90'+5'~R~Hugo Guillamón~h|90'+8'~Y~Alejandro Marqués~a
-La Liga 2 (İspanya 2),2026-12-06,Girona,Valladolid,2,0,post,90'+6',2026-12-06T20:00:00Z,2026-12-07T20:24:29Z,,,,,,53.8,46.2,12,9,2,2,8,10,16,17,3,2,0,0,30'~Y~Mateu Morey~h|34'~Y~Izan González~h|50'~G~Donny van de Beek~h|59'~Y~Iván Garriel~a|59'~Y~Iván Alejo~a|82'~Y~~h|88'~G~Portu~h
-La Liga 2 (İspanya 2),2026-12-07,Burgos,Cadiz,4,3,post,90'+11',2026-12-07T15:15:00Z,2026-12-07T20:24:29Z,,,,,,47.1,52.9,19,13,7,5,7,3,17,12,2,3,0,0,5'~G~Borja Vázquez~a|25'~Y~Oier Luengo~h|27'~G~Alberto Dadie~h|29'~G~Urko Izeta~a|41'~Y~Damián Rodríguez~a|59'~G~Alex Fores~h|61'~G~Pablo Galdames~h|78'~G~García Pascual~a|80'~Y~Javier Castro~a|90'~Y~Saúl del Cerro~h|90'+2'~Y~Ibon Sánchez~a|90'+5'~G~Jon Karrikaburu~h
-La Liga 2 (İspanya 2),2026-12-07,Cordoba,Las Palmas,4,1,post,90'+9',2026-12-07T17:30:00Z,2026-12-07T20:24:29Z,,,,,,59.3,40.7,19,12,7,5,3,3,25,9,0,3,0,0,54'~G~Percan~h|61'~Y~Álex Suárez~a|64'~G~Percan~h|66'~G~Ale García~a|68'~Y~Valentín Pezzolesi~a|69'~G~Kevin Villodres~h|90'~Y~Manu Fuster~a|90'+8'~G~Cristian Carracedo~h
-La Liga 2 (İspanya 2),2026-12-09,Castellon,Eibar,0,0,pre,0',2026-12-09T20:00:00Z,2026-12-07T20:24:29Z,1.59,4.10,5.00,1.65,2.10,,,,,,,,,,,,,,,
-La Liga 2 (İspanya 2),2026-12-09,Andorra,Mallorca,0,0,pre,0',2026-12-09T20:00:00Z,2026-12-07T20:24:29Z,2.40,3.25,2.90,2.00,1.74,,,,,,,,,,,,,,,
-La Liga 2 (İspanya 2),2026-12-09,Granada,Tenerife,0,0,pre,0',2026-12-09T20:00:00Z,2026-12-07T20:24:29Z,1.95,3.35,3.95,2.15,1.65,,,,,,,,,,,,,,,
-Serie A (İtalya),2026-12-06,Genoa,Torino,2,2,post,90'+4',2026-12-06T11:30:00Z,2026-12-07T20:24:29Z,,,,,,53.2,46.8,12,15,3,4,5,2,13,12,1,3,0,0,13'~G~Cesare Casadei~a|18'~Y~Rolando Mandragora~a|34'~Y~Gvidas Gineitis~a|35'~G~Hamed Traoré~h|61'~G~Junior Messias~h|68'~Y~Gaetano Oristanio~a|89'~G~Pietro Pellegri~a|90'+1'~Y~Lorenzo Venturino~h
-Serie A (İtalya),2026-12-06,Lazio,Atalanta,2,2,post,90'+8',2026-12-06T14:00:00Z,2026-12-07T20:24:29Z,,,,,,57,43,15,14,5,8,8,3,9,13,1,4,1,0,15'~Y~Franck Kessié~a|20'~P~Franck Kessié~a|27'~G~Nikola Krstovic~a|35'~G~Romano Floriani~h|46'~G~Mattia Zaccagni~h|62'~Y~Jon Rowe~a|74'~R~Fisayo Dele-Bashiru~h|80'~Y~Thomas Kristensen~a|85'~Y~Davide Zappacosta~a|90'~Y~Alfonso Pedraza~h
-Serie A (İtalya),2026-12-06,Juventus,Udinese,4,0,post,90'+1',2026-12-06T17:00:00Z,2026-12-07T20:24:29Z,,,,,,51.3,48.7,16,4,6,0,10,0,11,5,0,2,0,0,17'~O~Christian Kabasele~h|24'~Y~Hassane Kamara~a|51'~G~Nick Woltemade~h|58'~Y~Bayo Youssouf~a|77'~G~Kerim Alajbegovic~h|80'~G~Jérémie Boga~h
-Serie A (İtalya),2026-12-06,Milan,Parma,1,0,post,90'+6',2026-12-06T19:45:00Z,2026-12-07T20:24:29Z,,,,,,64.7,35.3,19,4,4,0,11,0,9,11,0,2,0,1,49'~Y~Abdoulaye Ndiaye~a|70'~Y~Giovanni Fabbian~a|83'~G~Ardon Jashari~h|90'+5'~R~Giovanni Fabbian~a
-Serie A (İtalya),2026-12-07,Venezia,Sassuolo,2,1,post,90'+8',2026-12-07T17:30:00Z,2026-12-07T20:24:29Z,,,,,,65.5,34.5,30,10,8,3,8,3,15,10,5,2,0,1,11'~G~Kieron Bowie~a|18'~R~Kieron Bowie~a|22'~Y~Simon Sohm~h|45'~Y~Matías Moreno~h|48'~G~Andrea Adorante~h|49'~Y~Enrique Perez~h|64'~Y~Armand Laurienté~a|66'~Y~Gianluca Busio~h|73'~G~Andrea Adorante~h|79'~Y~Duje Caleta-Car~a|90'+6'~Y~Antoine Hainaut~h
-Serie A (İtalya),2026-12-07,Fiorentina,Cagliari,0,1,in,36',2026-12-07T19:45:00Z,2026-12-07T20:24:29Z,1.67,3.65,4.80,1.91,1.87,68.4,31.6,9,4,3,3,2,1,3,3,0,0,0,0,14'~G~Michel Adopo~a
-Serie B (İtalya 2),2026-12-06,Cremonese,Catanzaro,1,1,post,90'+4',2026-12-06T14:00:00Z,2026-12-07T20:24:29Z,,,,,,54,46,21,10,4,3,3,6,11,10,1,4,0,0,38'~Y~Samuel Giovane~a|63'~Y~Marco Imperiale~a|65'~G~Emile Dorval~a|68'~Y~Jacopo Petriccione~a|73'~Y~Emanuele Pecorino~a|76'~G~David Stuckler~h|90'+3'~Y~Adin Licina~h
-Serie B (İtalya 2),2026-12-06,Avellino,Sudtirol,1,1,post,90'+7',2026-12-06T14:00:00Z,2026-12-07T20:24:29Z,,,,,,49.5,50.5,17,11,5,1,3,2,9,12,3,2,0,0,17'~Y~Armando Izzo~h|35'~Y~Michael Venturi~h|56'~G~Kenny Mixtur~a|60'~Y~~h|76'~G~Walid Cheddira~h|81'~Y~Giacomo Stabile~a|83'~Y~Simone Tronchin~a
-Serie B (İtalya 2),2026-12-06,Verona,Palermo,2,2,post,90'+3',2026-12-06T16:15:00Z,2026-12-07T20:24:29Z,,,,,,52.9,47.1,19,10,6,3,4,2,18,12,3,3,0,0,19'~Y~Antoine Bernede~h|26'~G~Joel Pohjanpalo~a|28'~Y~Hernani~a|32'~Y~Kacper Sezonienko~h|43'~Y~Abdou Harroui~h|64'~G~Jacopo Segre~a|71'~G~Daniel Mosquera~h|73'~Y~Giangiacomo Magnani~a|81'~G~Daniel Mosquera~h|87'~Y~Tommaso Cassandro~a
-Serie B (İtalya 2),2026-12-06,Virtus Entella,Empoli,1,1,post,90'+5',2026-12-06T18:30:00Z,2026-12-07T20:24:29Z,,,,,,60.2,39.8,12,7,3,3,7,1,15,21,1,2,0,0,56'~G~Filippo Distefano~a|60'~Y~Luca Vignali~h|69'~Y~Marco Curto~a|81'~Y~Gerard Yepes~a|81'~G~Bernat Guiu~h
-Serie B (İtalya 2),2026-12-08,Benevento,Padova,0,0,pre,0',2026-12-08T11:30:00Z,2026-12-07T20:24:29Z,1.48,4.40,6.50,1.77,2.00,,,,,,,,,,,,,,,
-Serie B (İtalya 2),2026-12-08,Carrarese,Pisa,0,0,pre,0',2026-12-08T14:00:00Z,2026-12-07T20:24:29Z,2.80,3.20,2.60,1.95,1.80,,,,,,,,,,,,,,,
-Serie B (İtalya 2),2026-12-08,Vicenza,Mantova,0,0,pre,0',2026-12-08T14:00:00Z,2026-12-07T20:24:29Z,3.35,3.55,2.10,1.80,1.95,,,,,,,,,,,,,,,
-Serie B (İtalya 2),2026-12-08,Ascoli,Juve Stabia,0,0,pre,0',2026-12-08T16:15:00Z,2026-12-07T20:24:29Z,1.74,3.85,4.40,1.74,2.00,,,,,,,,,,,,,,,
-Serie B (İtalya 2),2026-12-08,Sampdoria,Modena,0,0,pre,0',2026-12-08T18:30:00Z,2026-12-07T20:24:29Z,3.05,3.30,2.35,1.95,1.80,,,,,,,,,,,,,,,
-Serie B (İtalya 2),2026-12-09,Verona,Avellino,0,0,pre,0',2026-12-09T18:00:00Z,2026-12-07T20:24:29Z,1.74,3.75,4.40,1.74,1.95,,,,,,,,,,,,,,,
-Serie B (İtalya 2),2026-12-09,Arezzo,Cesena,0,0,pre,0',2026-12-09T19:00:00Z,2026-12-07T20:24:29Z,2.95,3.10,2.40,2.00,1.71,,,,,,,,,,,,,,,
-Serie B (İtalya 2),2026-12-09,Catanzaro,Virtus Entella,0,0,pre,0',2026-12-09T19:00:00Z,2026-12-07T20:24:29Z,2.25,3.10,3.35,2.00,1.74,,,,,,,,,,,,,,,
-Serie B (İtalya 2),2026-12-09,Empoli,Sudtirol,0,0,pre,0',2026-12-09T19:00:00Z,2026-12-07T20:24:29Z,2.45,3.15,2.85,2.00,1.74,,,,,,,,,,,,,,,
-Serie B (İtalya 2),2026-12-09,Palermo,Cremonese,0,0,pre,0',2026-12-09T19:00:00Z,2026-12-07T20:24:29Z,1.87,3.70,3.80,1.69,2.05,,,,,,,,,,,,,,,
-Bundesliga (Almanya),2026-12-06,Schalke 04,Dortmund,0,1,post,90'+5',2026-12-06T14:30:00Z,2026-12-07T20:24:29Z,,,,,,37.6,62.4,15,15,3,2,2,4,7,10,3,1,0,0,15'~Y~Mert Can Ayhan~h|19'~G~Serhou Guirassy~a|86'~Y~Vitalie Becker~h|90'+3'~Y~Felix Nmecha~a|90'+3'~Y~Hasan Kurucay~h
-Bundesliga (Almanya),2026-12-06,Elversberg,Stuttgart,5,2,post,90'+4',2026-12-06T16:30:00Z,2026-12-07T20:24:29Z,,,,,,35,65,24,21,10,4,6,7,12,10,3,2,0,0,13'~G~Francis-Ikechukwu Onyeka~h|19'~G~Noel Futkeu~h|41'~G~Noel Futkeu~h|66'~Y~Lukasz Poreba~h|70'~Y~Ramon Hendriks~a|72'~G~Maurice Krattenmacher~h|74'~G~Deniz Undav~a|75'~Y~Francis-Ikechukwu Onyeka~h|76'~G~Dzenan Pejcinovic~a|79'~G~Lasse Günther~h|80'~Y~Lasse Günther~h|82'~Y~Nikolas Nartey~a
-2. Bundesliga (Almanya 2),2026-12-06,St Pauli,Heidenheim,2,1,post,90'+4',2026-12-06T12:30:00Z,2026-12-07T20:24:29Z,,,,,,59.1,40.9,23,11,6,2,12,7,12,8,2,3,0,0,27'~Y~Samuel Klein~h|39'~G~Budu Zivzivadze~a|53'~Y~Oualid Mhamdi~a|62'~Y~Frank Feller~a|79'~G~David Nemeth~h|83'~Y~Mathias Honsak~a|86'~G~Arkadiusz Pyrka~h|90'+1'~Y~Ricky-Jade Jones~h
-2. Bundesliga (Almanya 2),2026-12-06,Darmstadt,Braunschweig,1,0,post,90'+4',2026-12-06T12:30:00Z,2026-12-07T20:24:29Z,,,,,,48.6,51.4,15,16,2,5,2,7,10,16,5,2,0,0,9'~G~Milan Smit~h|15'~Y~Lukas Frenkert~a|17'~Y~Lars Kehl~h|73'~Y~Raoul Petretta~h|87'~Y~Aleksandar Vukotic~h|89'~Y~~h|90'~Y~Milan Smit~h|90'+4'~Y~Ron-Thorben Hofmann~a
-2. Bundesliga (Almanya 2),2026-12-06,Wolfsburg,Magdeburg,0,3,post,90'+4',2026-12-06T12:30:00Z,2026-12-07T20:24:29Z,,,,,,60.2,39.8,23,19,4,6,6,7,8,8,5,2,0,0,34'~G~Felipe Chávez~a|39'~G~Emmanuel Iyoha~a|46'~G~Baris Atik~a|67'~Y~Timon Wellenreuther~h|67'~Y~Mateusz Zukowski~a|69'~Y~Fabian Reese~h|79'~Y~Cleiton~h|85'~Y~Maximilian Arnold~h|90'+1'~Y~Magnus Baars~a|90'+1'~Y~Muhammed Damar~h
-Ligue 1 (Fransa),2026-12-06,Troyes,Lyon,1,2,post,90'+5',2026-12-06T14:00:00Z,2026-12-07T20:24:29Z,,,,,,38.3,61.7,16,9,5,4,7,1,12,15,1,2,0,0,23'~G~Alejandro Rodríguez~a|49'~G~Rémi Himbert~a|71'~G~Lucas Maronnier~h|76'~Y~Ernest Nuamah~a|77'~Y~Dermane Karim~h|85'~Y~Zachary Athekame~a
-Ligue 1 (Fransa),2026-12-06,Rennes,Brest,4,3,post,90'+9',2026-12-06T16:15:00Z,2026-12-07T20:24:29Z,,,,,,65.7,34.3,18,11,8,3,4,3,13,9,2,1,0,0,23'~G~Giovani Versini~a|34'~G~Esteban Lepaul~h|37'~G~Eliezer Mayenda~h|57'~Y~Przemyslaw Frankowski~h|72'~G~Esteban Lepaul~h|78'~G~Ludovic Ajorque~a|85'~Y~Ludovic Ajorque~a|90'+3'~Y~Adrien Thomasson~h|90'+3'~G~Arnaud Nordin~h|90'+7'~G~Gautier Lloris~a
-Ligue 1 (Fransa),2026-12-06,Marseille,Nice,1,0,post,90'+9',2026-12-06T19:45:00Z,2026-12-07T20:24:29Z,,,,,,55.9,44.1,19,12,5,4,4,7,9,9,2,3,0,0,90'+1'~Y~Djibril Coulibaly~a|90'+2'~Y~Ulisses Garcia~h|90'+4'~G~Pierre-Emile Højbjerg~h|90'+7'~Y~Youssouf Ndayishimiye~a|90'+8'~Y~Pierre-Emile Højbjerg~h|90'+8'~Y~Alidu Seidu~a
-Ligue 2 (Fransa 2),2026-12-07,Rodez,Reims,0,1,in,39',2026-12-07T19:45:00Z,2026-12-07T20:24:29Z,2.80,3.45,2.40,1.65,2.15,41.8,58.2,6,7,1,4,3,2,4,2,0,0,0,0,31'~G~Mohamed Daramy~a
-Eredivisie (Hollanda),2026-12-06,Heerenveen,Cambuur,2,1,post,90'+6',2026-12-06T11:15:00Z,2026-12-07T20:24:29Z,,,,,,54.2,45.8,19,16,8,4,8,9,13,12,1,3,0,0,13'~Y~Mathieu Maertens~a|35'~Y~Vasilios Zagaritis~h|54'~G~Rafik El Arguioui~a|78'~Y~Jason Ceka~a|79'~Y~Devid Eugene Bouah~a|79'~G~Dylan Vente~h|82'~G~Maxence Rivera~h
-Eredivisie (Hollanda),2026-12-06,Ajax,Utrecht,4,0,post,90'+2',2026-12-06T13:30:00Z,2026-12-07T20:24:29Z,,,,,,62,38,26,6,12,3,11,3,6,11,1,0,0,0,39'~G~Tolu Arokodare~h|45'~G~Tolu Arokodare~h|66'~G~Julian Brandt~h|68'~Y~Oscar Gloukh~h|78'~G~Rayane Bounida~h
-Eredivisie (Hollanda),2026-12-06,Go Ahead Eagles,Twente,3,2,post,90'+5',2026-12-06T13:30:00Z,2026-12-07T20:24:29Z,,,,,,40.9,59.1,13,18,5,5,7,4,9,14,3,2,0,0,11'~Y~Ramiz Zerrouki~a|37'~G~Victor Edvardsen~h|52'~Y~Yassir Rahmouni~h|58'~Y~Thibo Baeten~h|62'~G~Ramiz Zerrouki~a|64'~G~Mathis Suray~h|67'~G~Marko Pjaca~a|85'~G~Robbin Weijenberg~h|90'+4'~Y~Tino Jukić~h|90'+4'~Y~Robin Pröpper~a
-Eredivisie (Hollanda),2026-12-06,Den Haag,Excelsior,0,0,ert,0',2026-12-06T15:45:00Z,2026-12-07T20:24:29Z,,,,,,,,,,,,,,,,,,,,
-Liga Portugal (Portekiz),2026-12-06,Estrela,Gil Vicente,1,0,post,90'+6',2026-12-06T15:30:00Z,2026-12-07T20:24:29Z,,,,,,34,66,8,21,2,4,1,7,17,13,3,2,0,0,27'~Y~Alisson Souza~h|30'~Y~Buatu~a|31'~G~Lovro Zvonarek~h|39'~Y~Bernardo Schappo~h|48'~Y~Luan Patrick~h|58'~Y~Weverson~a
-Liga Portugal (Portekiz),2026-12-06,Rio Ave,Casa Pia,2,2,post,90'+5',2026-12-06T15:30:00Z,2026-12-07T20:24:29Z,,,,,,55.4,44.6,9,14,5,4,0,4,21,17,3,2,1,0,13'~G~Sebastián Pérez~a|21'~O~Silvi Clua~h|34'~Y~Nelson Abbey~h|45'+1'~G~Tamble~h|59'~Y~Georgios Liavas~h|63'~Y~Ryan Guilherme~h|73'~Y~João Rêgo~a|77'~G~David Sousa~a|79'~Y~David Sousa~a|87'~R~Georgios Liavas~h
-Liga Portugal (Portekiz),2026-12-06,Estoril,Guimaraes,0,0,post,90'+4',2026-12-06T18:00:00Z,2026-12-07T20:24:29Z,,,,,,39.7,60.3,9,15,2,0,5,7,11,22,2,3,1,0,17'~Y~Ferro~h|36'~R~Antef Tsoungui~h|39'~Y~Milan Robin~h|73'~Y~Toni Borevkovic~a|86'~Y~Tomás Ferreira Rodrigues~a|90'+3'~Y~Alan~a
-Liga Portugal (Portekiz),2026-12-06,Famalicao,Academico Viseu,3,1,post,90'+6',2026-12-06T20:30:00Z,2026-12-07T20:24:29Z,,,,,,49.5,50.5,14,13,7,3,4,2,12,14,1,3,0,0,38'~Y~Luís Silva~a|42'~Y~Víctor Rofino~h|45'+3'~G~Georgios Koutsias~h|75'~P~Georgios Koutsias~h|79'~G~Paulinho~a|81'~Y~Lorougnon Gohi~a|87'~Y~Alejandro Mestanza~a|90'+4'~G~Tamás Szücs~h
-Liga Portugal (Portekiz),2026-12-07,Alverca,Moreirense,0,0,in,6',2026-12-07T20:15:00Z,2026-12-07T20:24:29Z,2.05,3.20,3.75,2.25,1.61,51.4,48.6,0,0,0,0,0,0,1,2,0,0,0,0,
-Premiership (İskoçya),2026-12-07,Hibernian,Rangers,0,0,in,22',2026-12-07T20:00:00Z,2026-12-07T20:24:29Z,5.25,4.30,1.57,1.61,2.25,32.8,67.2,2,5,0,0,0,1,2,5,1,1,0,0,13'~Y~Josh Mulligan~h|15'~Y~James Penrice~a
-Super League (Yunanistan),2026-12-06,Kalamata,Levadeiakos,3,1,post,90'+3',2026-12-06T13:00:00Z,2026-12-07T20:24:29Z,,,,,,40.5,59.5,12,11,5,3,2,9,15,21,0,2,0,0,25'~G~Marcelino Carreazo~h|47'~G~Dawid Kurminowski~h|52'~G~Mahamadou Balde~a|56'~Y~Georgios Manthatis~a|72'~G~Jovanny Bolívar~h|89'~Y~Octavian Popescu~a
-Super League (Yunanistan),2026-12-06,Asteras Tripolis,Kifisia,1,4,post,90'+3',2026-12-06T14:00:00Z,2026-12-07T20:24:29Z,,,,,,58.4,41.6,8,11,1,7,5,4,20,12,2,2,0,0,12'~P~Federico Macheda~h|26'~G~Apóstolos Christópoulos~a|41'~Y~Bruno Pérez~h|42'~G~Jorge Pombo~a|45'+3'~Y~Clément Jolibois~a|45'+3'~Y~Federico Macheda~h|48'~Y~Konstantinos Roukounakis~a|50'~G~Jordi Mboula~a|86'~G~Bernardo Martins~a
-Super League (Yunanistan),2026-12-06,Panathinaikos,Aris,2,0,post,90'+4',2026-12-06T15:30:00Z,2026-12-07T20:24:29Z,,,,,,53.9,46.1,22,5,9,0,7,5,21,10,1,2,0,0,35'~Y~Bosko Sutalo~a|39'~Y~Diallo Sanoussi~a|42'~P~Cyriel Dessers~h|45'~Y~Victor Kristiansen~h|72'~G~Elmin Rastoder~h
-Super League (Yunanistan),2026-12-06,OFI Crete,Iraklis,2,0,post,90'+4',2026-12-06T16:00:00Z,2026-12-07T20:24:29Z,,,,,,44.4,55.6,13,16,3,4,3,5,9,16,0,2,0,0,22'~G~Aitor Cantalapiedra~h|29'~G~Taxiarchis Fountas~h|50'~Y~Carles Soria~a|59'~Y~Vasilis Sourlis~a
-Super League (Yunanistan),2026-12-06,PAOK,Volos NFC,2,0,post,90'+5',2026-12-06T17:30:00Z,2026-12-07T20:24:29Z,,,,,,58.5,41.5,13,8,7,1,7,2,21,19,3,5,0,0,27'~Y~Ognjen Ugresic~h|45'+3'~P~Andrija Zivkovic~h|57'~G~Anestis Mythou~h|67'~Y~Christos Zafeiris~h|68'~Y~Yvan Neyou~a|73'~Y~Hatim Essaoubi~a|75'~Y~Hamza Mendyl~a|82'~Y~Ronael Pierre-Gabriel~a|89'~Y~Maximiliano Comba~a|89'~Y~Mady Camara~h
-Super League (Yunanistan),2026-12-07,Panetolikos,Atromitos,2,1,post,90'+5',2026-12-07T17:00:00Z,2026-12-07T20:24:29Z,,,,,,41.8,58.2,9,8,5,3,4,4,18,21,3,4,0,0,7'~G~Serginho~a|14'~Y~Juan Perea~a|22'~Y~Georgios Papadopoulos~a|28'~Y~Kosta Aleksic~h|32'~Y~Charalampos Mavrias~h|36'~G~Nikola Stajic~h|40'~G~Nikola Stajic~h|45'+1'~Y~Dimitris Tsakmakis~a|65'~Y~Eleutherios Lyratzis~a|90'+5'~Y~Vangelis Nikolaou~h
+league,day,home,away,hg,ag,state,clock,kickoff,updated,oh,od,oa,o25,u25,hpos,apos,hsh,ash,hsot,asot,hcor,acor,hfl,afl,hyc,ayc,hrc,arc,olay,lh,ld,la,lline,lov,lun
+Süper Lig (Türkiye),2026-12-06,Erzurumspor,Kocaelispor,2,2,post,90'+5',2026-12-06T10:30:00Z,2026-12-07T20:34:37Z,,,,,,58.2,41.8,10,15,6,8,5,6,15,11,2,2,0,0,38'~Y~Tayfur Bingöl~a|45'+1'~Y~Rigoberto Rivas~a|53'~G~Florian Ayé~a|72'~Y~Amar Gerxhaliu~h|79'~P~Eren Tozlu~h|83'~G~Amar Gerxhaliu~h|86'~Y~Mustafa Fettahoglu~h|90'+2'~G~Metehan Altunbas~a,,,,,,
+Süper Lig (Türkiye),2026-12-06,Besiktas,Samsunspor,6,2,post,90'+2',2026-12-06T13:00:00Z,2026-12-07T20:34:37Z,,,,,,71.4,28.6,26,7,14,4,11,2,14,10,1,3,0,1,19'~G~Dusan Vlahovic~h|20'~Y~~a|45'~R~Josafat Mendes~a|45'+2'~Y~Antoine Sekongo~a|53'~G~Mohamed Bayo~a|65'~Y~Tanguy Coulibaly~a|66'~Y~Leandro Trossard~h|70'~G~Fabio Miretti~h|73'~G~Oh Hyeon-Gyu~h|76'~G~Mohamed Bayo~a|83'~G~Fabio Miretti~h|88'~G~Fabio Miretti~h|90'+1'~G~Oh Hyeon-Gyu~h,,,,,,
+Süper Lig (Türkiye),2026-12-06,Genclerbirligi,Eyupspor,0,0,post,90'+6',2026-12-06T13:00:00Z,2026-12-07T20:34:37Z,,,,,,64.3,35.7,17,9,3,2,10,4,14,8,4,3,0,1,45'~Y~Tashkin Ilter~a|45'+1'~Y~Arda Çelik~h|61'~Y~Pedro Pereira~h|70'~Y~Lenny Pintor~a|73'~Y~Yiğit Demir~a|80'~R~Lenny Pintor~a|86'~Y~Ogulcan Ülgün~h|90'+6'~Y~Cheikh Niasse~h,,,,,,
+Süper Lig (Türkiye),2026-12-06,Trabzonspor,Corum,3,0,post,90'+3',2026-12-06T16:00:00Z,2026-12-07T20:34:37Z,,,,,,51.1,48.9,16,19,4,5,3,3,8,16,0,2,0,0,10'~G~Mohamed Salah~h|24'~G~Ali Habesoglu~h|40'~Y~Arda Hilmi Şengül~a|69'~Y~Ermin Mahmic~a|90'+1'~G~Paul Onuachu~h,,,,,,
+Süper Lig (Türkiye),2026-12-07,Kasimpasa,Goztep,1,1,post,90'+3',2026-12-07T17:00:00Z,2026-12-07T20:34:37Z,,,,,,59.6,40.4,9,12,4,3,2,5,9,19,3,1,0,0,55'~G~Thiemoko Diarra~h|70'~Y~Adem Arous~h|71'~Y~Cláudio Winck~h|88'~G~André Henrique~a|88'~Y~Sinclair Armstrong~a|88'~Y~Andreas Gianniotis~h,,,,,,
+Premier League (İngiltere),2026-12-06,Everton,Fulham,2,2,post,90'+4',2026-12-06T14:00:00Z,2026-12-07T20:34:37Z,,,,,,48.8,51.2,20,15,6,6,11,5,5,12,1,2,0,0,10'~Y~Calvin Bassey~a|19'~G~Thierno Barry~h|22'~G~Hugo Larsson~a|24'~Y~Tyler Dibling~h|68'~G~Kiernan Dewsbury-Hall~h|73'~Y~Rodrigo Muniz~a|82'~G~Kenny Tete~a,,,,,,
+Premier League (İngiltere),2026-12-06,Newcastle,Sunderland,0,1,post,90'+4',2026-12-06T14:00:00Z,2026-12-07T20:34:37Z,,,,,,69,31,20,5,4,3,16,0,13,16,2,3,1,0,45'+4'~Y~Amar Dedic~h|45'+5'~P~Trai Hume~a|45'+6'~Y~Nordi Mukiele~a|45'+7'~R~Amar Dedic~h|64'~Y~Kevin Danso~a|89'~Y~Dan Burn~h|89'~Y~Trai Hume~a,,,,,,
+Premier League (İngiltere),2026-12-06,Tottenham,Arsenal,1,1,post,90'+4',2026-12-06T16:30:00Z,2026-12-07T20:34:37Z,,,,,,38.9,61.1,13,10,4,4,3,3,16,12,2,1,0,0,28'~Y~James Maddison~h|37'~G~Mohammed Kudus~h|38'~Y~Sandro Tonali~h|43'~Y~Ezri Konsa~a|74'~G~Gabriel Magalhães~a,,,,,,
+Championship (İngiltere 2),2026-12-06,Burnley,Preston,1,1,post,90'+6',2026-12-06T12:00:00Z,2026-12-07T20:34:37Z,,,,,,62.8,37.2,22,13,6,3,5,5,6,11,2,5,0,0,16'~Y~Andrija Vukcevic~a|17'~G~Reo Hatate~h|40'~Y~Jordan Thompson~a|45'+1'~Y~Andy Moran~a|51'~Y~Josh Cullen~h|63'~Y~Reo Hatate~h|66'~P~Alfie Devine~a|67'~Y~Andrew Hughes~a|90'~Y~Greg Docherty~a,,,,,,
+Championship (İngiltere 2),2026-12-08,Blackburn,Norwich,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T20:34:37Z,3.25,3.65,2.15,1.71,2.10,,,,,,,,,,,,,,,,,,,,,
+Championship (İngiltere 2),2026-12-08,Millwall,Sheffield United,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T20:34:37Z,2.50,3.40,2.85,1.91,1.87,,,,,,,,,,,,,,,,,,,,,
+Championship (İngiltere 2),2026-12-08,QPR,Wolves,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T20:34:37Z,3.10,3.55,2.25,1.87,1.91,,,,,,,,,,,,,,,,,,,,,
+Championship (İngiltere 2),2026-12-08,Swansea,Bolton,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T20:34:37Z,1.69,4.20,4.50,1.61,2.30,,,,,,,,,,,,,,,,,,,,,
+Championship (İngiltere 2),2026-12-08,West Brom,Cardiff,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T20:34:37Z,1.67,4.30,4.70,,,,,,,,,,,,,,,,,,,,,,,
+Championship (İngiltere 2),2026-12-08,Wrexham,Charlton,0,0,pre,0',2026-12-08T19:45:00Z,2026-12-07T20:34:37Z,1.77,3.75,4.60,2.00,1.77,,,,,,,,,,,,,,,,,,,,,
+Championship (İngiltere 2),2026-12-08,Birmingham,Watford,0,0,pre,0',2026-12-08T20:00:00Z,2026-12-07T20:34:37Z,1.49,4.60,6.50,1.65,2.25,,,,,,,,,,,,,,,,,,,,,
+Championship (İngiltere 2),2026-12-08,West Ham,Middlesbrough,0,0,pre,0',2026-12-08T20:00:00Z,2026-12-07T20:34:37Z,2.30,3.75,2.85,1.59,2.35,,,,,,,,,,,,,,,,,,,,,
+Championship (İngiltere 2),2026-12-09,Derby,Bristol City,0,0,pre,0',2026-12-09T19:45:00Z,2026-12-07T20:34:37Z,2.60,3.40,2.70,1.95,1.83,,,,,,,,,,,,,,,,,,,,,
+Championship (İngiltere 2),2026-12-09,Lincoln,Stoke,0,0,pre,0',2026-12-09T19:45:00Z,2026-12-07T20:34:37Z,3.10,3.35,2.35,2.05,1.74,,,,,,,,,,,,,,,,,,,,,
+Championship (İngiltere 2),2026-12-09,Preston,Portsmouth,0,0,pre,0',2026-12-09T19:45:00Z,2026-12-07T20:34:37Z,3.00,3.25,2.45,2.10,1.71,,,,,,,,,,,,,,,,,,,,,
+Championship (İngiltere 2),2026-12-09,Southampton,Burnley,0,0,pre,0',2026-12-09T20:00:00Z,2026-12-07T20:34:37Z,1.67,4.30,4.70,,,,,,,,,,,,,,,,,,,,,,,
+La Liga (İspanya),2026-12-06,Osasuna,Elche,2,0,post,90'+4',2026-12-06T13:00:00Z,2026-12-07T20:34:37Z,,,,,,28.6,71.4,11,15,4,4,1,11,15,12,1,1,0,0,3'~G~Aimar Oroz~h|20'~Y~Javier Morcillo~a|33'~Y~Lucas Torró~h|50'~P~Ante Budimir~h,,,,,,
+La Liga (İspanya),2026-12-06,Ath Bilbao,Real Madrid,1,1,post,90'+5',2026-12-06T15:15:00Z,2026-12-07T20:34:37Z,,,,,,59.3,40.7,18,9,5,3,8,4,27,8,6,3,0,1,20'~Y~Eduardo Camavinga~a|27'~Y~Nico Williams~h|33'~R~Aurélien Tchouaméni~a|39'~Y~Oihan Sancet~h|42'~Y~~a|45'+1'~Y~Beñat Gerenabarrena~h|51'~G~Aymeric Laporte~h|56'~G~Dean Huijsen~a|57'~Y~Beñat Prados~h|74'~Y~Hugo Rincón~h|90'+3'~Y~Denzel Dumfries~a|90'+4'~Y~Aitor Paredes~h,,,,,,
+La Liga (İspanya),2026-12-06,Getafe,Valencia,0,3,post,90'+6',2026-12-06T17:30:00Z,2026-12-07T20:34:37Z,,,,,,59.5,40.5,19,5,4,3,6,1,14,15,3,1,1,0,54'~Y~Enes Ünal~h|55'~Y~Pepelu~a|56'~Y~Ramón Terrats~h|58'~Y~Sebastián Boselli~h|65'~P~Pepelu~a|68'~G~Arnaut Danjuma~a|78'~G~Arnaut Danjuma~a|90'+2'~R~Sebastián Boselli~h,,,,,,
+La Liga (İspanya),2026-12-06,Ath Madrid,Betis,5,6,post,90'+10',2026-12-06T20:00:00Z,2026-12-07T20:34:37Z,,,,,,60.6,39.4,15,13,7,9,8,3,12,6,0,2,0,0,6'~G~Marc Pubill~h|31'~G~Giuliano Simeone~h|39'~G~Isco~a|46'~G~Abde Ezzalzouli~a|51'~G~Cucho Hernández~a|55'~G~Nelson Deossa~a|64'~G~Álex Baena~h|67'~G~Jonathan David~h|78'~Y~Marc Bartra~a|81'~P~Alejandro Grimaldo~h|86'~G~Troy Parrott~a|90'+5'~Y~Dani Ceballos~a|90'+9'~G~Abde Ezzalzouli~a,,,,,,
+La Liga (İspanya),2026-12-07,Sevilla,Malaga,2,1,in,31',2026-12-07T20:00:00Z,2026-12-07T20:34:37Z,1.45,4.60,7.00,1.65,2.25,49,51,2,7,2,1,1,1,5,3,1,0,0,0,8'~G~Rubén Vargas~h|13'~O~Enrique Salas~a|27'~Y~Rubén Vargas~h|30'~G~Gabriel Suazo~h,1.21,5.75,16.00,4.5,1.54,2.53
+La Liga (İspanya),2026-12-09,Vallecano,Ath Bilbao,0,0,pre,0',2026-12-09T19:00:00Z,2026-12-07T20:34:37Z,3.05,3.25,2.40,2.10,1.74,,,,,,,,,,,,,,,,,,,,,
+La Liga 2 (İspanya 2),2026-12-06,Celta B,Mallorca,0,1,post,90'+6',2026-12-06T13:00:00Z,2026-12-07T20:34:37Z,,,,,,52.6,47.4,5,15,1,2,2,7,14,14,2,1,0,0,42'~Y~Adrià Capdevila~h|65'~G~Martin Valjent~a|90'+2'~Y~John Donald~a|90'+4'~Y~Óscar Marcos~h,,,,,,
+La Liga 2 (İspanya 2),2026-12-06,Castellon,Almeria,2,0,post,90'+6',2026-12-06T15:15:00Z,2026-12-07T20:34:37Z,,,,,,58.5,41.5,14,3,6,2,5,4,20,20,5,2,0,0,32'~Y~Quim Junyent~a|39'~Y~Israel Suero~h|53'~Y~Matías Orozco~h|56'~Y~Alberto~h|63'~Y~Diego Hernández Barriuso~h|67'~G~Antonio Gala~h|75'~G~Ousmane Camara~h|82'~Y~Antonio Gala~h|85'~Y~Miguel de la Fuente~a,,,,,,
+La Liga 2 (İspanya 2),2026-12-06,Ceuta,Albacete,0,0,post,90'+4',2026-12-06T17:30:00Z,2026-12-07T20:34:37Z,,,,,,44.5,55.5,7,13,1,7,5,2,18,15,3,3,0,0,31'~Y~Edgar Sevikyan~h|45'~Y~Ortu~a|45'+1'~Y~Cedric Teguia~h|52'~Y~Carlos Neva~a|80'~Y~Jesús Vallejo~a|89'~Y~Anuar~h,,,,,,
+La Liga 2 (İspanya 2),2026-12-06,Sp Gijon,Granada,0,0,post,90'+8',2026-12-06T17:30:00Z,2026-12-07T20:34:37Z,,,,,,52.9,47.1,19,4,6,0,9,2,14,16,1,4,2,0,19'~Y~Jorge~h|47'~Y~Gerard Gumbau~a|53'~R~~h|71'~Y~Jorge Pascual Medina~a|81'~Y~Dylan Rodríguez Vellisca~a|90'+5'~R~Hugo Guillamón~h|90'+8'~Y~Alejandro Marqués~a,,,,,,
+La Liga 2 (İspanya 2),2026-12-06,Girona,Valladolid,2,0,post,90'+6',2026-12-06T20:00:00Z,2026-12-07T20:34:37Z,,,,,,53.8,46.2,12,9,2,2,8,10,16,17,3,2,0,0,30'~Y~Mateu Morey~h|34'~Y~Izan González~h|50'~G~Donny van de Beek~h|59'~Y~Iván Garriel~a|59'~Y~Iván Alejo~a|82'~Y~~h|88'~G~Portu~h,,,,,,
+La Liga 2 (İspanya 2),2026-12-07,Burgos,Cadiz,4,3,post,90'+11',2026-12-07T15:15:00Z,2026-12-07T20:34:37Z,,,,,,47.1,52.9,19,13,7,5,7,3,17,12,2,3,0,0,5'~G~Borja Vázquez~a|25'~Y~Oier Luengo~h|27'~G~Alberto Dadie~h|29'~G~Urko Izeta~a|41'~Y~Damián Rodríguez~a|59'~G~Alex Fores~h|61'~G~Pablo Galdames~h|78'~G~García Pascual~a|80'~Y~Javier Castro~a|90'~Y~Saúl del Cerro~h|90'+2'~Y~Ibon Sánchez~a|90'+5'~G~Jon Karrikaburu~h,,,,,,
+La Liga 2 (İspanya 2),2026-12-07,Cordoba,Las Palmas,4,1,post,90'+9',2026-12-07T17:30:00Z,2026-12-07T20:34:37Z,,,,,,59.3,40.7,19,12,7,5,3,3,25,9,0,3,0,0,54'~G~Percan~h|61'~Y~Álex Suárez~a|64'~G~Percan~h|66'~G~Ale García~a|68'~Y~Valentín Pezzolesi~a|69'~G~Kevin Villodres~h|90'~Y~Manu Fuster~a|90'+8'~G~Cristian Carracedo~h,,,,,,
+La Liga 2 (İspanya 2),2026-12-09,Castellon,Eibar,0,0,pre,0',2026-12-09T20:00:00Z,2026-12-07T20:34:37Z,1.59,4.10,5.00,1.65,2.10,,,,,,,,,,,,,,,,,,,,,
+La Liga 2 (İspanya 2),2026-12-09,Andorra,Mallorca,0,0,pre,0',2026-12-09T20:00:00Z,2026-12-07T20:34:37Z,2.40,3.25,2.90,2.00,1.74,,,,,,,,,,,,,,,,,,,,,
+La Liga 2 (İspanya 2),2026-12-09,Granada,Tenerife,0,0,pre,0',2026-12-09T20:00:00Z,2026-12-07T20:34:37Z,1.95,3.35,3.95,2.15,1.65,,,,,,,,,,,,,,,,,,,,,
+Serie A (İtalya),2026-12-06,Genoa,Torino,2,2,post,90'+4',2026-12-06T11:30:00Z,2026-12-07T20:34:37Z,,,,,,53.2,46.8,12,15,3,4,5,2,13,12,1,3,0,0,13'~G~Cesare Casadei~a|18'~Y~Rolando Mandragora~a|34'~Y~Gvidas Gineitis~a|35'~G~Hamed Traoré~h|61'~G~Junior Messias~h|68'~Y~Gaetano Oristanio~a|89'~G~Pietro Pellegri~a|90'+1'~Y~Lorenzo Venturino~h,,,,,,
+Serie A (İtalya),2026-12-06,Lazio,Atalanta,2,2,post,90'+8',2026-12-06T14:00:00Z,2026-12-07T20:34:37Z,,,,,,57,43,15,14,5,8,8,3,9,13,1,4,1,0,15'~Y~Franck Kessié~a|20'~P~Franck Kessié~a|27'~G~Nikola Krstovic~a|35'~G~Romano Floriani~h|46'~G~Mattia Zaccagni~h|62'~Y~Jon Rowe~a|74'~R~Fisayo Dele-Bashiru~h|80'~Y~Thomas Kristensen~a|85'~Y~Davide Zappacosta~a|90'~Y~Alfonso Pedraza~h,,,,,,
+Serie A (İtalya),2026-12-06,Juventus,Udinese,4,0,post,90'+1',2026-12-06T17:00:00Z,2026-12-07T20:34:37Z,,,,,,51.3,48.7,16,4,6,0,10,0,11,5,0,2,0,0,17'~O~Christian Kabasele~h|24'~Y~Hassane Kamara~a|51'~G~Nick Woltemade~h|58'~Y~Bayo Youssouf~a|77'~G~Kerim Alajbegovic~h|80'~G~Jérémie Boga~h,,,,,,
+Serie A (İtalya),2026-12-06,Milan,Parma,1,0,post,90'+6',2026-12-06T19:45:00Z,2026-12-07T20:34:37Z,,,,,,64.7,35.3,19,4,4,0,11,0,9,11,0,2,0,1,49'~Y~Abdoulaye Ndiaye~a|70'~Y~Giovanni Fabbian~a|83'~G~Ardon Jashari~h|90'+5'~R~Giovanni Fabbian~a,,,,,,
+Serie A (İtalya),2026-12-07,Venezia,Sassuolo,2,1,post,90'+8',2026-12-07T17:30:00Z,2026-12-07T20:34:37Z,,,,,,65.5,34.5,30,10,8,3,8,3,15,10,5,2,0,1,11'~G~Kieron Bowie~a|18'~R~Kieron Bowie~a|22'~Y~Simon Sohm~h|45'~Y~Matías Moreno~h|48'~G~Andrea Adorante~h|49'~Y~Enrique Perez~h|64'~Y~Armand Laurienté~a|66'~Y~Gianluca Busio~h|73'~G~Andrea Adorante~h|79'~Y~Duje Caleta-Car~a|90'+6'~Y~Antoine Hainaut~h,,,,,,
+Serie A (İtalya),2026-12-07,Fiorentina,Cagliari,2,1,in,45'+1',2026-12-07T19:45:00Z,2026-12-07T20:34:37Z,1.67,3.65,4.80,1.91,1.87,62.7,37.3,11,5,5,3,2,2,6,3,0,0,0,0,14'~G~Michel Adopo~a|39'~G~Mateo Pellegrino~h|44'~G~Mateo Pellegrino~h,1.19,6.00,18.00,4.5,1.89,1.90
+Serie B (İtalya 2),2026-12-06,Cremonese,Catanzaro,1,1,post,90'+4',2026-12-06T14:00:00Z,2026-12-07T20:34:37Z,,,,,,54,46,21,10,4,3,3,6,11,10,1,4,0,0,38'~Y~Samuel Giovane~a|63'~Y~Marco Imperiale~a|65'~G~Emile Dorval~a|68'~Y~Jacopo Petriccione~a|73'~Y~Emanuele Pecorino~a|76'~G~David Stuckler~h|90'+3'~Y~Adin Licina~h,,,,,,
+Serie B (İtalya 2),2026-12-06,Avellino,Sudtirol,1,1,post,90'+7',2026-12-06T14:00:00Z,2026-12-07T20:34:37Z,,,,,,49.5,50.5,17,11,5,1,3,2,9,12,3,2,0,0,17'~Y~Armando Izzo~h|35'~Y~Michael Venturi~h|56'~G~Kenny Mixtur~a|60'~Y~~h|76'~G~Walid Cheddira~h|81'~Y~Giacomo Stabile~a|83'~Y~Simone Tronchin~a,,,,,,
+Serie B (İtalya 2),2026-12-06,Verona,Palermo,2,2,post,90'+3',2026-12-06T16:15:00Z,2026-12-07T20:34:37Z,,,,,,52.9,47.1,19,10,6,3,4,2,18,12,3,3,0,0,19'~Y~Antoine Bernede~h|26'~G~Joel Pohjanpalo~a|28'~Y~Hernani~a|32'~Y~Kacper Sezonienko~h|43'~Y~Abdou Harroui~h|64'~G~Jacopo Segre~a|71'~G~Daniel Mosquera~h|73'~Y~Giangiacomo Magnani~a|81'~G~Daniel Mosquera~h|87'~Y~Tommaso Cassandro~a,,,,,,
+Serie B (İtalya 2),2026-12-06,Virtus Entella,Empoli,1,1,post,90'+5',2026-12-06T18:30:00Z,2026-12-07T20:34:37Z,,,,,,60.2,39.8,12,7,3,3,7,1,15,21,1,2,0,0,56'~G~Filippo Distefano~a|60'~Y~Luca Vignali~h|69'~Y~Marco Curto~a|81'~Y~Gerard Yepes~a|81'~G~Bernat Guiu~h,,,,,,
+Serie B (İtalya 2),2026-12-08,Benevento,Padova,0,0,pre,0',2026-12-08T11:30:00Z,2026-12-07T20:34:37Z,1.44,4.50,7.00,1.77,2.00,,,,,,,,,,,,,,,,,,,,,
+Serie B (İtalya 2),2026-12-08,Carrarese,Pisa,0,0,pre,0',2026-12-08T14:00:00Z,2026-12-07T20:34:37Z,2.80,3.20,2.60,1.95,1.80,,,,,,,,,,,,,,,,,,,,,
+Serie B (İtalya 2),2026-12-08,Vicenza,Mantova,0,0,pre,0',2026-12-08T14:00:00Z,2026-12-07T20:34:37Z,3.35,3.55,2.10,1.80,1.95,,,,,,,,,,,,,,,,,,,,,
+Serie B (İtalya 2),2026-12-08,Ascoli,Juve Stabia,0,0,pre,0',2026-12-08T16:15:00Z,2026-12-07T20:34:37Z,1.74,3.85,4.40,1.74,2.00,,,,,,,,,,,,,,,,,,,,,
+Serie B (İtalya 2),2026-12-08,Sampdoria,Modena,0,0,pre,0',2026-12-08T18:30:00Z,2026-12-07T20:34:37Z,3.05,3.30,2.35,1.95,1.80,,,,,,,,,,,,,,,,,,,,,
+Serie B (İtalya 2),2026-12-09,Verona,Avellino,0,0,pre,0',2026-12-09T18:00:00Z,2026-12-07T20:34:37Z,1.74,3.75,4.40,1.74,1.95,,,,,,,,,,,,,,,,,,,,,
+Serie B (İtalya 2),2026-12-09,Arezzo,Cesena,0,0,pre,0',2026-12-09T19:00:00Z,2026-12-07T20:34:37Z,2.95,3.10,2.40,2.00,1.71,,,,,,,,,,,,,,,,,,,,,
+Serie B (İtalya 2),2026-12-09,Catanzaro,Virtus Entella,0,0,pre,0',2026-12-09T19:00:00Z,2026-12-07T20:34:37Z,2.25,3.10,3.35,2.00,1.74,,,,,,,,,,,,,,,,,,,,,
+Serie B (İtalya 2),2026-12-09,Empoli,Sudtirol,0,0,pre,0',2026-12-09T19:00:00Z,2026-12-07T20:34:37Z,2.45,3.15,2.85,2.00,1.74,,,,,,,,,,,,,,,,,,,,,
+Serie B (İtalya 2),2026-12-09,Palermo,Cremonese,0,0,pre,0',2026-12-09T19:00:00Z,2026-12-07T20:34:37Z,1.87,3.70,3.80,1.69,2.05,,,,,,,,,,,,,,,,,,,,,
+Bundesliga (Almanya),2026-12-06,Schalke 04,Dortmund,0,1,post,90'+5',2026-12-06T14:30:00Z,2026-12-07T20:34:37Z,,,,,,37.6,62.4,15,15,3,2,2,4,7,10,3,1,0,0,15'~Y~Mert Can Ayhan~h|19'~G~Serhou Guirassy~a|86'~Y~Vitalie Becker~h|90'+3'~Y~Felix Nmecha~a|90'+3'~Y~Hasan Kurucay~h,,,,,,
+Bundesliga (Almanya),2026-12-06,Elversberg,Stuttgart,5,2,post,90'+4',2026-12-06T16:30:00Z,2026-12-07T20:34:37Z,,,,,,35,65,24,21,10,4,6,7,12,10,3,2,0,0,13'~G~Francis-Ikechukwu Onyeka~h|19'~G~Noel Futkeu~h|41'~G~Noel Futkeu~h|66'~Y~Lukasz Poreba~h|70'~Y~Ramon Hendriks~a|72'~G~Maurice Krattenmacher~h|74'~G~Deniz Undav~a|75'~Y~Francis-Ikechukwu Onyeka~h|76'~G~Dzenan Pejcinovic~a|79'~G~Lasse Günther~h|80'~Y~Lasse Günther~h|82'~Y~Nikolas Nartey~a,,,,,,
+2. Bundesliga (Almanya 2),2026-12-06,St Pauli,Heidenheim,2,1,post,90'+4',2026-12-06T12:30:00Z,2026-12-07T20:34:37Z,,,,,,59.1,40.9,23,11,6,2,12,7,12,8,2,3,0,0,27'~Y~Samuel Klein~h|39'~G~Budu Zivzivadze~a|53'~Y~Oualid Mhamdi~a|62'~Y~Frank Feller~a|79'~G~David Nemeth~h|83'~Y~Mathias Honsak~a|86'~G~Arkadiusz Pyrka~h|90'+1'~Y~Ricky-Jade Jones~h,,,,,,
+2. Bundesliga (Almanya 2),2026-12-06,Darmstadt,Braunschweig,1,0,post,90'+4',2026-12-06T12:30:00Z,2026-12-07T20:34:37Z,,,,,,48.6,51.4,15,16,2,5,2,7,10,16,5,2,0,0,9'~G~Milan Smit~h|15'~Y~Lukas Frenkert~a|17'~Y~Lars Kehl~h|73'~Y~Raoul Petretta~h|87'~Y~Aleksandar Vukotic~h|89'~Y~~h|90'~Y~Milan Smit~h|90'+4'~Y~Ron-Thorben Hofmann~a,,,,,,
+2. Bundesliga (Almanya 2),2026-12-06,Wolfsburg,Magdeburg,0,3,post,90'+4',2026-12-06T12:30:00Z,2026-12-07T20:34:37Z,,,,,,60.2,39.8,23,19,4,6,6,7,8,8,5,2,0,0,34'~G~Felipe Chávez~a|39'~G~Emmanuel Iyoha~a|46'~G~Baris Atik~a|67'~Y~Timon Wellenreuther~h|67'~Y~Mateusz Zukowski~a|69'~Y~Fabian Reese~h|79'~Y~Cleiton~h|85'~Y~Maximilian Arnold~h|90'+1'~Y~Magnus Baars~a|90'+1'~Y~Muhammed Damar~h,,,,,,
+Ligue 1 (Fransa),2026-12-06,Troyes,Lyon,1,2,post,90'+5',2026-12-06T14:00:00Z,2026-12-07T20:34:37Z,,,,,,38.3,61.7,16,9,5,4,7,1,12,15,1,2,0,0,23'~G~Alejandro Rodríguez~a|49'~G~Rémi Himbert~a|71'~G~Lucas Maronnier~h|76'~Y~Ernest Nuamah~a|77'~Y~Dermane Karim~h|85'~Y~Zachary Athekame~a,,,,,,
+Ligue 1 (Fransa),2026-12-06,Rennes,Brest,4,3,post,90'+9',2026-12-06T16:15:00Z,2026-12-07T20:34:37Z,,,,,,65.7,34.3,18,11,8,3,4,3,13,9,2,1,0,0,23'~G~Giovani Versini~a|34'~G~Esteban Lepaul~h|37'~G~Eliezer Mayenda~h|57'~Y~Przemyslaw Frankowski~h|72'~G~Esteban Lepaul~h|78'~G~Ludovic Ajorque~a|85'~Y~Ludovic Ajorque~a|90'+3'~Y~Adrien Thomasson~h|90'+3'~G~Arnaud Nordin~h|90'+7'~G~Gautier Lloris~a,,,,,,
+Ligue 1 (Fransa),2026-12-06,Marseille,Nice,1,0,post,90'+9',2026-12-06T19:45:00Z,2026-12-07T20:34:37Z,,,,,,55.9,44.1,19,12,5,4,4,7,9,9,2,3,0,0,90'+1'~Y~Djibril Coulibaly~a|90'+2'~Y~Ulisses Garcia~h|90'+4'~G~Pierre-Emile Højbjerg~h|90'+7'~Y~Youssouf Ndayishimiye~a|90'+8'~Y~Pierre-Emile Højbjerg~h|90'+8'~Y~Alidu Seidu~a,,,,,,
+Ligue 2 (Fransa 2),2026-12-07,Rodez,Reims,0,1,in,45'+2',2026-12-07T19:45:00Z,2026-12-07T20:34:37Z,2.80,3.45,2.40,1.65,2.15,38.3,61.7,6,8,1,4,3,2,8,4,0,0,0,0,31'~G~Mohamed Daramy~a,,,,2.5,1.79,1.88
+Eredivisie (Hollanda),2026-12-06,Heerenveen,Cambuur,2,1,post,90'+6',2026-12-06T11:15:00Z,2026-12-07T20:34:37Z,,,,,,54.2,45.8,19,16,8,4,8,9,13,12,1,3,0,0,13'~Y~Mathieu Maertens~a|35'~Y~Vasilios Zagaritis~h|54'~G~Rafik El Arguioui~a|78'~Y~Jason Ceka~a|79'~Y~Devid Eugene Bouah~a|79'~G~Dylan Vente~h|82'~G~Maxence Rivera~h,,,,,,
+Eredivisie (Hollanda),2026-12-06,Ajax,Utrecht,4,0,post,90'+2',2026-12-06T13:30:00Z,2026-12-07T20:34:37Z,,,,,,62,38,26,6,12,3,11,3,6,11,1,0,0,0,39'~G~Tolu Arokodare~h|45'~G~Tolu Arokodare~h|66'~G~Julian Brandt~h|68'~Y~Oscar Gloukh~h|78'~G~Rayane Bounida~h,,,,,,
+Eredivisie (Hollanda),2026-12-06,Go Ahead Eagles,Twente,3,2,post,90'+5',2026-12-06T13:30:00Z,2026-12-07T20:34:37Z,,,,,,40.9,59.1,13,18,5,5,7,4,9,14,3,2,0,0,11'~Y~Ramiz Zerrouki~a|37'~G~Victor Edvardsen~h|52'~Y~Yassir Rahmouni~h|58'~Y~Thibo Baeten~h|62'~G~Ramiz Zerrouki~a|64'~G~Mathis Suray~h|67'~G~Marko Pjaca~a|85'~G~Robbin Weijenberg~h|90'+4'~Y~Tino Jukić~h|90'+4'~Y~Robin Pröpper~a,,,,,,
+Eredivisie (Hollanda),2026-12-06,Den Haag,Excelsior,0,0,ert,0',2026-12-06T15:45:00Z,2026-12-07T20:34:37Z,,,,,,,,,,,,,,,,,,,,,,,,,,
+Liga Portugal (Portekiz),2026-12-06,Estrela,Gil Vicente,1,0,post,90'+6',2026-12-06T15:30:00Z,2026-12-07T20:34:37Z,,,,,,34,66,8,21,2,4,1,7,17,13,3,2,0,0,27'~Y~Alisson Souza~h|30'~Y~Buatu~a|31'~G~Lovro Zvonarek~h|39'~Y~Bernardo Schappo~h|48'~Y~Luan Patrick~h|58'~Y~Weverson~a,,,,,,
+Liga Portugal (Portekiz),2026-12-06,Rio Ave,Casa Pia,2,2,post,90'+5',2026-12-06T15:30:00Z,2026-12-07T20:34:37Z,,,,,,55.4,44.6,9,14,5,4,0,4,21,17,3,2,1,0,13'~G~Sebastián Pérez~a|21'~O~Silvi Clua~h|34'~Y~Nelson Abbey~h|45'+1'~G~Tamble~h|59'~Y~Georgios Liavas~h|63'~Y~Ryan Guilherme~h|73'~Y~João Rêgo~a|77'~G~David Sousa~a|79'~Y~David Sousa~a|87'~R~Georgios Liavas~h,,,,,,
+Liga Portugal (Portekiz),2026-12-06,Estoril,Guimaraes,0,0,post,90'+4',2026-12-06T18:00:00Z,2026-12-07T20:34:37Z,,,,,,39.7,60.3,9,15,2,0,5,7,11,22,2,3,1,0,17'~Y~Ferro~h|36'~R~Antef Tsoungui~h|39'~Y~Milan Robin~h|73'~Y~Toni Borevkovic~a|86'~Y~Tomás Ferreira Rodrigues~a|90'+3'~Y~Alan~a,,,,,,
+Liga Portugal (Portekiz),2026-12-06,Famalicao,Academico Viseu,3,1,post,90'+6',2026-12-06T20:30:00Z,2026-12-07T20:34:37Z,,,,,,49.5,50.5,14,13,7,3,4,2,12,14,1,3,0,0,38'~Y~Luís Silva~a|42'~Y~Víctor Rofino~h|45'+3'~G~Georgios Koutsias~h|75'~P~Georgios Koutsias~h|79'~G~Paulinho~a|81'~Y~Lorougnon Gohi~a|87'~Y~Alejandro Mestanza~a|90'+4'~G~Tamás Szücs~h,,,,,,
+Liga Portugal (Portekiz),2026-12-07,Alverca,Moreirense,0,0,in,17',2026-12-07T20:15:00Z,2026-12-07T20:34:37Z,2.05,3.20,3.75,2.25,1.61,66.7,33.3,1,1,0,0,0,0,1,7,0,1,0,0,13'~Y~Kevyn~a,2.25,2.90,3.60,1.5,1.54,2.28
+Premiership (İskoçya),2026-12-07,Hibernian,Rangers,0,0,in,33',2026-12-07T20:00:00Z,2026-12-07T20:34:37Z,5.25,4.30,1.57,1.61,2.25,32.7,67.3,3,5,0,0,0,2,3,5,1,1,0,0,13'~Y~Josh Mulligan~h|15'~Y~James Penrice~a,,,,,,
+Super League (Yunanistan),2026-12-06,Kalamata,Levadeiakos,3,1,post,90'+3',2026-12-06T13:00:00Z,2026-12-07T20:34:37Z,,,,,,40.5,59.5,12,11,5,3,2,9,15,21,0,2,0,0,25'~G~Marcelino Carreazo~h|47'~G~Dawid Kurminowski~h|52'~G~Mahamadou Balde~a|56'~Y~Georgios Manthatis~a|72'~G~Jovanny Bolívar~h|89'~Y~Octavian Popescu~a,,,,,,
+Super League (Yunanistan),2026-12-06,Asteras Tripolis,Kifisia,1,4,post,90'+3',2026-12-06T14:00:00Z,2026-12-07T20:34:37Z,,,,,,58.4,41.6,8,11,1,7,5,4,20,12,2,2,0,0,12'~P~Federico Macheda~h|26'~G~Apóstolos Christópoulos~a|41'~Y~Bruno Pérez~h|42'~G~Jorge Pombo~a|45'+3'~Y~Clément Jolibois~a|45'+3'~Y~Federico Macheda~h|48'~Y~Konstantinos Roukounakis~a|50'~G~Jordi Mboula~a|86'~G~Bernardo Martins~a,,,,,,
+Super League (Yunanistan),2026-12-06,Panathinaikos,Aris,2,0,post,90'+4',2026-12-06T15:30:00Z,2026-12-07T20:34:37Z,,,,,,53.9,46.1,22,5,9,0,7,5,21,10,1,2,0,0,35'~Y~Bosko Sutalo~a|39'~Y~Diallo Sanoussi~a|42'~P~Cyriel Dessers~h|45'~Y~Victor Kristiansen~h|72'~G~Elmin Rastoder~h,,,,,,
+Super League (Yunanistan),2026-12-06,OFI Crete,Iraklis,2,0,post,90'+4',2026-12-06T16:00:00Z,2026-12-07T20:34:37Z,,,,,,44.4,55.6,13,16,3,4,3,5,9,16,0,2,0,0,22'~G~Aitor Cantalapiedra~h|29'~G~Taxiarchis Fountas~h|50'~Y~Carles Soria~a|59'~Y~Vasilis Sourlis~a,,,,,,
+Super League (Yunanistan),2026-12-06,PAOK,Volos NFC,2,0,post,90'+5',2026-12-06T17:30:00Z,2026-12-07T20:34:37Z,,,,,,58.5,41.5,13,8,7,1,7,2,21,19,3,5,0,0,27'~Y~Ognjen Ugresic~h|45'+3'~P~Andrija Zivkovic~h|57'~G~Anestis Mythou~h|67'~Y~Christos Zafeiris~h|68'~Y~Yvan Neyou~a|73'~Y~Hatim Essaoubi~a|75'~Y~Hamza Mendyl~a|82'~Y~Ronael Pierre-Gabriel~a|89'~Y~Maximiliano Comba~a|89'~Y~Mady Camara~h,,,,,,
+Super League (Yunanistan),2026-12-07,Panetolikos,Atromitos,2,1,post,90'+5',2026-12-07T17:00:00Z,2026-12-07T20:34:37Z,,,,,,41.8,58.2,9,8,5,3,4,4,18,21,3,4,0,0,7'~G~Serginho~a|14'~Y~Juan Perea~a|22'~Y~Georgios Papadopoulos~a|28'~Y~Kosta Aleksic~h|32'~Y~Charalampos Mavrias~h|36'~G~Nikola Stajic~h|40'~G~Nikola Stajic~h|45'+1'~Y~Dimitris Tsakmakis~a|65'~Y~Eleutherios Lyratzis~a|90'+5'~Y~Vangelis Nikolaou~h,,,,,,
 </script>
 
 <script>
@@ -2950,8 +3001,18 @@ Super League (Yunanistan),2026-12-07,Panetolikos,Atromitos,2,1,post,90'+5',2026-
     if (o.overUnder === 2.5 && o.total) { const ov = dec(pick(o.total.over)), un = dec(pick(o.total.under)); if (ov && un) { r.o25 = ov; r.u25 = un; } }
     return r;
   };
+  const lodds = (c, state) => {
+    const z = { lh: '', ld: '', la: '', lline: '', lov: '', lun: '' };
+    if (state !== 'in') return z;
+    const o = (c.odds && c.odds[0]) || {}, ml = o.moneyline || {}, t = o.total || {}, cur = (d) => (d && d.current) || {};
+    const r = { lh: dec(cur(ml.home).odds), ld: dec(cur(ml.draw).odds), la: dec(cur(ml.away).odds), lline: '', lov: '', lun: '' };
+    if (!(r.lh && r.ld && r.la)) { r.lh = r.ld = r.la = ''; }
+    const m = /[ou]([\d.]+)/.exec(cur(t.over).line || ''), ov = dec(cur(t.over).odds), un = dec(cur(t.under).odds);
+    if (m && ov && un) { r.lline = m[1]; r.lov = ov; r.lun = un; }
+    return r;
+  };
   const liveOf = (c, side, state) => {
-    const K = ['hpos', 'apos', 'hsh', 'ash', 'hsot', 'asot', 'hcor', 'acor', 'hfl', 'afl', 'hyc', 'ayc', 'hrc', 'arc', 'olay'];
+    const K = ['hpos', 'apos', 'hsh', 'ash', 'hsot', 'asot', 'hcor', 'acor', 'hfl', 'afl', 'hyc', 'ayc', 'hrc', 'arc', 'olay', 'lh', 'ld', 'la', 'lline', 'lov', 'lun'];
     if (state !== 'in' && state !== 'post') return Object.fromEntries(K.map((k) => [k, '']));
     const st = (x) => Object.fromEntries((x.statistics || []).map((t) => [t.name, t.displayValue ?? '']));
     const H = st(side.home), A = st(side.away), ids = { [side.home.team.id]: 'h', [side.away.team.id]: 'a' };
@@ -2963,7 +3024,7 @@ Super League (Yunanistan),2026-12-07,Panetolikos,Atromitos,2,1,post,90'+5',2026-
       else if (d.scoringPlay || /Goal|Penalty - Scored/.test(t)) ev.push(`${clk}~${/Own Goal/.test(t) ? 'O' : /Penalty/.test(t) ? 'P' : 'G'}~${who}~${w}`);
     });
     return { hpos: H.possessionPct ?? '', apos: A.possessionPct ?? '', hsh: H.totalShots ?? '', ash: A.totalShots ?? '', hsot: H.shotsOnTarget ?? '', asot: A.shotsOnTarget ?? '',
-      hcor: H.wonCorners ?? '', acor: A.wonCorners ?? '', hfl: H.foulsCommitted ?? '', afl: A.foulsCommitted ?? '', hyc: card.hy, ayc: card.ay, hrc: card.hr, arc: card.ar, olay: ev.join('|') };
+      hcor: H.wonCorners ?? '', acor: A.wonCorners ?? '', hfl: H.foulsCommitted ?? '', afl: A.foulsCommitted ?? '', hyc: card.hy, ayc: card.ay, hrc: card.hr, arc: card.ar, olay: ev.join('|'), ...lodds(c, state) };
   };
   const ukParts = (ts) => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(ts).map((x) => [x.type, x.value])); return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` }; };
   const clock = (ts) => new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(ts);
@@ -2996,7 +3057,7 @@ Super League (Yunanistan),2026-12-07,Panetolikos,Atromitos,2,1,post,90'+5',2026-
           const ts = Date.parse(e.date);
           const row = { league: lg, day: ymd(ts), home: h, away: a, hg: side.home.score ?? '', ag: side.away.score ?? '', state, clock: e.status.displayClock || '', kickoff: e.date, updated: new Date().toISOString(), ts, ...oddsOf(c), ...liveOf(c, side, state) };
           const old = events.get(e.id);
-          if (!old || old.hg !== row.hg || old.ag !== row.ag || old.state !== row.state || old.clock !== row.clock || old.olay !== row.olay || old.hcor !== row.hcor || old.acor !== row.acor || old.hsh !== row.hsh || old.ash !== row.ash) {
+          if (!old || old.hg !== row.hg || old.ag !== row.ag || old.state !== row.state || old.clock !== row.clock || old.olay !== row.olay || old.hcor !== row.hcor || old.acor !== row.acor || old.hsh !== row.hsh || old.ash !== row.ash || old.lh !== row.lh || old.lline !== row.lline || old.lov !== row.lov) {
             changed = true;
             if (old && !first && state === 'in' && (+row.hg + +row.ag) > (+old.hg + +old.ag)) goals.push(`⚽ GOL! ${h} ${row.hg}-${row.ag} ${a} (${row.clock})`);
             if (old && !first && state === 'post' && old.state === 'in') goals.push(`🏁 Maç bitti: ${h} ${row.hg}-${row.ag} ${a}`);
@@ -3367,7 +3428,7 @@ FS.skorOf = (map, f) => {
   if (!s || (s.state !== 'in' && s.state !== 'post') || s.hg === '' || s.hg == null) return { hg: null, ag: null, state: s ? s.state : '', clock: '', scoreAt: s ? s.updated : '' };
   return { hg: +s.hg, ag: +s.ag, state: s.state, clock: s.clock, scoreAt: s.updated, ...Object.fromEntries(FS.LIVEK.map((k) => [k, s[k] ?? ''])) };
 };
-FS.LIVEK = ['hpos', 'apos', 'hsh', 'ash', 'hsot', 'asot', 'hcor', 'acor', 'hfl', 'afl', 'hyc', 'ayc', 'hrc', 'arc', 'olay'];
+FS.LIVEK = ['hpos', 'apos', 'hsh', 'ash', 'hsot', 'asot', 'hcor', 'acor', 'hfl', 'afl', 'hyc', 'ayc', 'hrc', 'arc', 'olay', 'lh', 'ld', 'la', 'lline', 'lov', 'lun'];
 
 // Fikstür dosyasında olmayan ama ESPN'de görünen maçları (yarın, 2 gün sonra) oranlarıyla ekler
 FS.allFx = (fixtures, skorlar) => {
@@ -3384,6 +3445,48 @@ FS.allFx = (fixtures, skorlar) => {
     at.set(k, f); fx.push(f);
   });
   return fx;
+};
+// Canlı maç: dakika, o anki oranlardan olasılıklar ve istatistiklere göre o anki fikirler
+FS.dk = (c) => { if (/HT|Devre/i.test(c || '')) return 45; const n = String(c || '').match(/\d+/g); return n ? n.reduce((a, b) => a + +b, 0) : 0; };
+FS.canli = (p, s) => {
+  if (s.state !== 'in') return {};
+  const N = (v) => (v === '' || v == null ? 0 : +v), d1 = (v) => String(Math.round(v * 10) / 10).replace('.', ',');
+  const m = Math.max(1, FS.dk(s.clock)), hg = s.hg ?? 0, ag = s.ag ?? 0;
+  const lh = +s.lh, ld = +s.ld, la = +s.la, hasL = lh > 0 && ld > 0 && la > 0, t = hasL ? 1 / lh + 1 / ld + 1 / la : 1;
+  const lpH = hasL ? Math.round(100 / lh / t) : null, lpA = hasL ? Math.round(100 / la / t) : null, lpD = hasL ? 100 - lpH - lpA : null;
+  const lo = +s.lov, lu = +s.lun, hasO = lo > 0 && lu > 0, lpO = hasO ? Math.round(100 / lo / (1 / lo + 1 / lu)) : null;
+  const sh = [N(s.hsh), N(s.ash)], sot = [N(s.hsot), N(s.asot)], cor = [N(s.hcor), N(s.acor)], yc = [N(s.hyc), N(s.ayc)], rc = [N(s.hrc), N(s.arc)], fl = [N(s.hfl), N(s.afl)], pos = [N(s.hpos), N(s.apos)];
+  const name = [p.home, p.away], F = [], proj = (v) => (v / m) * 90, mix = (v, e) => v + Math.max(0, 90 - m) * (e ? 0.5 * (v / m) + 0.5 * (e / 90) : v / m);
+  const dom = sh[0] - sh[1] + 2 * (sot[0] - sot[1]) + 0.5 * (cor[0] - cor[1]);
+  const lead = hg > ag ? 0 : ag > hg ? 1 : -1, fav = p.pH == null ? -1 : p.pH >= p.pA ? 0 : 1;
+  if (rc[0] !== rc[1]) { const w = rc[0] > rc[1] ? 0 : 1; F.push(`🟥 ${name[w]} eksik oynuyor; ${name[1 - w]} sayısal üstünlükte, baskı ve gol ihtimali ondan yana.`); }
+  if (m >= 12 && Math.abs(dom) >= 5) {
+    const w = dom > 0 ? 0 : 1;
+    F.push(`💪 ${name[w]} baskılı: şut ${sh[w]}-${sh[1 - w]}, isabetli ${sot[w]}-${sot[1 - w]}, korner ${cor[w]}-${cor[1 - w]}.` + (lead === 1 - w ? ' Geride ama oyunu o kontrol ediyor; gol yakın olabilir.' : lead === -1 ? ' Golü bulan taraf o olabilir.' : ' Önde ve üstün; skoru koruması beklenir.'));
+  } else if (m >= 20) F.push(`⚖️ Oyun dengeli: şut ${sh[0]}-${sh[1]}, isabetli ${sot[0]}-${sot[1]}.`);
+  if (fav >= 0 && lead !== fav && m >= 10) {
+    const lp = hasL ? (fav === 0 ? lpH : lpA) : null;
+    F.push(`⚠️ Favori ${name[fav]} ${lead === -1 ? 'berabere' : 'geride'}` + (lp != null ? `; kazanma şansı maç öncesi %${fav === 0 ? p.pH : p.pA}, şimdi %${lp}.` : '.'));
+  } else if (hasL && p.pH != null) {
+    const d0 = lpH - p.pH, d2 = lpA - p.pA, w = Math.abs(d0) >= Math.abs(d2) ? 0 : 1, dd = w === 0 ? d0 : d2;
+    if (Math.abs(dd) >= 15) F.push(`📉 Oranlar ${name[w]} ${dd > 0 ? 'lehine' : 'aleyhine'} döndü: kazanma şansı %${w === 0 ? p.pH : p.pA} → %${w === 0 ? lpH : lpA}.`);
+  }
+  const sotT = sot[0] + sot[1];
+  if (m >= 15) {
+    if (proj(sh[0] + sh[1]) >= 26 && sotT >= m / 12) F.push(`🔥 Tempo yüksek: bu gidişle ~${Math.round(proj(sh[0] + sh[1]))} şut; yeni gol ihtimali yüksek.`);
+    else if (m >= 30 && sotT <= 1) F.push(`🧊 Net pozisyon çok az (isabetli şut ${sotT}); skor değişmeyebilir, alt eğilimi.`);
+  }
+  if (hasO) F.push(`📊 Canlı piyasa: toplam ${String(s.lline).replace('.', ',')} gol üstü için olasılık %${lpO}.` + (hg + ag >= 3 ? ' 2.5 üst zaten tuttu.' : ''));
+  if (m >= 15) {
+    const c = cor[0] + cor[1], cp = mix(c, p.xcT);
+    F.push(`🚩 Korner: şu an ${c}, bu gidişle ~${d1(cp)}` + (p.xcT ? ` (maç öncesi beklenti ${d1(p.xcT)})` : '') + (cp >= 11 ? '; 10+ korner yolunda.' : cp <= 7 ? '; korner az gelir.' : '.'));
+    const k = yc[0] + yc[1] + rc[0] + rc[1], kp = mix(k, p.xkT), f = fl[0] + fl[1];
+    if (kp >= 5 || proj(f) >= 28) F.push(`🟨 Sert maç: ${k} kart, ${f} faul; bu gidişle ~${d1(kp)} kart, 5+ kart muhtemel.`);
+    else if (m >= 30 && kp <= 3) F.push(`🕊️ Sakin maç: ${k} kart; bu gidişle ~${d1(kp)} kart` + (p.xkT ? ` (beklenti ${d1(p.xkT)})` : '') + '.');
+  }
+  if (lead >= 0 && pos[lead] && pos[lead] < 42 && m >= 20) F.push(`🛡️ ${name[lead]} önde ama topu rakibe bırakmış (%${Math.round(pos[lead])}); ${name[1 - lead]} baskıyı sürdürecek.`);
+  if (!F.length) F.push('⏳ Maç yeni başladı; fikir için birkaç dakika veri birikmesi gerekiyor.');
+  return { dk: m, lpH, lpD, lpA, lpO, fikir: F.join('|') };
 };
 FS.dayOf = (off) => FS.trDay(Date.now() + off * 864e5);
 // Takım başına maç başı korner ve kart ortalamaları (kendisi ve rakibi), 10+ korner ve 5+ kart görülen maç sayısı
@@ -3436,7 +3539,7 @@ FS.dayRows = (fx, matches, sm, day) => {
         key: f.home + ' - ' + f.away, league: f.league, flag: L[1], short: L[2] + (L[3] === 2 ? ' (2)' : ''), day, time: f.clock, ts: f.ts,
         home: f.home, away: f.away, hRank: hr ? hr.rank : null, aRank: ar ? ar.rank : null, teams: st.length,
         hForm: hr ? hr.form : '', aForm: ar ? ar.form : '', homeRec: H.homeRec, awayRec: A.awayRec,
-        pH, pD, pA, pO25, oh: has ? oh : null, oa: has ? oa : null, oddsSrc: f.oddsSrc || '', xgH: xH, xgA: xA, xgT, o25, btts, xcH, xcA, xcT: FS.r1(xcH + xcA), c95, xkH, xkA, xkT: FS.r1(xkH + xkA), k45, lean: FS.lean(H, A), tags: tags.join('|'), score, ...res,
+        pH, pD, pA, pO25, oh: has ? oh : null, oa: has ? oa : null, oddsSrc: f.oddsSrc || '', xgH: xH, xgA: xA, xgT, o25, btts, xcH, xcA, xcT: FS.r1(xcH + xcA), c95, xkH, xkA, xkT: FS.r1(xkH + xkA), k45, lean: FS.lean(H, A), tags: tags.join('|'), score, ...res, ...FS.canli({ home: f.home, away: f.away, pH, pA, xcT: FS.r1(xcH + xcA), xkT: FS.r1(xkH + xkA) }, res),
       };
     });
     return rows;
@@ -3497,6 +3600,20 @@ dash.calc('detay', {
     const league = k.slice(0, i), key = k.slice(i + 1);
     const fx = FS.allFx(fixtures, skorlar).filter((f) => f.league === league && f.home + ' - ' + f.away === key);
     return fx.length ? FS.dayRows(fx, matches, FS.skorMap(skorlar), fx[0].day) : [];
+  },
+});
+
+dash.calc('canli', {
+  inputs: ['fixtures', 'matches', 'skorlar'],
+  title: 'Canlı maçlar',
+  description: 'Şu an oynanan maçlar (skor, dakika, ESPN istatistikleri, o anki oranlar ve bunlardan çıkan olasılıklar, istatistiklere göre o anki fikirler) ile önümüzdeki 3 saatte başlayacak maçlar.',
+  fn: (fixtures, matches, skorlar) => {
+    const fx = FS.allFx(fixtures, skorlar), sm = FS.skorMap(skorlar), now = Date.now(), out = [];
+    [-1, 0].forEach((off) => FS.dayRows(fx, matches, sm, FS.dayOf(off)).forEach((r) => {
+      if (r.state === 'in') out.push({ ...r, grp: 'canli' });
+      else if (r.state !== 'post' && r.state !== 'ert' && r.ts > now - 15 * 60e3 && r.ts < now + 3 * 3600e3) out.push({ ...r, grp: 'yakin' });
+    }));
+    return out.sort((a, b) => (a.grp === b.grp ? (a.grp === 'canli' ? b.dk - a.dk || a.ts - b.ts : a.ts - b.ts) : a.grp === 'canli' ? -1 : 1));
   },
 });
 
@@ -4199,6 +4316,84 @@ dash.draw('favori-liste', (box) => {
   });
 });
 
+// Canlı bölümü: oynanan maçlar, o anki oranlar ve fikirler
+FS.liveOdds = (r) => {
+  const b = FS.el('div', 'fs-lo');
+  b.append(FS.el('div', 'hd', '💱 O anki oranlar'));
+  const o2 = (v) => (+v).toFixed(2).replace('.', ',');
+  if (+r.lh > 0) {
+    const g = FS.el('div', 'g');
+    [['1', r.lh, r.lpH, r.pH], ['X', r.ld, r.lpD, r.pD], ['2', r.la, r.lpA, r.pA]].forEach(([l, o, p, p0]) => {
+      const c = FS.el('div', 'c');
+      const ch = p0 == null || p == null ? '' : p - p0;
+      c.append(FS.el('span', 'l', l), FS.el('b', '', o2(o)), FS.el('span', 'p', '%' + p), FS.el('span', 'ch' + (ch > 0 ? ' up' : ch < 0 ? ' dn' : ''), ch === '' ? '' : `maç öncesi %${p0}`));
+      g.append(c);
+    });
+    b.append(g);
+  } else b.append(FS.el('p', 'off', '1 / X / 2 oranları şu an kapalı (gol, tehlikeli atak ya da VAR sırasında kısa süre kapanır).'));
+  if (+r.lov > 0) b.append(FS.el('div', 'tot', `Toplam ${String(r.lline).replace('.', ',')} gol · Üst ${o2(r.lov)} · Alt ${o2(r.lun)} · üst olasılığı %${r.lpO}`));
+  return b;
+};
+FS.ideas = (r) => {
+  const b = FS.el('div', 'fs-fk');
+  b.append(FS.el('div', 'hd', '💡 Şu anki fikirler'));
+  const ul = FS.el('ul', '');
+  (r.fikir || '').split('|').filter(Boolean).forEach((t) => ul.append(FS.el('li', '', t)));
+  b.append(ul, FS.el('p', 'dis', 'Canlı istatistik ve oranlardan otomatik çıkarılır; kesin sonuç değildir.'));
+  return b;
+};
+
+dash.draw('canli-say', (el) => {
+  const d = dash.data('canli'), n = d.status === 'ok' ? d.data.filter((r) => r.grp === 'canli').length : 0;
+  el.textContent = n ? String(n) : '';
+  el.hidden = !n;
+});
+
+dash.draw('canli-liste', (box) => {
+  const d = dash.data('canli');
+  box.replaceChildren();
+  FS.state(box, 'canli');
+  if (d.status !== 'ok') { if (d.status === 'error') FS.msg(box, 'fs-err', 'Canlı maçlar yüklenemedi.'); return; }
+  const live = d.data.filter((r) => r.grp === 'canli'), soon = d.data.filter((r) => r.grp === 'yakin');
+  if (!live.length) FS.msg(box, 'fs-note', 'Şu an takip edilen liglerde oynanan maç yok.' + (soon.length ? ' Birazdan başlayacak maçlar aşağıda.' : ''));
+  const grid = FS.el('div', 'fs-livegrid');
+  live.forEach((r) => {
+    const c = FS.el('article', 'fs-lc');
+    const head = FS.el('button', 'head');
+    head.type = 'button';
+    head.title = 'Maç penceresini aç';
+    head.onclick = () => FS.detay(r);
+    const top = FS.el('div', 'top');
+    top.append(FS.el('span', 'lg', `${r.flag} ${r.short}`), FS.el('span', 'st live', '● ' + (r.clock || 'Canlı')));
+    const sb = FS.el('div', 'sb');
+    const tm = (n, rk) => { const t = FS.el('div', 'tm'); t.append(FS.badgeEl(n), FS.el('b', '', n), FS.el('span', 'rk', rk ? rk + '.' : '')); return t; };
+    sb.append(tm(r.home, r.hRank), FS.el('div', 'sc', `${r.hg ?? 0} - ${r.ag ?? 0}`), tm(r.away, r.aRank));
+    head.append(top, sb);
+    const body = FS.el('div', 'body');
+    const lb = FS.liveBox(r);
+    const side = FS.el('div', 'side');
+    side.append(FS.liveOdds(r), FS.ideas(r));
+    if (lb) body.append(lb);
+    body.append(side);
+    c.append(head, body);
+    grid.append(c);
+  });
+  if (live.length) box.append(grid);
+  if (soon.length) {
+    const s = FS.el('div', 'fs-soon');
+    s.append(FS.el('h3', '', '⏰ Birazdan başlayacak'));
+    soon.forEach((r) => {
+      const b = FS.el('button', 'row');
+      b.type = 'button';
+      b.title = 'Maç penceresini aç';
+      b.append(FS.el('span', 'tm', r.time), FS.el('span', 'lg', `${r.flag} ${r.short}`), FS.el('span', 'k', r.key), FS.el('span', 'p', r.pH != null ? `1 %${r.pH} · X %${r.pD} · 2 %${r.pA}` : 'oran yok'));
+      b.onclick = () => FS.detay(r);
+      s.append(b);
+    });
+    box.append(s);
+  }
+});
+
 // Maç penceresi: tıklanan maçın istatistikleri, olayları ve maç öncesi tahmini
 FS.detay = (r) => { FS.detayOpen = true; dash.setParams({ detay: r.league + '|' + r.key }); };
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && FS.detayOpen && FS.detayClose) FS.detayClose(); });
@@ -4237,6 +4432,7 @@ dash.draw('mac-detay', (box) => {
   const lb = FS.liveBox(r);
   if (lb) p.append(lb);
   else p.append(FS.el('p', 'fs-note', 'Maç henüz başlamadı. Başlayınca topla oynama, şut, korner, kart ve goller burada canlı görünür.'));
+  if (r.state === 'in') p.append(FS.liveOdds(r), FS.ideas(r));
   if (r.state === 'post') {
     const res = FS.el('div', 'res'), tag = (ok, t) => res.append(FS.el('span', 'tag ' + (ok ? 'ok' : 'no'), (ok ? '✓ ' : '✗ ') + t));
     if (r.favHit) tag(r.favHit === 'evet', r.favHit === 'evet' ? 'Favori kazandı' : 'Favori kazanamadı');
@@ -4270,7 +4466,7 @@ dash.draw('mac-detay', (box) => {
 });
 
 // Menü: sayfa bölümlere ayrılır, aynı anda bir bölüm görünür
-FS.VIEWS = ['bugun', 'favori', 'takim', 'kars', 'fikstur', 'liderler', 'tablo', 'ligler'];
+FS.VIEWS = ['bugun', 'canli', 'favori', 'takim', 'kars', 'fikstur', 'liderler', 'tablo', 'ligler'];
 FS.go = (v, scroll) => {
   if (!FS.VIEWS.includes(v)) v = 'bugun';
   FS.view = v;
