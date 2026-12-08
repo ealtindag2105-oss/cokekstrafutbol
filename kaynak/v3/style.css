@@ -1008,3 +1008,48 @@ details.fs-card summary { cursor: pointer; font-family: var(--disp); font-size: 
 .fs-kadro .rt.p7, .fs-oyn .big.p7 { fill: #3fb6a8; background: #3fb6a8; }
 .fs-tema { margin-top: 6px; color: rgba(255,255,255,.85) !important; border: 1px solid rgba(255,255,255,.14) !important; }
 @media (min-width: 980px) { .fs { grid-template-columns: 240px minmax(0, 1fr); gap: 16px; } }
+
+/* Saha ve galibiyet renkleri: yeşil yerine grafit saha, kehribar galibiyet */
+.fs { --win: #f5a524; --draw: #8b8f99; }
+.fs-saha .pitch .grass, .fs-kadro .lpitch .grass { fill: #2b2f38; }
+.fs-saha .pitch rect[fill="rgba(255,255,255,.04)"] { fill: rgba(255,255,255,.035); }
+.fs-kadro .rt.p8, .fs-oyn .big.p8 { fill: #e07b00; background: #e07b00; }
+.fs-kadro .rt.p7, .fs-oyn .big.p7 { fill: #d9a032; background: #d9a032; }
+.fs-kadro .rt.p6, .fs-oyn .big.p6 { fill: #7c818c; background: #7c818c; }
+
+/* Gol bildirimi: gündüz siyah, gece beyaz */
+body .fs-toast { background: #000; color: #fff; border-bottom-color: var(--gold, #ffb020); box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+body.night .fs-toast { background: #fff; color: #000; }
+
+/* Maç penceresi: stadyum ve hakem */
+.fs-yer { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: -6px 16px 0; font-size: 13px; font-weight: 600; color: var(--color-fg-muted); text-align: center; }
+.fs-yer small { font-weight: 500; }
+
+/* Arama */
+.fs-ara { padding: 2px 2px 8px; }
+.fs-ara input { width: 100%; font: inherit; font-size: 14px; padding: 9px 12px; border-radius: 11px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.08); color: #fff; outline: none; }
+.fs-ara input::placeholder { color: rgba(255,255,255,.55); }
+.fs-ara input:focus { border-color: var(--gold); background: rgba(255,255,255,.12); }
+@media (max-width: 979px) { .fs-ara { padding: 0; flex: 0 0 220px; } }
+.fs-arapan { position: fixed; z-index: 60; max-height: min(70vh, 560px); overflow: auto; padding: 8px; border-radius: 14px; background: var(--color-panel); color: var(--color-fg); border: 1px solid var(--color-border-line); box-shadow: 0 18px 50px rgba(0,0,0,.35); display: grid; gap: 2px; }
+.fs-arapan[hidden] { display: none; }
+.fs-arapan .gh, .fs-arapan .sh { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--color-fg-muted); padding: 10px 8px 4px; }
+.fs-arapan .it { display: grid; grid-template-columns: 24px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 8px; text-align: left; font: inherit; padding: 7px 8px; border: 0; border-radius: 9px; background: transparent; color: inherit; cursor: pointer; }
+.fs-arapan .it:hover { background: var(--color-bg); }
+.fs-arapan .it .i { grid-row: 1 / span 2; font-size: 16px; text-align: center; align-self: center; }
+.fs-arapan .it .a { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-arapan .it .b { font-size: 12px; color: var(--color-fg-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-arapan .fs-note { margin: 4px 8px; }
+.fs-arapan .det { display: grid; gap: 8px; padding: 4px; }
+.fs-arapan .det .tt { font-size: 17px; }
+.fs-arapan .det .st { color: var(--color-fg-muted); margin-top: -6px; }
+.fs-arapan .det p { margin: 0; font-size: 14px; }
+.fs-arapan .det .ln { font-size: 13px; padding: 3px 0; border-bottom: 1px solid var(--color-border-line); }
+.fs-arapan .bk { justify-self: start; font: inherit; font-size: 13px; font-weight: 700; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--color-border-line); background: var(--color-bg); color: inherit; cursor: pointer; }
+.fs-arapan .og { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; }
+.fs-arapan .og .c { display: grid; padding: 6px 9px; border-radius: 8px; background: var(--color-bg); border: 1px solid var(--color-border-line); }
+.fs-arapan .og .k { font-size: 11px; font-weight: 700; color: var(--color-fg-muted); }
+.fs-arapan .kar { display: flex; flex-wrap: wrap; gap: 5px; }
+.fs-arapan .kar .k { display: inline-grid; padding: 4px 9px; border-radius: 8px; background: var(--color-bg); border: 1px solid var(--color-border-line); font-size: 13px; }
+.fs-arapan .kar .k small { font-size: 11px; color: var(--color-fg-muted); }
+.fs-arapan .kar .k.loan { border-style: dashed; }

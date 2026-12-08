@@ -50,6 +50,7 @@ dash.onData(() => {
     if (fav && fav.team && !dash.params().team) dash.setParams({ league: fav.league, team: fav.team, mac: null });
   }
   document.querySelectorAll('.fs').forEach((r) => r.classList.toggle('night', FS.isNight()));
+  document.body.classList.toggle('night', FS.isNight());
   const mode = dash.params().tablo || 'genel';
   document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
   document.querySelectorAll('#lig-metrik').forEach((s) => { if (document.activeElement !== s) s.value = dash.params().ligmetrik || 'gpm'; });
@@ -66,6 +67,7 @@ FS.temaBtn = (b) => {
   b.onclick = () => {
     FS.theme = !night;
     document.querySelectorAll('.fs').forEach((r) => r.classList.toggle('night', FS.theme));
+    document.body.classList.toggle('night', FS.theme);
     dash.draw('tema-btn'); dash.draw('tema-nav');
     const fav = FS.favRow() || {};
     FS.save({ league: fav.league || '', team: fav.team || '', theme: FS.theme ? 'night' : 'day' });
@@ -1089,6 +1091,17 @@ dash.draw('mac-detay', (box) => {
   };
   sb.append(team(r.home, r.hRank, r.hForm), FS.el('div', 'sc' + (r.hg == null ? ' pre' : ''), r.hg != null ? `${r.hg} - ${r.ag}` : r.time), team(r.away, r.aRank, r.aForm));
   p.append(top, sb);
+  {
+    const eid0 = FS.eidOf(r);
+    if (eid0 && FS.SLUG[r.league]) FS.akisFetch(r, eid0);
+    const A0 = eid0 ? FS.akis[eid0] : null, ven = A0 && A0.venue, rf = r.ref || (A0 && A0.ref) || '';
+    const inf = FS.el('div', 'fs-yer');
+    inf.append(FS.el('span', '', '🏟️ ' + (ven || (A0 && A0.busy ? 'Stadyum yükleniyor…' : 'Stadyum bilinmiyor')) + (A0 && A0.att ? ` · ${A0.att.toLocaleString('tr-TR')} seyirci` : '')));
+    const rs = FS.el('span', '', '🧑‍⚖️ Hakem: ' + (rf || 'henüz açıklanmadı'));
+    if (rf) { const RM = (FS.refMap((dash.data('matches').data) || [])[rf]); if (RM && RM.n >= 3) rs.append(FS.el('small', '', ` · bu sezon ${RM.n} maç, maç başı ${(RM.k / RM.n).toFixed(1)} kart`)); }
+    inf.append(rs);
+    p.append(inf);
+  }
   const live = r.state === 'in' || r.state === 'post', mk = r.league + '|' + r.key;
   const TABS = live ? [['ozet', 'Özet'], ['ist', 'İstatistik'], ['kadro', 'Kadrolar'], ['tahmin', 'Tahmin']] : [['tahmin', 'Tahmin'], ['kadro', 'Kadrolar']];
   if (FS.detayKey !== mk) { FS.detayKey = mk; FS.detayTab = TABS[0][0]; FS.oyuncu = null; }
@@ -1627,7 +1640,10 @@ FS.akisFetch = (r, eid) => {
         return { id: a.id, name: a.displayName || '', short: a.shortName || a.displayName || '', no: x.jersey || '', pos: (x.position || {}).abbreviation || '', st0: !!x.starter, subIn: !!x.subbedIn, subOut: !!x.subbedOut, fp: +x.formationPlace || 0, st };
       }) };
     });
-    FS.akis[eid] = { at: Date.now(), plays, ros, ok: true };
+    const gi = j.gameInfo || {}, vn = gi.venue || {}, ad = vn.address || {};
+    const ofc = (gi.officials || []).find((o) => /referee/i.test(((o.position || {}).displayName || (o.position || {}).name || '')) && !/assist|fourth|video|var/i.test(((o.position || {}).displayName || ''))) || (gi.officials || [])[0];
+    const venue = vn.fullName ? vn.fullName + (ad.city ? ', ' + ad.city : '') : '', refE = ofc ? ofc.displayName || ofc.fullName || '' : '';
+    FS.akis[eid] = { at: Date.now(), plays, ros, ok: true, venue, ref: refE, att: gi.attendance || 0 };
     if (FS.detayOpen) dash.draw('mac-detay');
     if (FS.view === 'canli') dash.draw('canli-liste');
   }).catch(() => { FS.akis[eid] = { at: Date.now(), plays: [], ok: false }; });
@@ -1904,7 +1920,7 @@ FS.athFetch = (id) => {
       FS.ath[id] = { ok: true, age: a.age, dob: (a.dateOfBirth || '').slice(0, 10), cm: a.height ? Math.round(a.height * 2.54) : null, kg: a.weight ? Math.round(a.weight * 0.4536) : null,
         bp: [bp.city, bp.state, bp.country].filter(Boolean).join(', '), cit: a.citizenship || '', kar };
     });
-  }).catch(() => { FS.ath[id] = { ok: false, at: Date.now() }; }).finally(() => { if (FS.detayOpen) dash.draw('mac-detay'); });
+  }).catch(() => { FS.ath[id] = { ok: false, at: Date.now() }; }).finally(() => { if (FS.detayOpen) dash.draw('mac-detay'); if (FS.araCiz) FS.araCiz(); });
 };
 FS.POSN = ['Kaleci', 'Defans', 'Ön libero', 'Orta saha', 'Ofansif orta saha', 'Forvet'];
 FS.oyuncuBox = (p, r, live) => {
@@ -2036,3 +2052,87 @@ dash.draw('lig-mobil', (sel) => {
   FS.YANGRP.forEach(([g, L]) => { const og = document.createElement('optgroup'); og.label = g; L.forEach((n) => { const x = FS.LEAGUES.find(([k]) => k === n); if (x) og.append(o(n, `${x[1]} ${x[2]}${c[n] ? ' (' + c[n] + ')' : ''}`)); }); sel.append(og); });
   sel.onchange = () => dash.setParams({ maclig: sel.value });
 });
+
+// Arama: maç, takım, hakem ve oyuncu (oyuncular ESPN'in arama servisinden)
+FS.nrm = (t) => String(t || '').replace(/ı/g, 'i').replace(/İ/g, 'I').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase();
+(function () {
+  const nav = document.querySelector('.fs-nav');
+  if (!nav) return;
+  const wrap = FS.el('div', 'fs-ara');
+  const inp = document.createElement('input');
+  inp.type = 'search'; inp.placeholder = '🔍 Maç, takım, hakem, oyuncu ara'; inp.setAttribute('aria-label', 'Ara'); inp.autocomplete = 'off';
+  wrap.append(inp);
+  const brand = nav.querySelector('.brand');
+  if (brand) brand.after(wrap); else nav.prepend(wrap);
+  const pan = FS.el('div', 'fs-arapan'); pan.hidden = true; pan.setAttribute('role', 'listbox');
+  document.querySelector('.fs').append(pan);
+  const S = { q: '', pl: [], plQ: '', sel: null, t: 0 };
+  const place = () => { const b = inp.getBoundingClientRect(), w = Math.min(460, innerWidth - 16); pan.style.top = b.bottom + 6 + 'px'; pan.style.left = Math.max(8, Math.min(b.left, innerWidth - w - 8)) + 'px'; pan.style.width = w + 'px'; };
+  const close = () => { pan.hidden = true; S.sel = null; };
+  const grp = (t) => pan.append(FS.el('div', 'gh', t));
+  const row = (ico, a, b2, fn) => { const x = FS.el('button', 'it'); x.type = 'button'; x.append(FS.el('span', 'i', ico), FS.el('span', 'a', a), FS.el('small', 'b', b2 || '')); x.onclick = fn; pan.append(x); return x; };
+  FS.araCiz = () => {
+    if (pan.hidden) return;
+    place();
+    pan.replaceChildren();
+    const q = FS.nrm(S.q.trim());
+    if (S.sel) { pan.append(S.sel()); return; }
+    if (q.length < 2) { pan.append(FS.el('p', 'fs-note sm', 'En az 2 harf yaz. Takım, maç, hakem ya da oyuncu adı arayabilirsin.')); return; }
+    const has = (t) => FS.nrm(t).includes(q);
+    let n = 0;
+    const B = dash.data('bugun'), M = dash.data('matches');
+    const ms = (B.status === 'ok' ? B.data : []).filter((r) => has(r.home) || has(r.away) || (r.ref && has(r.ref))).slice(0, 6);
+    if (ms.length) { grp('Maçlar'); ms.forEach((r) => { n++; row(r.state === 'in' ? '🔴' : '⚽', `${r.home} – ${r.away}`, `${r.flag} ${r.short} · ${r.hg != null && r.state !== 'pre' ? r.hg + '-' + r.ag : (FS.gunAd(r.day) || r.day) + ' ' + r.time}`, () => { close(); FS.detay(r); }); }); }
+    const md = M.status === 'ok' ? M.data : [];
+    const tm = new Map();
+    md.forEach((x) => [x.home, x.away].forEach((t) => { if (has(t) && !tm.has(t)) tm.set(t, x.league); }));
+    if (tm.size) { grp('Takımlar'); [...tm].slice(0, 6).forEach(([t, lg]) => { n++; const L = FS.LEAGUES.find(([k]) => k === lg) || [lg, '⚽', lg]; row('🛡️', t, `${L[1]} ${L[2]} · takım sayfası`, () => { close(); inp.value = ''; dash.setParams({ league: lg, team: t, mac: null, rakip: null }); FS.go('takim'); }); }); }
+    const RM = FS.refMap(md), rf = Object.keys(RM).filter(has).slice(0, 5);
+    if (rf.length) { grp('Hakemler'); rf.forEach((k) => { n++; row('🧑‍⚖️', k, `${RM[k].n} maç · maç başı ${(RM[k].k / RM[k].n).toFixed(1)} kart`, () => { S.sel = () => refBox(k); FS.araCiz(); }); }); }
+    grp('Oyuncular');
+    if (q.length < 3) pan.append(FS.el('p', 'fs-note sm', 'Oyuncu aramak için en az 3 harf yaz.'));
+    else if (S.plQ !== q) pan.append(FS.el('p', 'fs-note sm', 'Oyuncular aranıyor…'));
+    else if (!S.pl.length) pan.append(FS.el('p', 'fs-note sm', 'Oyuncu bulunamadı.'));
+    else S.pl.forEach((x) => { n++; row('👤', x.name, x.team, () => { S.sel = () => plBox(x); FS.athFetch(x.id); FS.araCiz(); }); });
+    if (!n && S.plQ === q && q.length >= 3 && !S.pl.length) pan.prepend(FS.el('p', 'fs-note sm', `"${S.q}" için sonuç yok.`));
+  };
+  const back = () => { const b = FS.el('button', 'bk', '← Sonuçlara dön'); b.type = 'button'; b.onclick = () => { S.sel = null; FS.araCiz(); }; return b; };
+  const refBox = (k) => {
+    const w = FS.el('div', 'det'), md = dash.data('matches').data || [], RM = FS.refMap(md)[k] || { n: 0, k: 0 };
+    w.append(back(), FS.el('b', 'tt', '🧑‍⚖️ ' + k));
+    w.append(FS.el('p', '', `Bu sezon ${RM.n} maç yönetti, maç başı ${RM.n ? (RM.k / RM.n).toFixed(1) : '—'} kart (sarı + kırmızı) çıkardı.`));
+    const up = ((dash.data('bugun').data) || []).filter((r) => r.ref === k);
+    if (up.length) { w.append(FS.el('div', 'sh', 'Yöneteceği maçlar')); up.forEach((r) => { const x = FS.el('button', 'it'); x.type = 'button'; x.append(FS.el('span', 'i', '⚽'), FS.el('span', 'a', `${r.home} – ${r.away}`), FS.el('small', 'b', `${FS.gunAd(r.day) || r.day} ${r.time}`)); x.onclick = () => { close(); FS.detay(r); }; w.append(x); }); }
+    const last = md.filter((x) => x.ref === k).sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 6);
+    if (last.length) { w.append(FS.el('div', 'sh', 'Son yönettiği maçlar')); last.forEach((x) => w.append(FS.el('div', 'ln', `${x.date.split('-').reverse().join('.')} · ${x.home} ${x.hg}-${x.ag} ${x.away} · ${(+x.hy || 0) + (+x.ay || 0)} 🟨 ${(+x.hr || 0) + (+x.ar || 0) ? (+x.hr || 0) + (+x.ar || 0) + ' 🟥' : ''}`))); }
+    return w;
+  };
+  const plBox = (x) => {
+    const w = FS.el('div', 'det'), I = FS.ath[x.id] || {};
+    w.append(back(), FS.el('b', 'tt', '👤 ' + x.name), FS.el('small', 'st', x.team));
+    if (!I.ok) { w.append(FS.el('p', 'fs-note sm', I.ok === false ? 'Oyuncu bilgisi alınamadı.' : 'Oyuncu bilgisi yükleniyor…')); return w; }
+    const g = FS.el('div', 'og'), c = (k, v) => { const d = FS.el('div', 'c'); d.append(FS.el('span', 'k', k), FS.el('b', '', v || '—')); return d; };
+    g.append(c('Yaş', I.age ? `${I.age}${I.dob ? ' (' + I.dob.split('-').reverse().join('.') + ')' : ''}` : ''), c('Boy', I.cm ? I.cm + ' cm' : ''), c('Kilo', I.kg ? I.kg + ' kg' : ''), c('Doğum yeri', I.bp || 'bilinmiyor'), c('Uyruk', I.cit));
+    w.append(g);
+    if (I.kar.length) { w.append(FS.el('div', 'sh', 'Oynadığı kulüpler')); const ol = FS.el('div', 'kar'); I.kar.forEach((q2) => { const li = FS.el('span', 'k' + (q2.loan ? ' loan' : '')); li.append(FS.el('b', '', q2.t), FS.el('small', '', [q2.y, q2.loan ? 'kiralık' : '', q2.fee].filter(Boolean).join(' · '))); ol.append(li); }); w.append(ol); }
+    return w;
+  };
+  const players = (q) => {
+    fetch(`https://site.web.api.espn.com/apis/common/v3/search?query=${encodeURIComponent(q)}&type=player&sport=soccer&limit=8`).then((x) => (x.ok ? x.json() : Promise.reject())).then((j) => {
+      if (FS.nrm(S.q.trim()) !== q) return;
+      S.pl = (j.items || []).filter((x) => x.sport === 'soccer').slice(0, 8).map((x) => ({ id: x.id, name: x.displayName, team: ((x.teamRelationships || [])[0] || {}).displayName || '' }));
+      S.plQ = q; FS.araCiz();
+    }).catch(() => { S.pl = []; S.plQ = q; FS.araCiz(); });
+  };
+  inp.addEventListener('input', () => {
+    S.q = inp.value; S.sel = null; pan.hidden = !S.q.trim(); FS.araCiz();
+    clearTimeout(S.t);
+    const q = FS.nrm(S.q.trim());
+    if (q.length >= 3) S.t = setTimeout(() => players(q), 350);
+  });
+  inp.addEventListener('focus', () => { if (S.q.trim()) { pan.hidden = false; FS.araCiz(); } });
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Escape') { close(); inp.blur(); } });
+  document.addEventListener('click', (e) => { if (!pan.hidden && e.target.isConnected && !pan.contains(e.target) && e.target !== inp) close(); });
+  addEventListener('resize', () => { if (!pan.hidden) place(); });
+  addEventListener('scroll', () => { if (!pan.hidden) place(); }, { passive: true });
+})();
