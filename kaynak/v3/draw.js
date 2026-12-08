@@ -1,0 +1,1512 @@
+// Yardımcılar
+Object.assign(window.FS, {
+  state(el, ...ids) {
+    const st = ids.map((id) => dash.data(id).status);
+    el.classList.toggle('dash-skeleton', st.some((s) => s === 'loading'));
+    if (st.some((s) => s === 'error')) return 'error';
+    return st.every((s) => s === 'ok') ? 'ok' : 'wait';
+  },
+  msg(el, cls, text) { const p = document.createElement('p'); p.className = cls; p.textContent = text; el.append(p); },
+  dec: (v) => d3.format('.1f')(v).replace('.', ','),
+  date: (v, f) => d3.utcFormat(f || '%d.%m.%Y')(new Date(v + 'T00:00:00Z')),
+  tip(el, ev, text) {
+    let tip = el.querySelector('.fs-tip');
+    if (!tip) { tip = document.createElement('div'); tip.className = 'fs-tip'; el.append(tip); }
+    tip.hidden = false; tip.textContent = text;
+    const [px, py] = d3.pointer(ev, el);
+    tip.style.left = Math.max(0, Math.min(px + 12, el.clientWidth - tip.offsetWidth)) + 'px';
+    tip.style.top = Math.max(0, py - tip.offsetHeight - 8) + 'px';
+  },
+  untip(el) { const t = el.querySelector('.fs-tip'); if (t) t.hidden = true; },
+  first(id, field) { const r = dash.data(id); return r.status === 'ok' && Array.isArray(r.data) && r.data[0] ? r.data[0][field] : null; },
+  favRow() { const f = dash.data('favori'); return f.status === 'ok' && Array.isArray(f.data) && f.data[0] ? f.data[0] : null; },
+  isNight() { if (FS.theme != null) return FS.theme; const f = FS.favRow(); return !!(f && f.theme === 'night'); },
+  async save(row) {
+    let ok = true;
+    try {
+      const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+      await db.doc(`data/users/${await user.id()}/fav`).set(row);
+    } catch { ok = false; }
+    document.querySelectorAll('#unsaved').forEach((p) => { p.hidden = ok; });
+  },
+  chips(s, small) {
+    const w = document.createElement('span'); w.className = small ? 'fs-form sm' : 'fs-form';
+    String(s || '').split('').forEach((c) => { const x = document.createElement('span'); x.className = c; x.textContent = c; w.append(x); });
+    return w;
+  },
+  el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; },
+  badgeEl(name, cls) { const b = FS.el('span', 'fs-badge ' + (cls || 'sm')); FS.badge(b, name); return b; },
+});
+
+// Sayfa durumu: favori, tema, görünüm düğmeleri, takım rengi
+document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => dash.setParams({ tablo: b.dataset.mode })));
+document.querySelectorAll('#lig-metrik').forEach((s) => s.addEventListener('change', () => dash.setParams({ ligmetrik: s.value })));
+
+dash.onData(() => {
+  const f = dash.data('favori');
+  if (!FS._favDone && f.status !== 'loading') {
+    FS._favDone = true;
+    const fav = FS.favRow();
+    if (fav && fav.team && !dash.params().team) dash.setParams({ league: fav.league, team: fav.team, mac: null });
+  }
+  document.querySelectorAll('.fs').forEach((r) => r.classList.toggle('night', FS.isNight()));
+  const mode = dash.params().tablo || 'genel';
+  document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+  document.querySelectorAll('#lig-metrik').forEach((s) => { if (document.activeElement !== s) s.value = dash.params().ligmetrik || 'gpm'; });
+  const t = FS.first('team', 'team');
+  document.querySelectorAll('.fs-teamhead').forEach((h) => {
+    h.style.background = t ? `linear-gradient(120deg, hsl(${FS.hue(t)} 62% 45% / .28), hsl(${FS.hue(t)} 62% 45% / .04) 70%)` : '';
+  });
+});
+
+dash.draw('tema-btn', (b) => {
+  const night = FS.isNight();
+  b.textContent = night ? '☀️ Gündüz' : '🌙 Gece modu';
+  b.onclick = () => {
+    FS.theme = !night;
+    document.querySelectorAll('.fs').forEach((r) => r.classList.toggle('night', FS.theme));
+    dash.draw('tema-btn');
+    const fav = FS.favRow() || {};
+    FS.save({ league: fav.league || '', team: fav.team || '', theme: FS.theme ? 'night' : 'day' });
+  };
+});
+
+dash.draw('fav-btn', (b) => {
+  const t = FS.first('team', 'team'), fav = FS.favRow();
+  const on = !!(t && fav && fav.team === t);
+  b.textContent = on ? '★ Favori takımın' : '☆ Favori yap';
+  b.setAttribute('aria-pressed', String(on));
+  b.onclick = () => {
+    if (!t) return;
+    const theme = FS.isNight() ? 'night' : 'day';
+    FS.save(on ? { league: '', team: '', theme } : { league: FS.league(), team: t, theme });
+  };
+});
+
+// Seçimler
+dash.draw('lig-sec', (box) => {
+  const d = dash.data('matches');
+  const have = new Set((d.status === 'ok' ? d.data : []).map((r) => r.league));
+  const cur = FS.league();
+  box.replaceChildren(...FS.LEAGUES.filter(([n]) => have.has(n)).map(([n, flag, short, tier]) => {
+    const b = FS.el('button', 'fs-chip');
+    b.type = 'button'; b.title = n; b.setAttribute('aria-pressed', String(n === cur));
+    b.append(FS.el('span', '', flag), FS.el('span', '', short));
+    if (tier === 2) b.append(FS.el('span', 't2', '2. lig'));
+    b.onclick = () => dash.setParams({ league: n, team: null, mac: null, rakip: null });
+    return b;
+  }));
+});
+
+dash.draw('takim-sec', (sel) => {
+  const d = dash.data('standings');
+  const rows = d.status === 'ok' ? d.data.slice().sort((a, b) => a.team.localeCompare(b.team, 'tr')) : [];
+  sel.replaceChildren(...rows.map((r) => new Option(r.team, r.team)));
+  if (rows.length) sel.value = FS.pick(d.data);
+  sel.onchange = () => dash.setParams({ team: sel.value, mac: null });
+});
+
+dash.draw('rakip-sec', (sel) => {
+  const d = dash.data('standings');
+  const st = d.status === 'ok' ? d.data : [];
+  const a = st.length ? FS.pick(st) : null;
+  const rows = st.filter((r) => r.team !== a).sort((x, y) => x.team.localeCompare(y.team, 'tr'));
+  sel.replaceChildren(...rows.map((r) => new Option(r.team, r.team)));
+  if (rows.length) sel.value = FS.rakip(st);
+  sel.onchange = () => dash.setParams({ rakip: sel.value });
+});
+
+dash.draw('lig-adi', (el) => { el.textContent = FS.league(); });
+
+const single = (name, id, field, fmt) => dash.draw(name, (el) => {
+  const st = FS.state(el, id);
+  const v = FS.first(id, field);
+  el.textContent = st === 'ok' && v != null && v !== '' ? (fmt ? fmt(v) : String(v)) : '—';
+});
+single('lider', 'ozet', 'leader'); single('lider-puan', 'ozet', 'leaderPts'); single('ikinci', 'ozet', 'second'); single('fark', 'ozet', 'gap');
+single('p-lider', 'ozet', 'leaderPts'); single('mbg', 'ligort', 'gpm', FS.dec); single('p-mac', 'ligort', 'matches');
+single('son-mac', 'guncel', 'last', (v) => FS.date(v));
+single('takim-adi', 'team', 'team'); single('t-pts', 'team', 'pts'); single('t-rank', 'team', 'rank'); single('t-teams', 'team', 'teams');
+single('t-p', 'team', 'p'); single('t-w', 'team', 'w'); single('t-d', 'team', 'd'); single('t-l', 'team', 'l');
+single('t-gf', 'team', 'gf'); single('t-ga', 'team', 'ga'); single('t-gd', 'team', 'gd');
+single('t-sh', 'team', 'shpg', FS.dec); single('t-sot', 'team', 'sotpg', FS.dec); single('t-winpct', 'team', 'winpct');
+single('t-opp', 'team', 'oppRank', FS.dec); single('t-next', 'team', 'next'); single('t-nextrank', 'team', 'nextRank'); single('t-nextvenue', 'team', 'nextVenue');
+single('ik-a', 'ikili', 'aTeam'); single('ik-b', 'ikili', 'bTeam'); single('ik-ar', 'ikili', 'aRank'); single('ik-br', 'ikili', 'bRank');
+single('fx-ev', 'macBilgi', 'home'); single('fx-dep', 'macBilgi', 'away');
+single('fx-evrek', 'macBilgi', 'homeRec'); single('fx-deprek', 'macBilgi', 'awayRec'); single('fx-h2h', 'macBilgi', 'h2h');
+single('xg-h', 'macBilgi', 'xgHome', FS.dec); single('xg-a', 'macBilgi', 'xgAway', FS.dec); single('xg-t', 'macBilgi', 'xgTotal', FS.dec);
+
+dash.draw('t-badge', (el) => FS.badge(el, FS.first('team', 'team')));
+dash.draw('ik-b1', (el) => FS.badge(el, FS.first('ikili', 'aTeam')));
+dash.draw('ik-b2', (el) => FS.badge(el, FS.first('ikili', 'bTeam')));
+dash.draw('fx-b1', (el) => FS.badge(el, FS.first('macBilgi', 'home')));
+dash.draw('fx-b2', (el) => FS.badge(el, FS.first('macBilgi', 'away')));
+dash.draw('leg-t', (el) => { const t = FS.first('team', 'team'); el.style.background = t ? FS.color(t) : dash.colors[0]; });
+
+dash.draw('t-form', (el) => {
+  const st = FS.state(el, 'team');
+  const f = FS.first('team', 'form');
+  if (st !== 'ok' || f == null) { el.textContent = '—'; return; }
+  el.replaceChildren(...FS.chips(f).childNodes);
+});
+
+// Maç maç goller
+dash.draw('mac-grafik', (el) => {
+  const st = FS.state(el, 'teamGames');
+  el.replaceChildren();
+  if (st !== 'ok') { if (st === 'error') FS.msg(el, 'fs-err', 'Maç verisi yüklenemedi.'); return; }
+  const rows = dash.data('teamGames').data;
+  if (!rows.length) { FS.msg(el, 'fs-note', 'Bu takımın henüz maçı yok.'); return; }
+  const W = el.clientWidth || 320, H = 250, m = { t: 20, r: 8, b: 26, l: 28 };
+  const max = Math.max(1, d3.max(rows, (r) => Math.max(r.gf, r.ga)));
+  const x = d3.scaleBand().domain(rows.map((r) => r.no)).range([m.l, W - m.r]).padding(0.28);
+  const y = d3.scaleLinear().domain([-max, max]).range([H - m.b, m.t]).nice();
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+    .attr('aria-label', 'Seçili takımın her maçta attığı (yukarı) ve yediği (aşağı) gol sayısı');
+  svg.append('g').selectAll('line').data(y.ticks(4)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).style('stroke', 'var(--cds-chart-grid)');
+  svg.append('g').selectAll('text').data(y.ticks(4).filter(Number.isInteger)).join('text').attr('x', m.l - 6).attr('y', (d) => y(d) + 4).attr('text-anchor', 'end').text((d) => Math.abs(d));
+  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-axis)');
+  const g = svg.append('g').selectAll('g').data(rows).join('g');
+  const rr = Math.min(4, x.bandwidth() / 3);
+  g.append('rect').attr('x', (r) => x(r.no)).attr('width', x.bandwidth()).attr('y', (r) => y(r.gf)).attr('height', (r) => y(0) - y(r.gf)).attr('rx', rr).style('fill', 'var(--win)');
+  g.append('rect').attr('x', (r) => x(r.no)).attr('width', x.bandwidth()).attr('y', y(0)).attr('height', (r) => y(-r.ga) - y(0)).attr('rx', rr).style('fill', 'var(--loss)');
+  g.append('circle').attr('cx', (r) => x(r.no) + x.bandwidth() / 2).attr('cy', H - m.b + 12).attr('r', 4)
+    .style('fill', (r) => (r.res === 'G' ? 'var(--win)' : r.res === 'M' ? 'var(--loss)' : 'var(--draw)'));
+  g.append('rect').attr('x', (r) => x(r.no) - (x.step() * x.paddingInner()) / 2).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t).style('fill', 'transparent')
+    .on('pointerenter pointermove', (ev, r) => FS.tip(el, ev, `${r.no}. maç · ${FS.date(r.date)}\n${r.venue} · ${r.opp}: ${r.gf}-${r.ga}`))
+    .on('pointerleave', () => FS.untip(el));
+});
+
+// Yatay karşılaştırma çubukları
+const pairBars = (el, rows, aColor, bColor, aName, bName, fmt, label) => {
+  const W = el.clientWidth || 320, rowH = 46, m = { t: 2, r: 46, b: 2, l: 100 };
+  const H = m.t + m.b + rowH * rows.length;
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', label);
+  const g = svg.selectAll('g').data(rows).join('g').attr('transform', (d, i) => `translate(0,${m.t + i * rowH})`);
+  g.each(function (r) {
+    const x = d3.scaleLinear().domain([0, Math.max(r.a, r.b) || 1]).range([m.l, W - m.r]);
+    const s = d3.select(this);
+    s.append('text').attr('class', 'lbl').attr('x', m.l - 10).attr('y', rowH / 2 + 4).attr('text-anchor', 'end').text(r.label);
+    s.append('rect').attr('x', m.l).attr('y', 6).attr('height', 15).attr('rx', 4).attr('width', Math.max(2, x(r.a) - m.l)).style('fill', aColor);
+    s.append('rect').attr('x', m.l).attr('y', 24).attr('height', 15).attr('rx', 4).attr('width', Math.max(2, x(r.b) - m.l)).style('fill', bColor);
+    s.append('text').attr('class', 'val').attr('x', x(r.a) + 6).attr('y', 18).text(fmt(r.k, r.a));
+    s.append('text').attr('x', x(r.b) + 6).attr('y', 36).text(fmt(r.k, r.b));
+  });
+  g.append('rect').attr('x', 0).attr('width', W).attr('height', rowH).style('fill', 'transparent')
+    .on('pointerenter pointermove', (ev, r) => FS.tip(el, ev, `${r.label}\n${aName}: ${fmt(r.k, r.a)}\n${bName}: ${fmt(r.k, r.b)}`))
+    .on('pointerleave', () => FS.untip(el));
+};
+const fmt2 = (k, v) => (k === 'ppg' ? d3.format('.2f')(v) : d3.format('.1f')(v)).replace('.', ',');
+
+dash.draw('kars-grafik', (el) => {
+  const st = FS.state(el, 'team', 'ligort');
+  el.replaceChildren();
+  if (st !== 'ok') { if (st === 'error') FS.msg(el, 'fs-err', 'Karşılaştırma yüklenemedi.'); return; }
+  const t = dash.data('team').data[0], l = dash.data('ligort').data[0];
+  if (!t || !l) return;
+  const rows = [['gfpg', 'Atılan gol'], ['gapg', 'Yenilen gol'], ['shpg', 'Şut'], ['sotpg', 'İsabetli şut'], ['corpg', 'Korner'], ['ycpg', 'Sarı kart']]
+    .map(([k, label]) => ({ k, label, a: t[k], b: l[k] }));
+  pairBars(el, rows, FS.color(t.team), 'var(--cds-chart-muted)', t.team, 'Lig ort.', fmt2, 'Seçili takımın maç başına ortalamalarının lig ortalamasıyla karşılaştırması');
+});
+
+dash.draw('ikili-grafik', (el) => {
+  const st = FS.state(el, 'ikili');
+  el.replaceChildren();
+  if (st !== 'ok') { if (st === 'error') FS.msg(el, 'fs-err', 'Karşılaştırma yüklenemedi.'); return; }
+  const rows = dash.data('ikili').data;
+  if (!rows.length) { FS.msg(el, 'fs-note', 'Karşılaştırılacak takım yok.'); return; }
+  const a = rows[0].aTeam, b = rows[0].bTeam;
+  pairBars(el, rows.map((r) => ({ k: r.metric, label: r.label, a: r.a, b: r.b })), FS.color(a), FS.color(b), a, b, fmt2, `${a} ve ${b} takımlarının maç başına karşılaştırması`);
+});
+
+dash.draw('fx-grafik', (el) => {
+  const st = FS.state(el, 'macKars');
+  el.replaceChildren();
+  if (st !== 'ok') { if (st === 'error') FS.msg(el, 'fs-err', 'Karşılaştırma yüklenemedi.'); return; }
+  const rows = dash.data('macKars').data, b = (dash.data('macBilgi').data || [])[0];
+  if (!rows.length || !b) { FS.msg(el, 'fs-note', 'Karşılaştırılacak maç yok.'); return; }
+  // Maç yayınlarındaki gibi: değerler iki yanda, ölçüt ortada, altında ortadan iki yana açılan çubuk
+  const pct = (k) => ['win', 'cs', 'o25', 'btts'].includes(k), fm = (k, v) => (pct(k) ? '%' + v : k === 'ppg' || k === 'rc' ? d3.format('.2f')(v).replace('.', ',') : FS.dec(v));
+  const box = FS.el('div', 'fs-tvc');
+  box.style.setProperty('--ca', FS.color(b.home));
+  box.style.setProperty('--cb', FS.color(b.away));
+  const win = (r) => (!r.better || r.home === r.away ? 0 : (r.home > r.away) === (r.better === 'up') ? 1 : 2);
+  const sc = [0, 0, 0];
+  rows.forEach((r) => sc[win(r)]++);
+  const head = FS.el('div', 'th');
+  const tm = (n, cls, w) => { const t = FS.el('div', 'tm ' + cls); t.append(FS.badgeEl(n), FS.el('b', '', n), FS.el('span', 'w', `${w} ölçütte önde`)); return t; };
+  head.append(tm(b.home, 'a', sc[1]), FS.el('span', 'mid', 'Sezon ortalamaları'), tm(b.away, 'b', sc[2]));
+  box.append(head);
+  d3.groups(rows, (r) => r.grp).forEach(([g, rs]) => {
+    const sec = FS.el('div', 'grp');
+    sec.append(FS.el('div', 'gh', g));
+    rs.forEach((r) => {
+      const w = win(r), row = FS.el('div', 'r'), tot = r.home + r.away || 1;
+      row.append(FS.el('b', 'va' + (w === 1 ? ' on' : ''), fm(r.metric, r.home)), FS.el('span', 'k', r.label), FS.el('b', 'vb' + (w === 2 ? ' on' : ''), fm(r.metric, r.away)));
+      const bar = FS.el('div', 'bar'), mx = Math.max(r.home, r.away, 1e-9);
+      [['a', r.home, w === 2], ['b', r.away, w === 1]].forEach(([c, v, dim]) => {
+        const h = FS.el('span', 'h ' + c), i = FS.el('i', dim ? 'dim' : '');
+        i.style.width = (100 * v) / mx + '%';
+        h.append(i);
+        bar.append(h);
+      });
+      row.append(bar);
+      row.title = `${r.label}: ${b.home} ${fm(r.metric, r.home)} · ${b.away} ${fm(r.metric, r.away)}` + (r.better ? (r.better === 'up' ? ' (yüksek olan iyi)' : ' (düşük olan iyi)') : '');
+      sec.append(row);
+    });
+    box.append(sec);
+  });
+  el.append(box, FS.el('p', 'fs-tvn', 'Kalın ve renkli değer o ölçütte daha iyi olan takım. Yediği gol ve kartlarda düşük olan daha iyidir; 2.5 gol üst ve KG oranları iyi ya da kötü sayılmaz.'));
+});
+
+// Puan gidişatı
+dash.draw('gidisat-grafik', (el) => {
+  const st = FS.state(el, 'gidisat');
+  el.replaceChildren();
+  if (st !== 'ok') { if (st === 'error') FS.msg(el, 'fs-err', 'Puan gidişatı yüklenemedi.'); return; }
+  const rows = dash.data('gidisat').data;
+  if (!rows.length) { FS.msg(el, 'fs-note', 'Henüz maç yok.'); return; }
+  const sel = FS.first('team', 'team');
+  const series = d3.groups(rows, (r) => r.team);
+  const W = el.clientWidth || 320, H = 280, m = { t: 14, r: 10, b: 28, l: 34 };
+  const maxNo = d3.max(rows, (r) => r.no), maxPts = Math.max(3, d3.max(rows, (r) => r.pts));
+  // Sağ uçtaki takım adlarına yer aç
+  const probe = d3.select(el).append('svg').attr('width', 10).attr('height', 10);
+  const lw = d3.max(series, ([t]) => { const tx = probe.append('text').attr('class', 'lbl').text(t); const w = tx.node().getComputedTextLength(); tx.remove(); return w; }) || 60;
+  probe.remove();
+  m.r = Math.min(lw + 16, W * 0.35);
+  const x = d3.scaleLinear().domain([1, Math.max(2, maxNo)]).range([m.l, W - m.r]);
+  const y = d3.scaleLinear().domain([0, maxPts]).nice().range([H - m.b, m.t]);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+    .attr('aria-label', 'Seçili takım, lider ve karşılaştırma takımının maç maç toplam puanı');
+  svg.append('g').selectAll('line').data(y.ticks(5)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).style('stroke', 'var(--cds-chart-grid)');
+  svg.append('g').selectAll('text').data(y.ticks(5)).join('text').attr('x', m.l - 6).attr('y', (d) => y(d) + 4).attr('text-anchor', 'end').text((d) => d);
+  const xt = x.ticks(Math.min(maxNo, Math.floor((W - m.l - m.r) / 40))).filter(Number.isInteger);
+  svg.append('g').selectAll('text').data(xt).join('text').attr('x', x).attr('y', H - 8).attr('text-anchor', 'middle').text((d) => d);
+  svg.append('text').attr('x', W - m.r).attr('y', H - 8).attr('text-anchor', 'end').text('maç');
+  const line = d3.line().x((r) => x(r.no)).y((r) => y(r.pts));
+  const ends = [];
+  series.forEach(([t, s]) => {
+    const isSel = t === sel;
+    svg.append('path').attr('d', line(s)).style('fill', 'none').style('stroke', FS.color(t)).style('stroke-width', isSel ? 3.5 : 2).style('opacity', isSel ? 1 : 0.75);
+    svg.append('g').selectAll('circle').data(s).join('circle').attr('cx', (r) => x(r.no)).attr('cy', (r) => y(r.pts)).attr('r', isSel ? 3.5 : 2.5).style('fill', FS.color(t));
+    const last = s[s.length - 1];
+    ends.push({ t, x: x(last.no), y: y(last.pts), pts: last.pts, sel: isSel });
+  });
+  ends.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 15) ends[i].y = ends[i - 1].y + 15;
+  ends.forEach((e) => {
+    svg.append('text').attr('class', 'lbl').attr('x', e.x + 8).attr('y', e.y + 4).style('font-weight', e.sel ? 700 : 400).style('fill', FS.color(e.t)).text(`${e.t} ${e.pts}`);
+  });
+  const guide = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('opacity', 0);
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).style('fill', 'transparent')
+    .on('pointerenter pointermove', (ev) => {
+      const no = Math.max(1, Math.min(maxNo, Math.round(x.invert(d3.pointer(ev)[0]))));
+      guide.attr('x1', x(no)).attr('x2', x(no)).style('opacity', 1);
+      const lines = series.map(([t, s]) => { const r = s.find((q) => q.no === no); return r ? `${t}: ${r.pts} puan (${r.opp})` : null; }).filter(Boolean);
+      FS.tip(el, ev, `${no}. maç sonrası\n${lines.join('\n')}`);
+    })
+    .on('pointerleave', () => { guide.style('opacity', 0); FS.untip(el); });
+});
+
+// Fikstür kartları
+FS.verdictEl = (r, cls) => {
+  const v = FS.verdicts(r);
+  if (!v.length) return null;
+  const box = FS.el('div', 'fs-vd' + (cls ? ' ' + cls : ''));
+  const n = v.filter(([ok]) => ok).length;
+  box.append(FS.el('span', 'sum', `Tahmin karnesi ${n}/${v.length}`));
+  v.forEach(([ok, t, s]) => { const e = FS.el('span', 'tag ' + (ok ? 'ok' : 'no'), (ok ? '✓ ' : '✗ ') + (cls === 'sm' ? s : t + (ok ? ' · tuttu' : ' · tutmadı'))); e.title = t + (ok ? ' · tuttu' : ' · tutmadı'); box.append(e); });
+  return box;
+};
+FS.o2 = (v) => (v == null || v === '' ? '—' : (+v).toFixed(2).replace('.', ','));
+// Oran şeridi: kartlarda öne çıkan pazarlar (gol, KG, korner, kart) ve oranları
+FS.oranSerit = (r) => {
+  const G = FS.oranlar(r), find = (re) => { for (const g of G) for (const x of g.rows) if (re.test(x.ad)) return x; return null; };
+  const b = FS.el('div', 'fs-ors');
+  [[/^Toplam gol 2,5/, '⚽ Gol 2,5'], [/^KG/, '🤝 KG'], [/^Toplam korner 9,5/, '🚩 Korner 9,5'], [/^Toplam kart 4,5/, '🟨 Kart 4,5']].forEach(([re, t]) => {
+    const x = find(re);
+    if (!x || x.oa == null) return;
+    const up = x.pa >= 50, c = FS.el('span', 'c' + (x.src === 'gercek' ? ' real' : ''));
+    c.title = x.src === 'gercek' ? 'Bahis şirketi oranı' : 'Tahmini oran (sezon istatistiklerinden)';
+    c.append(FS.el('i', '', t), FS.el('b', '', `${up ? x.a : x.b} ${FS.o2(up ? x.oa : x.ob)}`), FS.el('small', '', `%${up ? x.pa : x.pb}`));
+    b.append(c);
+  });
+  return b;
+};
+// Tüm oranlar tablosu
+FS.oranTablo = (r) => {
+  const G = FS.oranlar(r), w = FS.el('details', 'fs-ort');
+  if (!G.length) return w;
+  const sm = FS.el('summary', '', '💱 Tüm oranlar: maç sonucu, gol, korner, kart');
+  w.append(sm);
+  G.forEach((g) => {
+    const box = FS.el('div', 'grp');
+    box.append(FS.el('div', 'gh', `${g.hd} · ${g.note}`));
+    g.rows.forEach((x) => {
+      const rw = FS.el('div', 'r' + (x.tri ? ' tri' : ''));
+      rw.append(FS.el('span', 'ad', x.ad));
+      const cell = (l, o, p, on) => { const c = FS.el('span', 'o' + (on ? ' pk' : '')); c.append(FS.el('i', '', l), FS.el('b', '', FS.o2(o)), FS.el('small', '', p == null ? '' : '%' + p)); return c; };
+      if (x.tri) { const mx = Math.max(...x.tri.map((t) => +t[2] || 0)); x.tri.forEach(([l, o, p]) => rw.append(cell(l, o, p, x.src !== 'hesap' && +p === mx))); }
+      else rw.append(cell(x.a, x.oa, x.pa, x.pa >= 50), cell(x.b, x.ob, x.pb, x.pb > 50));
+      rw.append(FS.el('span', 'src ' + x.src, x.src === 'gercek' ? 'bahis' : x.src === 'hesap' ? 'hesap' : 'tahmini'));
+      box.append(rw);
+    });
+    w.append(box);
+  });
+  w.append(FS.el('p', 'dis', '"bahis": ESPN\'in verdiği bahis şirketi oranı. "hesap": bahis oranlarından türetildi (çifte şans). "tahmini": iki takımın bu sezonki gol, korner ve kart ortalamalarından hesaplanan adil oran; bahis şirketi korner ve kart oranı vermediği için gerçek bahis oranı değildir. Üst = baremin üstü (ör. toplam gol 2,5 üst = maçta 3 ya da daha fazla gol).'));
+  return w;
+};
+dash.draw('hafta-sec', (box) => {
+  const cur = +dash.params().hafta || 0;
+  box.replaceChildren();
+  [[-1, 'Geçen hafta'], [0, 'Bu hafta'], [1, 'Gelecek hafta']].forEach(([v, t]) => {
+    const [a, b] = FS.hafta(v), fm = (x) => x.slice(8, 10) + '.' + x.slice(5, 7);
+    const btn = FS.el('button', '');
+    btn.type = 'button';
+    btn.setAttribute('aria-pressed', String(v === cur));
+    btn.append(FS.el('span', 'g', t), FS.el('span', 'd', `${fm(a)} – ${fm(b)}`));
+    btn.onclick = () => dash.setParams({ hafta: String(v), mac: null });
+    box.append(btn);
+  });
+});
+dash.draw('fx-kartlar', (box) => {
+  const d = dash.data('fikstur');
+  box.replaceChildren();
+  FS.state(box, 'fikstur');
+  if (d.status !== 'ok') { if (d.status === 'error') FS.msg(box, 'fs-err', 'Fikstür yüklenemedi.'); return; }
+  if (!d.data.length) { FS.msg(box, 'fs-note', +dash.params().hafta ? 'Bu ligin gelecek haftaki maçları henüz yayımlanmadı.' : 'Bu ligde bu hafta maç yok.'); return; }
+  const sel = FS.pickFx(d.data, dash.data('standings').data || []);
+  const n = d.data.filter((r) => r.state === 'post'), hit = n.reduce((a, r) => { const v = FS.verdicts(r)[0]; return a + (v && v[0] ? 1 : 0); }, 0);
+  if (n.length) box.append(FS.el('p', 'fs-fxsum', `${['Geçen haftanın', 'Bu haftanın', 'Gelecek haftanın'][(+dash.params().hafta || 0) + 1]} biten ${n.length} maçında maç sonucu tahmini ${hit} kez tuttu (%${Math.round((100 * hit) / n.length)}).`));
+  box.append(...d.data.map((r) => {
+    const b = FS.el('button', 'fs-fx' + (r.key === sel ? ' sel' : '') + (r.state === 'post' ? ' done' : ''));
+    b.type = 'button';
+    const when = FS.el('div', 'when');
+    when.append(FS.el('span', '', FS.dayLbl(r.day) + (r.time ? ' · ' + r.time : '')));
+    if (r.state === 'post' || r.state === 'in') when.append(FS.el('span', 'fs-live' + (r.state === 'in' ? ' on' : ''), r.state === 'in' ? '● ' + r.clock : 'Bitti'));
+    else when.append(FS.el('span', 'fs-lean ' + (r.lean === 'Ev sahibi' ? 'ev' : r.lean === 'Deplasman' ? 'dep' : 'den'), r.lean));
+    const side = (name, rank, form, g, og) => {
+      const row = FS.el('div', 'side');
+      row.append(FS.badgeEl(name), FS.el('span', '', name), FS.el('span', 'rk', rank ? rank + '.' : ''));
+      if (g != null && g !== '') row.append(FS.el('span', 'sc' + (r.state === 'post' && +g < +og ? ' lose' : ''), String(g)));
+      const wrap = FS.el('div'); wrap.style.cssText = 'display:flex;flex-direction:column;gap:4px';
+      const f = FS.chips(form, true); f.style.paddingLeft = '40px';
+      wrap.append(row, f);
+      return wrap;
+    };
+    b.append(when, side(r.home, r.hRank, r.hForm, r.hg, r.ag), FS.el('div', 'vs', 'VS'), side(r.away, r.aRank, r.aForm, r.ag, r.hg));
+    // Oranlar ve tahmin
+    const t = FS.tahmin(r), pr = FS.el('div', 'pr');
+    const odds = FS.el('div', 'od');
+    [['1', r.oh, r.pH], ['X', r.od, r.pD], ['2', r.oa, r.pA]].forEach(([l, o, pp]) => {
+      const c = FS.el('span', 'o' + (t.k === l ? ' pk' : ''));
+      c.append(FS.el('i', '', l), FS.el('b', '', o ? FS.o2(o) : '—'), FS.el('small', '', pp != null ? '%' + pp : ''));
+      odds.append(c);
+    });
+    if (r.pH != null) pr.append(odds);
+    pr.append(FS.el('p', 'tp', `🔮 ${FS.tahminAd(r, t.k)}` + (t.p != null ? ` (%${t.p})` : ' (form eğilimi, oran yok)')));
+    const po = r.pO25 ?? r.o25;
+    pr.append(FS.el('p', 'mx', `⚽ Gol beklentisi ${FS.dec(r.xgH)}–${FS.dec(r.xgA)} · 🚩 korner ${FS.dec(r.xcT)} · 🟨 kart ${FS.dec(r.xkT)}`));
+    b.append(pr);
+    { const ec = FS.ekChip(r); if (ec) b.append(ec); }
+    const v = FS.verdictEl(r, 'sm');
+    if (v) b.append(v);
+    b.onclick = () => { dash.setParams({ mac: r.key }); const el = document.getElementById('fikstur-detay'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    return b;
+  }));
+});
+dash.draw('fx-sonuc', (box) => {
+  const r = (dash.data('macBilgi').data || [])[0];
+  box.replaceChildren();
+  box.hidden = !r;
+  if (!r) return;
+  if (r.state === 'post') {
+    box.append(FS.el('p', 'hd', `🏁 Maç bitti: ${r.home} ${r.hg} - ${r.ag} ${r.away}`));
+    const v = FS.verdictEl(r);
+    if (v) box.append(v);
+    const lb = FS.liveBox(r);
+    if (lb) box.append(lb);
+  } else if (r.state === 'in') {
+    box.append(FS.el('p', 'hd live', `● Canlı ${r.clock}: ${r.home} ${r.hg} - ${r.ag} ${r.away}`));
+    const lb = FS.liveBox(r);
+    if (lb) box.append(lb);
+  } else {
+    const t = FS.tahmin(r);
+    box.append(FS.el('p', 'hd', `🔮 Tahmin: ${FS.tahminAd(r, t.k)}` + (t.p != null ? ` (%${t.p})` : '')));
+    if (r.pH != null) box.append(FS.el('p', 'sub', `Oranlar 1 ${FS.o2(r.oh)} · X ${FS.o2(r.od)} · 2 ${FS.o2(r.oa)}  →  1 %${r.pH} · X %${r.pD} · 2 %${r.pA}`));
+    if (r.tags) box.append(FS.el('p', 'sub', r.tags.split('|').join(' · ')));
+  }
+  const rl = FS.refLine(r), hh = FS.h2hBox(r);
+  if (rl) box.append(rl);
+  if (hh) box.append(hh);
+  const EK = FS.eksik(r);
+  box.append(FS.eksikBox(r, EK), FS.oranTablo(EK && EK.adj ? { ...r, xgH: EK.adj.xgH, xgA: EK.adj.xgA, xgT: EK.adj.xgT } : r));
+});
+
+// Lig liderleri
+dash.draw('liderler-kartlar', (box) => {
+  const d = dash.data('liderler');
+  box.replaceChildren();
+  FS.state(box, 'liderler');
+  if (d.status !== 'ok') { if (d.status === 'error') FS.msg(box, 'fs-err', 'Liderler yüklenemedi.'); return; }
+  const fmt = (v) => (Number.isInteger(v) ? String(v) : FS.dec(v));
+  box.append(...d3.groups(d.data, (r) => r.cat).map(([, list]) => {
+    const c = FS.el('div', 'fs-lcard');
+    const h = FS.el('h3', '', list[0].label); h.append(FS.el('small', '', list[0].unit));
+    c.append(h);
+    list.forEach((r) => {
+      const row = FS.el('div', 'fs-lrow');
+      row.append(FS.el('span', 'pos', r.pos), FS.badgeEl(r.team), FS.el('span', '', r.team), FS.el('span', 'val', fmt(r.value)));
+      row.onclick = () => { dash.setParams({ team: r.team, mac: null }); FS.go('takim'); };
+      c.append(row);
+    });
+    return c;
+  }));
+});
+
+// Haftanın sürprizleri
+dash.draw('surpriz-liste', (box) => {
+  const d = dash.data('surpriz');
+  box.replaceChildren();
+  FS.state(box, 'surpriz');
+  if (d.status !== 'ok') { if (d.status === 'error') FS.msg(box, 'fs-err', 'Sürprizler yüklenemedi.'); return; }
+  if (!d.data.length) { FS.msg(box, 'fs-note', 'Son 7 günde büyük bir sürpriz yok.'); return; }
+  box.append(...d.data.map((r) => {
+    const c = FS.el('div', 'fs-scard');
+    const top = FS.el('div', 'top'); top.append(FS.el('span', '', FS.date(r.date)), FS.el('span', '', '🤯'));
+    const sc = FS.el('div', 'sc', `${r.home} ${r.hg}-${r.ag} ${r.away}`);
+    const gap = FS.el('div', 'gap', `${r.winner} (${r.wRank}.) → ${r.loser} (${r.lRank}.) · ${r.gap} sıra fark`);
+    c.append(top, sc, gap);
+    return c;
+  }));
+});
+
+// Ligleri karşılaştır
+dash.draw('ligler-grafik', (el) => {
+  const st = FS.state(el, 'ligler');
+  el.replaceChildren();
+  if (st !== 'ok') { if (st === 'error') FS.msg(el, 'fs-err', 'Lig karşılaştırması yüklenemedi.'); return; }
+  const k = dash.params().ligmetrik || 'gpm', pct = k === 'homewin' || k === 'draws';
+  const rows = dash.data('ligler').data.slice().sort((a, b) => b[k] - a[k]);
+  const cur = FS.league();
+  const W = el.clientWidth || 320, rowH = 26, m = { t: 2, r: 44, b: 2, l: 150 };
+  const H = m.t + m.b + rowH * rows.length;
+  const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r[k]) || 1]).range([m.l, W - m.r]);
+  const fmt = (v) => (pct ? '%' + v : FS.dec(v));
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Liglerin seçili ölçüte göre karşılaştırması');
+  const g = svg.selectAll('g').data(rows).join('g').attr('transform', (d, i) => `translate(0,${m.t + i * rowH})`).style('cursor', 'pointer')
+    .on('click', (ev, r) => { dash.setParams({ league: r.league, team: null, mac: null, rakip: null, hafta: '0' }); FS.go('fikstur'); });
+  g.append('text').attr('class', 'lbl').attr('x', m.l - 8).attr('y', rowH / 2 + 4).attr('text-anchor', 'end').style('font-weight', (r) => (r.league === cur ? 700 : 400)).text((r) => `${r.flag} ${r.short}`);
+  g.append('rect').attr('x', m.l).attr('y', 5).attr('height', rowH - 10).attr('rx', 4).attr('width', (r) => Math.max(2, x(r[k]) - m.l))
+    .style('fill', (r) => (r.league === cur ? 'var(--pitch2)' : 'var(--cds-chart-muted)'));
+  g.append('text').attr('class', 'val').attr('x', (r) => x(r[k]) + 6).attr('y', rowH / 2 + 4).text((r) => fmt(r[k]));
+  g.on('pointerenter pointermove', (ev, r) => FS.tip(el, ev, `${r.league}\n${r.matches} maç · gol/maç ${FS.dec(r.gpm)} · kart/maç ${FS.dec(r.cardpm)}\nkorner/maç ${FS.dec(r.corpm)} · ev sahibi kazandı %${r.homewin} · beraberlik %${r.draws}`))
+    .on('pointerleave', () => FS.untip(el));
+});
+
+// Puan durumu
+dash.draw('tablo', (tb) => {
+  const d = dash.data('tablo');
+  tb.replaceChildren();
+  if (d.status !== 'ok') {
+    if (d.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 11; td.className = 'fs-err'; td.textContent = 'Puan durumu yüklenemedi.'; }
+    return;
+  }
+  const sel = FS.first('team', 'team'), n = d.data.length;
+  tb.append(...d.data.map((r) => {
+    const tr = document.createElement('tr');
+    tr.dataset.key = r.team;
+    tr.className = [r.team === sel ? 'sel' : '', r.rank <= 4 ? 'z-top' : r.rank > n - 3 ? 'z-bot' : ''].join(' ').trim();
+    const td = (v, cls) => { const c = FS.el('td', cls); if (v instanceof Node) c.append(v); else c.textContent = v; tr.append(c); };
+    td(r.rank, 'rk');
+    const nm = FS.el('span'); nm.style.cssText = 'display:inline-flex;align-items:center;gap:8px';
+    nm.append(FS.badgeEl(r.team), FS.el('span', '', r.team));
+    td(nm);
+    td(r.p); td(r.w); td(r.d); td(r.l); td(r.gf); td(r.ga); td(r.gd); td(r.pts, 'pts'); td(FS.chips(r.form, true));
+    tr.onclick = () => { dash.setParams({ team: r.team, mac: null }); FS.go('takim'); };
+    return tr;
+  }));
+});
+
+// Bugünün maçları
+document.querySelectorAll('[data-bsira]').forEach((b) => b.addEventListener('click', () => dash.setParams({ bugunsira: b.dataset.bsira })));
+dash.onData(() => {
+  const k = dash.params().bugunsira || 'saat';
+  document.querySelectorAll('[data-bsira]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.bsira === k)));
+});
+
+FS.status = (when, r, now) => {
+  if (r.state === 'post') when.append(FS.el('span', 'st done', 'Bitti'));
+  else if (r.state === 'in') when.append(FS.el('span', 'st live', '● ' + (r.clock || 'Oynanıyor')));
+  else if (now >= r.ts + 115 * 60e3) when.append(FS.el('span', 'st done', 'Skor bekleniyor'));
+  else if (now >= r.ts) when.append(FS.el('span', 'st live', '● Başladı'));
+};
+
+FS.GUNLER = ['Bugün', 'Yarın', '2 gün sonra'];
+FS.gun = () => Math.max(0, Math.min(2, +dash.params().gun || 0));
+FS.dayLbl = (d, o) => new Intl.DateTimeFormat('tr-TR', Object.assign({ day: 'numeric', month: 'long', weekday: 'long', timeZone: 'UTC' }, o || {})).format(new Date(d + 'T00:00:00Z'));
+
+dash.draw('gun-sec', (box) => {
+  const cur = FS.gun();
+  box.replaceChildren(...FS.GUNLER.map((t, i) => {
+    const b = FS.el('button', '');
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(i === cur));
+    b.append(FS.el('span', 'g', t), FS.el('span', 'd', FS.dayLbl(FS.dayOf(i), { month: 'short', weekday: 'short' })));
+    b.onclick = () => dash.setParams({ gun: String(i) });
+    return b;
+  }));
+});
+
+dash.draw('bugun-gun', (el) => {
+  const i = FS.gun();
+  el.textContent = FS.GUNLER[i] + ' · ' + FS.dayLbl(FS.dayOf(i));
+});
+
+dash.draw('bugun-ozet', (box) => {
+  const d = dash.data('bugun');
+  box.replaceChildren();
+  FS.state(box, 'bugun');
+  if (d.status !== 'ok' || !d.data.length) return;
+  const rows = d.data, mx = (f) => rows.filter((r) => f(r) != null).sort((a, b) => f(b) - f(a))[0];
+  const fav = mx((r) => (r.pH == null ? null : Math.max(r.pH, r.pA)));
+  const ust = mx((r) => r.pO25 ?? r.o25);
+  const alt = mx((r) => (r.pO25 == null ? null : -r.pO25));
+  const pill = (ico, k, v, s) => { const p = FS.el('div', 'fs-hl'); p.append(FS.el('span', 'ico', ico), FS.el('span', 'k', k), FS.el('span', 'v', v), FS.el('span', 's', s)); return p; };
+  box.append(pill('📅', 'Maç sayısı', String(rows.length), [...new Set(rows.map((r) => r.short))].length + ' ligde'));
+  const done = rows.filter((r) => r.favHit);
+  if (done.length) box.append(pill('✅', 'Biten maçlarda favori', `${done.filter((r) => r.favHit === 'evet').length} / ${done.length}`, 'maçta kazandı'));
+  if (fav) { const h = fav.pH >= fav.pA; box.append(pill('💪', 'En net favori', (h ? fav.home : fav.away) + ' %' + Math.max(fav.pH, fav.pA), fav.key)); }
+  if (ust) box.append(pill('🔥', 'En güçlü 2.5 gol üst', '%' + (ust.pO25 ?? ust.o25), ust.key));
+  if (alt && alt !== ust) box.append(pill('🧊', 'En düşük gol beklentisi', '2.5 gol üst %' + alt.pO25, alt.key));
+});
+
+// Oynanan ve biten maçların istatistikleri (ESPN): topla oynama, şut, korner, kart, faul ve goller
+FS.has = (v) => v !== '' && v != null;
+FS.liveHit = (r, tur) => (r.state !== 'post' || !FS.has(r.hcor) ? '' : tur === 'korner' ? (+r.hcor + +r.acor >= 10 ? 'evet' : 'hayır') : (+r.hyc + +r.ayc + +r.hrc + +r.arc >= 5 ? 'evet' : 'hayır'));
+FS.liveBox = (r, compact) => {
+  if ((r.state !== 'in' && r.state !== 'post') || (!FS.has(r.hpos) && !FS.has(r.hsh) && !r.olay)) return null;
+  const box = FS.el('div', 'fs-ls' + (compact ? ' sm' : '') + (r.state === 'in' ? ' live' : ''));
+  const n = (v) => (FS.has(v) ? +v : 0), pct = (v) => '%' + Math.round(v);
+  box.append(FS.el('div', 'hd', r.state === 'in' ? `📊 Canlı istatistik · ${r.clock || ''}` : '📊 Maç istatistiği'));
+  const rows = [
+    ['Topla oynama', n(r.hpos), n(r.apos), pct],
+    ['Şut', n(r.hsh), n(r.ash)],
+    ['İsabetli şut', n(r.hsot), n(r.asot)],
+    ['Korner', n(r.hcor), n(r.acor)],
+    ['Sarı kart', n(r.hyc), n(r.ayc)],
+    ['Kırmızı kart', n(r.hrc), n(r.arc)],
+    ['Faul', n(r.hfl), n(r.afl)],
+  ].filter(([k, a, b]) => !['Kırmızı kart', 'Topla oynama', 'Faul'].includes(k) || a + b > 0);
+  const fmt = (f, v) => (f ? f(v) : String(v));
+  if (compact) {
+    box.append(FS.el('div', 'ln', rows.filter(([k]) => k !== 'Faul').map(([k, a, b, f]) => `${k} ${fmt(f, a)}-${fmt(f, b)}`).join(' · ')));
+  } else {
+    const t = FS.el('div', 'rows');
+    rows.forEach(([k, a, b, f]) => {
+      const row = FS.el('div', 'r'), tot = a + b || 1;
+      const bar = FS.el('span', 'cmp'), ia = FS.el('i', 'a'), ib = FS.el('i', 'b');
+      ia.style.width = (100 * a) / tot + '%';
+      ib.style.width = (100 * b) / tot + '%';
+      bar.append(ia, ib);
+      row.append(FS.el('b', a > b ? 'up' : '', fmt(f, a)), FS.el('span', 'k', k), FS.el('b', b > a ? 'up' : '', fmt(f, b)), bar);
+      t.append(row);
+    });
+    box.append(t);
+  }
+  if (r.olay) {
+    const ico = { G: ['⚽', ''], P: ['⚽', ' (pen.)'], O: ['⚽', ' (k.k.)'], Y: ['🟨', ''], R: ['🟥', ''] };
+    const ev = FS.el('div', 'ev');
+    r.olay.split('|').filter(Boolean).forEach((x) => {
+      const [clk, k, who, w] = x.split('~');
+      if (compact && k === 'Y') return;
+      const [sym, extra] = ico[k] || ['•', ''];
+      ev.append(FS.el('span', 'e ' + (w === 'a' ? 'aw' : 'hm'), `${sym} ${clk} ${who}${extra}`));
+    });
+    if (ev.childNodes.length) box.append(ev);
+  }
+  return box;
+};
+
+dash.draw('bugun-kartlar', (box) => {
+  const d = dash.data('bugun');
+  box.replaceChildren();
+  FS.state(box, 'bugun');
+  if (d.status !== 'ok') { if (d.status === 'error') FS.msg(box, 'fs-err', 'Bugünün maçları yüklenemedi.'); return; }
+  if (!d.data.length) { FS.msg(box, 'fs-note', FS.GUNLER[FS.gun()] + ' için takip edilen liglerde maç görünmüyor. Başka bir gün seç.'); return; }
+  const now = Date.now(), pc = (v) => (v == null ? '—' : '%' + v);
+  box.append(...d.data.map((r) => {
+    const b = FS.el('button', 'fs-today');
+    b.type = 'button';
+    b.title = 'Bu maçın istatistiklerini aç';
+    const when = FS.el('div', 'when');
+    when.append(FS.el('span', 'lg', `${r.flag} ${r.short}`), FS.el('span', 'tm', r.time));
+    FS.status(when, r, now);
+    const side = (name, rank, form, rec, recLbl, g, og) => {
+      const s = FS.el('div', 'side');
+      const top = FS.el('div', 'nm');
+      top.append(FS.badgeEl(name), FS.el('span', 'n', name), FS.el('span', 'rk', rank ? rank + '.' : ''));
+      if (g != null) top.append(FS.el('span', 'sc' + (r.state === 'post' && g < og ? ' lose' : ''), String(g)));
+      const sub = FS.el('div', 'sub');
+      sub.append(FS.chips(form, true));
+      s.append(top, sub);
+      return s;
+    };
+    const teams = FS.el('div', 'teams');
+    teams.append(side(r.home, r.hRank, r.hForm, r.homeRec, 'iç saha', r.hg, r.ag), side(r.away, r.aRank, r.aForm, r.awayRec, 'dış saha', r.ag, r.hg));
+    const prob = FS.el('div', 'prob');
+    if (r.pH != null) {
+      [['1', r.pH, 'h'], ['X', r.pD, 'd'], ['2', r.pA, 'a']].forEach(([l, v, c]) => {
+        const seg = FS.el('span', 'seg ' + c, `${l} %${v}`);
+        seg.style.flexGrow = String(Math.max(v, 12));
+        prob.append(seg);
+      });
+    } else prob.append(FS.el('span', 'seg none', 'Oran yok'));
+    const stats = FS.el('div', 'stats');
+    const stat = (k, v, s, pct) => {
+      const t = FS.el('div', 'st');
+      t.append(FS.el('span', 'k', k), FS.el('span', 'v', v));
+      if (pct != null) { const m = FS.el('span', 'meter'); const f = FS.el('i'); f.style.width = Math.min(100, pct) + '%'; f.className = pct >= 58 ? 'hi' : pct <= 45 ? 'lo' : ''; m.append(f); t.append(m); }
+      t.append(FS.el('span', 's', s));
+      return t;
+    };
+    stats.append(
+      stat('Gol beklentisi', `${FS.dec(r.xgH)}–${FS.dec(r.xgA)}`, `toplam ${FS.dec(r.xgT)}`),
+      stat('2.5 gol üst', pc(r.pO25), `sezonda ${pc(r.o25)}`, r.pO25 ?? r.o25),
+      stat('KG var', pc(r.btts), 'sezonda', r.btts),
+    );
+    b.append(when, teams, prob, stats);
+    { const ec = FS.ekChip(r); if (ec) b.append(ec); }
+    const lb = FS.liveBox(r);
+    if (lb) b.append(lb);
+    if (r.state === 'post') {
+      const rs = FS.el('div', 'tags');
+      if (r.favHit) rs.append(FS.el('span', 'tag ' + (r.favHit === 'evet' ? 'ok' : 'no'), r.favHit === 'evet' ? '✓ Favori kazandı' : '✗ Favori kazanamadı'));
+      rs.append(FS.el('span', 'tag res', r.overHit === 'evet' ? '2.5 gol üst bitti' : '2.5 gol alt bitti'));
+      b.append(rs);
+    }
+    if (r.tags) { const tg = FS.el('div', 'tags'); r.tags.split('|').forEach((t) => tg.append(FS.el('span', 'tag' + (t.startsWith('2.5 gol üst') ? ' hot' : t.startsWith('2.5 gol alt') ? ' cold' : ''), t))); b.append(tg); }
+    b.onclick = () => FS.detay(r);
+    return b;
+  }));
+});
+
+// Favoriler: üç günün en net favorileri; Kazanır, Gol, Korner ve Kart başlıklarında
+FS.FAVTUR = {
+  kazan: { ad: 'Kazanır', ico: '🏆', val: (r) => r.favP, ok: (r) => r.favP != null && r.favP >= 50, max: 100 },
+  gol: { ad: 'Gol', ico: '⚽', val: (r) => r.pO25 ?? r.o25, ok: (r) => (r.pO25 ?? r.o25) != null && (r.pO25 ?? r.o25) >= 55, max: 100 },
+  korner: { ad: 'Korner', ico: '🚩', val: (r) => r.xcT, ok: (r) => r.xcT > 0, max: 15, top: 6 },
+  kart: { ad: 'Kart', ico: '🟨', val: (r) => r.xkT, ok: (r) => r.xkT > 0, max: 8, top: 6 },
+};
+FS.favTur = () => (FS.FAVTUR[dash.params().favtur] ? dash.params().favtur : 'kazan');
+FS.favRows = (rows, tur) => {
+  const T = FS.FAVTUR[tur], out = [];
+  [0, 1, 2].forEach((off) => {
+    const L = rows.filter((r) => r.off === off && T.ok(r)).sort((a, b) => T.val(b) - T.val(a) || a.ts - b.ts);
+    out.push(...(T.top ? L.slice(0, T.top) : L));
+  });
+  return out;
+};
+FS.more = (r, a, b) => (r[a] >= r[b] ? r.home : r.away);
+
+dash.draw('favori-tur', (box) => {
+  const cur = FS.favTur();
+  box.replaceChildren(...Object.entries(FS.FAVTUR).map(([k, T]) => {
+    const b = FS.el('button', '', `${T.ico} ${T.ad}`);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(k === cur));
+    b.onclick = () => dash.setParams({ favtur: k });
+    return b;
+  }));
+});
+
+dash.draw('favori-ozet', (box) => {
+  const d = dash.data('favoriler');
+  box.replaceChildren();
+  FS.state(box, 'favoriler');
+  if (d.status !== 'ok' || !d.data.length) return;
+  const tur = FS.favTur(), rows = FS.favRows(d.data, tur);
+  if (!rows.length) return;
+  const pill = (ico, k, v, s) => { const p = FS.el('div', 'fs-hl'); p.append(FS.el('span', 'ico', ico), FS.el('span', 'k', k), FS.el('span', 'v', v), FS.el('span', 's', s)); return p; };
+  const top = (f) => [...rows].sort((a, b) => f(b) - f(a))[0], g = (r) => FS.GUNLER[r.off];
+  if (tur === 'kazan') {
+    box.append(pill('⭐', 'Favori sayısı', String(rows.length), FS.GUNLER.map((x, i) => `${x.toLowerCase()} ${rows.filter((r) => r.off === i).length}`).join(' · ')));
+    const t = top((r) => r.favP);
+    box.append(pill('💪', 'En güçlü favori', `${t.fav} %${t.favP}`, `${g(t)} · ${t.opp} karşısında`));
+    const dep = rows.filter((r) => r.side === 'dep').sort((a, b) => b.favP - a.favP)[0];
+    if (dep) box.append(pill('✈️', 'Deplasmanda en güçlü', `${dep.fav} %${dep.favP}`, `${g(dep)} · ${dep.opp} deplasmanı`));
+    const done = rows.filter((r) => r.favHit);
+    if (done.length) box.append(pill('✅', 'Biten maçlarda', `${done.filter((r) => r.favHit === 'evet').length} / ${done.length}`, 'favori kazandı'));
+  } else if (tur === 'gol') {
+    const t = top((r) => r.pO25 ?? r.o25), x = top((r) => r.xgT), k = top((r) => r.btts ?? 0);
+    box.append(pill('🔥', 'En güçlü 2.5 gol üst', '%' + (t.pO25 ?? t.o25), `${g(t)} · ${t.key}`));
+    box.append(pill('⚽', 'En yüksek gol beklentisi', FS.dec(x.xgT) + ' gol', `${g(x)} · ${x.key}`));
+    if (k.btts != null) box.append(pill('🤝', 'Karşılıklı gol eğilimi', '%' + k.btts, `${g(k)} · ${k.key}`));
+    const done = rows.filter((r) => r.overHit);
+    if (done.length) box.append(pill('✅', 'Biten maçlarda', `${done.filter((r) => r.overHit === 'evet').length} / ${done.length}`, '2.5 gol üst bitti'));
+  } else if (tur === 'korner') {
+    const t = top((r) => r.xcT), s = top((r) => Math.max(r.xcH, r.xcA)), c = top((r) => r.c95 ?? 0);
+    box.append(pill('🚩', 'En çok korner beklenen', FS.dec(t.xcT) + ' korner', `${g(t)} · ${t.key}`));
+    box.append(pill('💪', 'Korner favorisi', `${FS.more(s, 'xcH', 'xcA')} ${FS.dec(Math.max(s.xcH, s.xcA))}`, `${g(s)} · ${s.key}`));
+    if (c.c95 != null) box.append(pill('📈', '10+ korner eğilimi', '%' + c.c95, `${g(c)} · ${c.key}`));
+  } else {
+    const t = top((r) => r.xkT), s = top((r) => Math.max(r.xkH, r.xkA)), c = top((r) => r.k45 ?? 0);
+    box.append(pill('🟨', 'En sert maç', FS.dec(t.xkT) + ' kart', `${g(t)} · ${t.key}`));
+    box.append(pill('😠', 'En çok kart görecek', `${FS.more(s, 'xkH', 'xkA')} ${FS.dec(Math.max(s.xkH, s.xkA))}`, `${g(s)} · ${s.key}`));
+    if (c.k45 != null) box.append(pill('📈', '5+ kart eğilimi', '%' + c.k45, `${g(c)} · ${c.key}`));
+  }
+});
+
+dash.draw('favori-liste', (box) => {
+  const d = dash.data('favoriler');
+  box.replaceChildren();
+  FS.state(box, 'favoriler');
+  if (d.status !== 'ok') { if (d.status === 'error') FS.msg(box, 'fs-err', 'Favoriler yüklenemedi.'); return; }
+  const tur = FS.favTur(), T = FS.FAVTUR[tur], all = FS.favRows(d.data, tur);
+  if (!all.length) { FS.msg(box, 'fs-note', 'Önümüzdeki üç günde bu başlıkta öne çıkan maç yok.'); return; }
+  const now = Date.now(), pc = (v) => (v == null ? '—' : '%' + v), D = FS.dec;
+  [0, 1, 2].forEach((off) => {
+    const rows = all.filter((r) => r.off === off);
+    const g = FS.el('div', 'fg');
+    const h = FS.el('h3', '');
+    h.append(FS.el('span', 'g', FS.GUNLER[off]), FS.el('span', 'd', FS.dayLbl(FS.dayOf(off))), FS.el('span', 'n', rows.length ? rows.length + ' maç' : 'maç yok'));
+    g.append(h);
+    rows.forEach((r) => {
+      const hit = tur === 'kazan' ? r.favHit : tur === 'gol' ? r.overHit : FS.liveHit(r, tur);
+      const b = FS.el('button', 'fr' + (hit === 'evet' ? ' hit' : hit === 'hayır' ? ' miss' : ''));
+      b.type = 'button';
+      b.title = 'Bu maçın istatistiklerini aç';
+      const v = T.val(r), pct = FS.el('div', 'pc');
+      const bar = FS.el('span', 'bar'), fill = FS.el('i');
+      const w = Math.min(100, (100 * v) / T.max);
+      fill.style.width = w + '%';
+      fill.className = w >= 65 ? 'hi' : w >= 55 ? 'md' : '';
+      bar.append(fill);
+      pct.append(FS.el('b', '', tur === 'kazan' || tur === 'gol' ? '%' + v : D(v)), FS.el('small', '', { kazan: 'kazanma', gol: '2.5 gol üst', korner: 'korner', kart: 'kart' }[tur]), bar);
+      const who = FS.el('div', 'who');
+      const nm = FS.el('div', 'nm');
+      if (tur === 'kazan') {
+        nm.append(FS.badgeEl(r.fav), FS.el('span', 'n', r.fav), FS.el('span', 'rk', r.favRank ? r.favRank + '.' : ''), FS.el('span', 'vs', r.side === 'ev' ? 'evinde' : 'deplasmanda'), FS.el('span', 'op', r.opp + (r.oppRank ? ` (${r.oppRank}.)` : '')));
+      } else {
+        const lead = tur === 'gol' ? FS.more(r, 'xgH', 'xgA') : tur === 'korner' ? FS.more(r, 'xcH', 'xcA') : FS.more(r, 'xkH', 'xkA');
+        const tm = (t) => { const s = FS.el('span', 'n' + (t === lead ? '' : ' dim'), t); return s; };
+        nm.append(FS.badgeEl(r.home), tm(r.home), FS.el('span', 'op', '–'), tm(r.away), FS.badgeEl(r.away));
+      }
+      const sub = FS.el('div', 'sub');
+      sub.append(FS.el('span', 'lg', `${r.flag} ${r.short}`), FS.el('span', 'tm', r.time));
+      FS.status(sub, r, now);
+      const ex = FS.el('div', 'ex');
+      const chip = (t, on) => ex.append(FS.el('span', 'x' + (on ? ' on' : ''), t));
+      if (tur === 'kazan') {
+        chip(`⚽ 2.5 gol üst ${pc(r.pO25 ?? r.o25)}`, (r.pO25 ?? r.o25) >= 55);
+        chip(`🎯 gol ${D(r.xgH)}–${D(r.xgA)}`);
+        chip(`🚩 korner ${D(r.xcT)}`, r.xcT >= 10.5);
+        chip(`🟨 kart ${D(r.xkT)}`, r.xkT >= 5);
+      } else if (tur === 'gol') {
+        chip(`🎯 gol beklentisi ${D(r.xgH)}–${D(r.xgA)} (toplam ${D(r.xgT)})`);
+        chip(`🤝 KG var ${pc(r.btts)}`, r.btts >= 60);
+        chip(`📅 sezonda 2.5 gol üst ${pc(r.o25)}`);
+      } else if (tur === 'korner') {
+        chip(`🚩 ${r.home} ${D(r.xcH)} · ${r.away} ${D(r.xcA)}`);
+        chip(`📈 10+ korner ${pc(r.c95)} maçta`, r.c95 >= 55);
+      } else {
+        chip(`🟨 ${r.home} ${D(r.xkH)} · ${r.away} ${D(r.xkA)}`);
+        chip(`📈 5+ kart ${pc(r.k45)} maçta`, r.k45 >= 50);
+      }
+      who.append(nm, sub, ex);
+      const lb = FS.liveBox(r, true);
+      if (lb) who.append(lb);
+      const end = FS.el('div', 'end');
+      if (r.hg != null) end.append(FS.el('span', 'sc', `${r.hg}-${r.ag}`));
+      if (tur === 'kazan' && r.favHit) end.append(FS.el('span', 'tag ' + (r.favHit === 'evet' ? 'ok' : 'no'), r.favHit === 'evet' ? '✓ Kazandı' : '✗ Kazanamadı'));
+      else if (tur === 'gol' && r.overHit) end.append(FS.el('span', 'tag ' + (r.overHit === 'evet' ? 'ok' : 'no'), r.overHit === 'evet' ? '✓ 2.5 gol üst' : '✗ 2.5 gol alt'));
+      else if (hit && (tur === 'korner' || tur === 'kart')) { const n = tur === 'korner' ? +r.hcor + +r.acor : +r.hyc + +r.ayc + +r.hrc + +r.arc; end.append(FS.el('span', 'tag ' + (hit === 'evet' ? 'ok' : 'no'), `${hit === 'evet' ? '✓' : '✗'} ${n} ${tur}`)); }
+      else if (tur === 'kazan' && r.odds) end.append(FS.el('span', 'od', 'oran ' + (+r.odds).toFixed(2).replace('.', ',')));
+      b.append(pct, who, end);
+      b.onclick = () => FS.detay(r);
+      g.append(b);
+    });
+    box.append(g);
+  });
+});
+
+// Başlıktaki canlı skor tablosu: oynanan maçlar, yoksa sıradakiler
+dash.draw('hero-canli', (box) => {
+  const d = dash.data('canli');
+  box.replaceChildren();
+  const rows = d.status === 'ok' ? d.data : [];
+  const live = rows.filter((r) => r.grp === 'canli'), soon = rows.filter((r) => r.grp === 'yakin');
+  const list = (live.length ? live : soon).slice(0, 5);
+  const hd = FS.el('div', 'hd');
+  hd.append(FS.el('span', 'dot' + (live.length ? ' on' : ''), ''), FS.el('b', '', live.length ? `Şu an canlı · ${live.length} maç` : soon.length ? 'Sıradaki maçlar' : d.status === 'ok' ? 'Şu an maç yok' : 'Skorlar yükleniyor…'));
+  box.append(hd);
+  list.forEach((r) => {
+    const b = FS.el('button', 'm');
+    b.type = 'button';
+    b.title = 'Maç penceresini aç';
+    b.onclick = () => FS.detay(r);
+    const on = r.grp === 'canli';
+    b.append(FS.el('span', 'lg', r.flag), FS.el('span', 't', r.home), FS.el('span', 's' + (on ? '' : ' pre'), on ? `${r.hg ?? 0}-${r.ag ?? 0}` : r.time), FS.el('span', 't a', r.away), FS.el('span', 'c', on ? r.clock : ''));
+    box.append(b);
+  });
+  const more = FS.el('button', 'more', live.length ? 'Tüm canlı maçlar, oranlar ve fikirler →' : 'Günün maçları →');
+  more.type = 'button';
+  more.onclick = () => FS.go(live.length ? 'canli' : 'bugun');
+  box.append(more);
+});
+
+// Canlı bölümü: oynanan maçlar, o anki oranlar ve fikirler
+FS.liveOdds = (r) => {
+  const b = FS.el('div', 'fs-lo');
+  b.append(FS.el('div', 'hd', '💱 O anki oranlar'));
+  const o2 = (v) => (+v).toFixed(2).replace('.', ',');
+  if (+r.lh > 0) {
+    const g = FS.el('div', 'g');
+    [['1', r.lh, r.lpH, r.pH], ['X', r.ld, r.lpD, r.pD], ['2', r.la, r.lpA, r.pA]].forEach(([l, o, p, p0]) => {
+      const c = FS.el('div', 'c');
+      const ch = p0 == null || p == null ? '' : p - p0;
+      c.append(FS.el('span', 'l', l), FS.el('b', '', o2(o)), FS.el('span', 'p', '%' + p), FS.el('span', 'ch' + (ch > 0 ? ' up' : ch < 0 ? ' dn' : ''), ch === '' ? '' : `maç öncesi %${p0}`));
+      g.append(c);
+    });
+    b.append(g);
+  } else b.append(FS.el('p', 'off', '1 / X / 2 oranları şu an kapalı (gol, tehlikeli atak ya da VAR sırasında kısa süre kapanır).'));
+  if (+r.lov > 0) b.append(FS.el('div', 'tot', `Toplam ${String(r.lline).replace('.', ',')} gol · Üst ${o2(r.lov)} · Alt ${o2(r.lun)} · üst olasılığı %${r.lpO}`));
+  return b;
+};
+// Maç öncesi düşünce ve şu anki durum yan yana
+FS.preNow = (r) => {
+  const b = FS.el('div', 'fs-pn');
+  b.append(FS.el('div', 'hd', '🔮 Maç öncesi düşünce → şimdi'));
+  const t = FS.tahmin(r), hg = +r.hg || 0, ag = +r.ag || 0, cur = hg > ag ? '1' : hg < ag ? '2' : 'X';
+  const m = Math.max(1, +r.dk || 1), left = Math.max(0, 90 - m), n = (v) => (FS.has(v) ? +v : 0);
+  const gidis = (v, e) => v + left * (e ? 0.5 * (v / m) + 0.5 * (e / 90) : v / m);
+  const head = FS.el('p', 'tp');
+  head.append(FS.el('b', '', `Tahmin: ${FS.tahminAd(r, t.k)}` + (t.p != null ? ` (%${t.p})` : '')), FS.el('span', 'st ' + (t.k === cur ? 'ok' : 'no'), t.k === cur ? '✓ şu an tutuyor' : '✗ şu an tutmuyor'));
+  b.append(head);
+  const tb = FS.el('div', 'tb');
+  tb.append(FS.el('span', 'h', ''), FS.el('span', 'h', 'Maç öncesi'), FS.el('span', 'h', 'Şimdi'), FS.el('span', 'h', 'Bu gidişle'));
+  const row = (k, pre, now, go, ok) => { tb.append(FS.el('span', 'k', k), FS.el('span', 'v', pre), FS.el('span', 'v now', now), FS.el('span', 'v' + (ok == null ? '' : ok ? ' ok' : ' no'), go)); };
+  const pct = (v) => (v == null ? '—' : '%' + v);
+  if (r.pH != null) {
+    const wk = t.k === '1' ? ['pH', 'lpH'] : t.k === '2' ? ['pA', 'lpA'] : ['pD', 'lpD'];
+    row(`Tahminin şansı (${t.k})`, pct(r[wk[0]]), pct(r[wk[1]]), r[wk[1]] == null ? 'oran kapalı' : r[wk[1]] >= r[wk[0]] ? 'arttı' : 'azaldı', r[wk[1]] == null ? null : r[wk[1]] >= r[wk[0]]);
+  }
+  const g = hg + ag, gp = gidis(g, r.xgT);
+  row('⚽ Toplam gol', FS.dec(r.xgT), String(g), '~' + FS.dec(FS.r1(gp)), null);
+  const po = r.pO25 ?? r.o25;
+  if (po != null) row('🔥 2.5 gol üst', pct(po), g > 2 ? 'tuttu' : (+r.lline === 2.5 && r.lpO != null ? pct(r.lpO) : `${3 - g} gol lazım`), g > 2 ? '✓' : gp >= 2.6 ? 'olası' : 'zor', g > 2 ? true : gp >= 2.6);
+  const c = n(r.hcor) + n(r.acor), cp = gidis(c, r.xcT);
+  row('🚩 Korner', FS.dec(r.xcT), String(c), '~' + FS.dec(FS.r1(cp)), (r.c95 ?? 0) >= 50 || r.xcT >= 10 ? cp >= 10 : cp < 10);
+  const k = n(r.hyc) + n(r.ayc) + n(r.hrc) + n(r.arc), kp = gidis(k, r.xkT);
+  row('🟨 Kart', FS.dec(r.xkT), String(k), '~' + FS.dec(FS.r1(kp)), (r.k45 ?? 0) >= 50 || r.xkT >= 5 ? kp >= 5 : kp < 5);
+  b.append(tb);
+  if (r.tags) { const tg = FS.el('div', 'tags'); r.tags.split('|').forEach((x) => tg.append(FS.el('span', 'tag', x))); b.append(tg); }
+  b.append(FS.el('p', 'dis', 'Yeşil: maç öncesi düşünce şu an tutuyor; kırmızı: tutmuyor. "Bu gidişle" mevcut tempo ile maç öncesi beklentinin karışımıdır.'));
+  return b;
+};
+// Maç öncesi fikirler: oranlar, gol / korner / kart beklentisi, form; her biri için şu an tutuyor mu
+FS.preIdeas = (r) => {
+  const b = FS.el('div', 'fs-fk pre');
+  b.append(FS.el('div', 'hd', '🔮 Maç öncesi fikirler'));
+  const ul = FS.el('ul', '');
+  const live = r.state === 'in' || r.state === 'post', hg = +r.hg || 0, ag = +r.ag || 0, g = hg + ag, n = (v) => (FS.has(v) ? +v : 0);
+  const add = (t, ok) => { const li = FS.el('li', ok == null || !live ? '' : ok ? 'ok' : 'no'); li.append(document.createTextNode(t)); if (ok != null && live) li.append(FS.el('span', 'st', ok ? ' · şu an tutuyor' : ' · şu an tutmuyor')); ul.append(li); };
+  const t = FS.tahmin(r), cur = hg > ag ? '1' : hg < ag ? '2' : 'X';
+  if (r.pH != null) add(`🎯 Favori: ${FS.tahminAd(r, t.k)} (%${t.p}). Oranlar 1 ${FS.o2(r.oh)} · X ${FS.o2(r.od)} · 2 ${FS.o2(r.oa)} → 1 %${r.pH} · X %${r.pD} · 2 %${r.pA}.`, t.k === cur);
+  else add(`🎯 Oran yoktu; form eğilimi: ${FS.tahminAd(r, t.k)}.`, t.k === cur);
+  const po = r.pO25 ?? r.o25;
+  add(`⚽ Gol beklentisi ${FS.dec(r.xgH)} – ${FS.dec(r.xgA)} (toplam ${FS.dec(r.xgT)}); 2.5 gol üst olasılığı ${po != null ? '%' + po : '—'}, ${po != null && po >= 50 ? 'üst' : 'alt'} eğilimi.`, po == null ? null : po >= 50 ? g > 2 : g <= 2);
+  if (r.btts != null) add(`🤝 Karşılıklı gol: iki takımın maçlarında %${r.btts}; ${r.btts >= 55 ? 'KG var' : 'KG yok'} eğilimi.`, r.btts >= 55 ? hg > 0 && ag > 0 : !(hg > 0 && ag > 0));
+  const c = n(r.hcor) + n(r.acor), cUp = (r.c95 ?? 0) >= 50 || r.xcT >= 10;
+  add(`🚩 Korner beklentisi ${FS.dec(r.xcH)} – ${FS.dec(r.xcA)} (toplam ${FS.dec(r.xcT)}); 10+ korner ${r.c95 != null ? '%' + r.c95 : '—'}.`, FS.has(r.hcor) ? (cUp ? c >= 10 || (r.state === 'in' && c + (90 - (+r.dk || 0)) * (c / Math.max(1, +r.dk || 1)) >= 10) : c < 10) : null);
+  const k = n(r.hyc) + n(r.ayc) + n(r.hrc) + n(r.arc), kUp = (r.k45 ?? 0) >= 50 || r.xkT >= 5;
+  add(`🟨 Kart beklentisi ${FS.dec(r.xkH)} – ${FS.dec(r.xkA)} (toplam ${FS.dec(r.xkT)}); 5+ kart ${r.k45 != null ? '%' + r.k45 : '—'}.`, FS.has(r.hyc) ? (kUp ? k >= 5 || (r.state === 'in' && k + (90 - (+r.dk || 0)) * (k / Math.max(1, +r.dk || 1)) >= 5) : k < 5) : null);
+  add(`📋 Sıra ve form: ${r.home} ${r.hRank ? r.hRank + '.' : ''} (${r.hForm || '—'}, iç saha ${r.homeRec}) · ${r.away} ${r.aRank ? r.aRank + '.' : ''} (${r.aForm || '—'}, deplasman ${r.awayRec}).`, null);
+  if (r.tags) add('🏷️ ' + r.tags.split('|').join(' · ') + '.', null);
+  b.append(ul, FS.el('p', 'dis', 'Maçtan önce oranlar ve iki takımın bu sezonki maçlarından çıkarılmıştı; yeşil şu an tutanlar, kırmızı tutmayanlar.'));
+  return b;
+};
+FS.ideas = (r) => {
+  const b = FS.el('div', 'fs-fk');
+  b.append(FS.el('div', 'hd', '💡 Şu anki fikirler'));
+  const ul = FS.el('ul', '');
+  (r.fikir || '').split('|').filter(Boolean).forEach((t) => ul.append(FS.el('li', '', t)));
+  b.append(ul, FS.el('p', 'dis', 'Canlı istatistik ve oranlardan otomatik çıkarılır; kesin sonuç değildir.'));
+  return b;
+};
+
+dash.draw('canli-say', (el) => {
+  const d = dash.data('canli'), n = d.status === 'ok' ? d.data.filter((r) => r.grp === 'canli').length : 0;
+  el.textContent = n ? String(n) : '';
+  el.hidden = !n;
+  // Canlı maç yokken kırmızı işaret siyaha döner
+  document.querySelectorAll('.fs-ldot').forEach((x) => x.classList.toggle('on', !!n));
+});
+dash.draw('canli-dot', (el) => {
+  const d = dash.data('canli');
+  el.classList.toggle('on', d.status === 'ok' && d.data.some((r) => r.grp === 'canli'));
+});
+
+dash.draw('canli-liste', (box) => {
+  const d = dash.data('canli');
+  box.replaceChildren();
+  FS.state(box, 'canli');
+  if (d.status !== 'ok') { if (d.status === 'error') FS.msg(box, 'fs-err', 'Canlı maçlar yüklenemedi.'); return; }
+  const live = d.data.filter((r) => r.grp === 'canli'), soon = d.data.filter((r) => r.grp === 'yakin');
+  if (!live.length) FS.msg(box, 'fs-note', 'Şu an takip edilen liglerde oynanan maç yok.' + (soon.length ? ' Birazdan başlayacak maçlar aşağıda.' : ''));
+  const grid = FS.el('div', 'fs-livegrid');
+  live.forEach((r) => {
+    const c = FS.el('article', 'fs-lc');
+    const head = FS.el('button', 'head');
+    head.type = 'button';
+    head.title = 'Maç penceresini aç';
+    head.onclick = () => FS.detay(r);
+    const top = FS.el('div', 'top');
+    top.append(FS.el('span', 'lg', `${r.flag} ${r.short}`), FS.el('span', 'st live', '● ' + (r.clock || 'Canlı')));
+    const sb = FS.el('div', 'sb');
+    const tm = (n, rk) => { const t = FS.el('div', 'tm'); t.append(FS.badgeEl(n), FS.el('b', '', n), FS.el('span', 'rk', rk ? rk + '.' : '')); return t; };
+    sb.append(tm(r.home, r.hRank), FS.el('div', 'sc', `${r.hg ?? 0} - ${r.ag ?? 0}`), tm(r.away, r.aRank));
+    head.append(top, sb);
+    const body = FS.el('div', 'body');
+    const lb = FS.liveBox(r);
+    const side = FS.el('div', 'side');
+    side.append(FS.liveOdds(r), FS.preIdeas(r), FS.ideas(r));
+    const left = FS.el('div', 'left');
+    if (lb) left.append(lb);
+    left.append(FS.preNow(r));
+    body.append(left, side);
+    c.append(head, body);
+    grid.append(c);
+  });
+  if (live.length) box.append(grid);
+  if (soon.length) {
+    const s = FS.el('div', 'fs-soon');
+    s.append(FS.el('h3', '', '⏰ Birazdan başlayacak'));
+    soon.forEach((r) => {
+      const b = FS.el('button', 'row');
+      b.type = 'button';
+      b.title = 'Maç penceresini aç';
+      b.append(FS.el('span', 'tm', r.time), FS.el('span', 'lg', `${r.flag} ${r.short}`), FS.el('span', 'k', r.key), FS.el('span', 'p', r.pH != null ? `1 %${r.pH} · X %${r.pD} · 2 %${r.pA}` : 'oran yok'));
+      b.onclick = () => FS.detay(r);
+      s.append(b);
+    });
+    box.append(s);
+  }
+});
+
+// Maç penceresi: tıklanan maçın istatistikleri, olayları ve maç öncesi tahmini
+FS.detay = (r) => { FS.detayOpen = true; dash.setParams({ detay: r.league + '|' + r.key }); };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && FS.detayOpen && FS.detayClose) FS.detayClose(); });
+dash.draw('mac-detay', (box) => {
+  const close = () => { FS.detayOpen = false; box.hidden = true; box.replaceChildren(); dash.setParams({ detay: '' }); };
+  FS.detayClose = close;
+  if (!FS.detayOpen || !dash.params().detay) { box.hidden = true; box.replaceChildren(); return; }
+  const d = dash.data('detay'), r = d.status === 'ok' ? d.data[0] : null;
+  box.hidden = false;
+  box.onclick = (e) => { if (e.target === box) close(); };
+  const p = FS.el('div', 'pn');
+  p.setAttribute('role', 'dialog');
+  p.setAttribute('aria-modal', 'true');
+  const btn = (cls, t, fn) => { const b = FS.el('button', cls, t); b.type = 'button'; b.onclick = fn; return b; };
+  const keep = box.querySelector('.pn') ? box.querySelector('.pn').scrollTop : 0;
+  box.replaceChildren(p);
+  if (!r) {
+    p.append(FS.el('p', 'fs-note', d.status === 'ok' ? 'Bu maç artık listede yok.' : d.status === 'error' ? 'Maç bilgisi yüklenemedi.' : 'Yükleniyor…'), btn('fs-btn', 'Kapat', close));
+    return;
+  }
+  p.setAttribute('aria-label', r.key);
+  const D = FS.dec, pc = (v) => (v == null || v === '' ? '—' : '%' + v);
+  const top = FS.el('div', 'top');
+  top.append(FS.el('span', 'lg', `${r.flag} ${r.short}`), FS.el('span', 'dt', FS.dayLbl(r.day) + ' · ' + r.time));
+  FS.status(top, r, Date.now());
+  top.append(btn('x', '✕', close));
+  const sb = FS.el('div', 'sb');
+  const team = (n, rank, form) => {
+    const t = FS.el('div', 'tm');
+    t.append(FS.badgeEl(n), FS.el('b', '', n), FS.el('span', 'rk', rank ? rank + '. sırada' : ''));
+    if (form) t.append(FS.chips(form, true));
+    return t;
+  };
+  sb.append(team(r.home, r.hRank, r.hForm), FS.el('div', 'sc' + (r.hg == null ? ' pre' : ''), r.hg != null ? `${r.hg} - ${r.ag}` : r.time), team(r.away, r.aRank, r.aForm));
+  p.append(top, sb);
+  const lb = FS.liveBox(r);
+  if (lb) p.append(lb);
+  else p.append(FS.el('p', 'fs-note', 'Maç henüz başlamadı. Başlayınca topla oynama, şut, korner, kart ve goller burada canlı görünür.'));
+  if (r.state === 'in') p.append(FS.liveOdds(r), FS.ideas(r));
+  if (r.state === 'post') {
+    const v = FS.verdictEl(r, 'res');
+    if (v) p.append(v);
+  }
+  const pre = FS.el('div', 'pre');
+  pre.append(FS.el('div', 'hd', '🔮 Maç öncesi tahmin'));
+  const prob = FS.el('div', 'prob');
+  if (r.pH != null) [['1', r.pH, 'h'], ['X', r.pD, 'd'], ['2', r.pA, 'a']].forEach(([l, v, c]) => { const s = FS.el('span', 'seg ' + c, `${l} %${v}`); s.style.flexGrow = String(Math.max(v, 12)); prob.append(s); });
+  else prob.append(FS.el('span', 'seg none', 'Oran yok'));
+  const g = FS.el('div', 'g');
+  const cell = (k, v, s) => { const c = FS.el('div', 'c'); c.append(FS.el('span', 'k', k), FS.el('b', '', v), FS.el('span', 's', s)); return c; };
+  g.append(
+    cell('⚽ Gol beklentisi', `${D(r.xgH)} – ${D(r.xgA)}`, `toplam ${D(r.xgT)}`),
+    cell('🔥 2.5 gol üst', pc(r.pO25 ?? r.o25), `sezonda ${pc(r.o25)}`),
+    cell('🤝 KG var', pc(r.btts), 'iki takımın sezonu'),
+    cell('🚩 Korner', `${D(r.xcH)} – ${D(r.xcA)}`, `toplam ${D(r.xcT)} · 10+ ${pc(r.c95)}`),
+    cell('🟨 Kart', `${D(r.xkH)} – ${D(r.xkA)}`, `toplam ${D(r.xkT)} · 5+ ${pc(r.k45)}`),
+    cell('🏠 İç / dış saha', `${r.homeRec} · ${r.awayRec}`, 'galibiyet-beraberlik-mağlubiyet'),
+  );
+  const EK = FS.eksik(r), RA = EK && EK.adj ? { ...r, xgH: EK.adj.xgH, xgA: EK.adj.xgA, xgT: EK.adj.xgT } : r;
+  pre.append(prob, g);
+  const rl = FS.refLine(r), kb = FS.kuponBox(r, FS.oranlar(RA)), hh = FS.h2hBox(r);
+  if (rl) pre.append(rl);
+  if (kb) pre.append(kb);
+  pre.append(FS.eksikBox(r, EK), FS.oranTablo(RA));
+  if (hh) pre.append(hh);
+  if (r.tags) { const tg = FS.el('div', 'tags'); r.tags.split('|').forEach((t) => tg.append(FS.el('span', 'tag', t))); pre.append(tg); }
+  p.append(pre);
+  const act = FS.el('div', 'act');
+  act.append(btn('fs-btn', '📊 Sezon karşılaştırması', () => { FS.detayOpen = false; dash.setParams({ league: r.league, team: r.home, mac: r.key, rakip: null, detay: '' }); FS.go('fikstur'); }), btn('fs-btn', 'Kapat', close));
+  p.append(act);
+  p.scrollTop = keep;
+});
+
+// Menü: sayfa bölümlere ayrılır, aynı anda bir bölüm görünür
+FS.VIEWS = ['bugun', 'canli', 'favori', 'takim', 'kars', 'fikstur', 'liderler', 'karne', 'tablo', 'ligler', 'basket'];
+FS.go = (v, scroll) => {
+  if (!FS.VIEWS.includes(v)) v = 'bugun';
+  FS.view = v;
+  document.querySelectorAll('.fs').forEach((r) => r.classList.add('tabs'));
+  document.querySelectorAll('[data-v]').forEach((el) => el.classList.toggle('on', el.dataset.v.split(' ').includes(v)));
+  document.querySelectorAll('.fs-nav [data-view], .fs-sub [data-view]').forEach((b) => b.setAttribute('aria-current', (b.dataset.grp ? b.dataset.grp.split(' ').includes(v) : b.dataset.view === v) ? 'page' : 'false'));
+  try { if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v); } catch {}
+  ['mac-grafik', 'kars-grafik', 'gidisat-grafik', 'ikili-grafik', 'fx-grafik', 'ligler-grafik'].forEach((n) => dash.draw(n));
+  if (scroll !== false) document.querySelectorAll('.fs').forEach((n) => { const t = n.getBoundingClientRect().top + window.scrollY; if (window.scrollY > t) window.scrollTo({ top: t, behavior: 'smooth' }); });
+};
+document.querySelectorAll('.fs-nav [data-view], .fs-sub [data-view]').forEach((b) => b.addEventListener('click', () => FS.go(b.dataset.view)));
+window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (FS.VIEWS.includes(v) && v !== FS.view) FS.go(v, false); });
+FS.go(location.hash.slice(1), false);
+
+// Basketbol bölümü
+FS.BGUN = [[-1, 'Dün'], [0, 'Bugün'], [1, 'Yarın'], [2, '2 gün sonra']];
+dash.draw('basket-gun', (box) => {
+  const cur = +dash.params().bgun || 0;
+  box.replaceChildren(...FS.BGUN.map(([v, t]) => {
+    const b = FS.el('button', '');
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(v === cur));
+    b.append(FS.el('span', 'g', t), FS.el('span', 'd', FS.dayLbl(FS.dayOf(v), { month: 'short', weekday: 'short' })));
+    b.onclick = () => dash.setParams({ bgun: String(v) });
+    return b;
+  }));
+});
+FS.bkLogo = (url, name) => {
+  const b = FS.el('span', 'fs-badge sm');
+  if (url) { b.classList.add('logo'); b.style.background = '#fff'; const i = new Image(); i.alt = ''; i.referrerPolicy = 'no-referrer'; i.src = url; i.onerror = () => { i.remove(); FS.badge(b, name); }; b.append(i); } else FS.badge(b, name);
+  return b;
+};
+dash.draw('basket-ozet', (box) => {
+  const d = dash.data('basket');
+  box.replaceChildren();
+  if (d.status !== 'ok') return;
+  const rows = d.data, live = rows.filter((r) => r.state === 'in').length, done = rows.filter((r) => r.state === 'post'), hit = done.filter((r) => r.vd[0] && r.vd[0][0]).length;
+  const tile = (ico, k, v, s) => { const t = FS.el('div', 'fs-pill'); t.append(FS.el('span', 'i', ico), FS.el('span', 'k', k), FS.el('b', 'v', v), FS.el('span', 's', s)); return t; };
+  box.append(tile('🏀', 'Maç sayısı', String(rows.length), 'NBA'), tile('🔴', 'Canlı', String(live), live ? 'şu an oynanıyor' : 'oynanan maç yok'),
+    tile('✅', 'Biten maçta favori', done.length ? `${hit} / ${done.length}` : '—', done.length ? 'favori kazandı' : 'henüz biten yok'));
+});
+dash.draw('basket-liste', (box) => {
+  const d = dash.data('basket');
+  box.replaceChildren();
+  if (d.status !== 'ok') { if (d.status === 'error') FS.msg(box, 'fs-err', 'Basketbol maçları yüklenemedi.'); return; }
+  if (!d.data.length) { FS.msg(box, 'fs-note', 'Bu gün NBA maçı yok.'); return; }
+  const o2 = (v) => (v ? (+v).toFixed(2).replace('.', ',') : '—'), d1 = (v) => String(v).replace('.', ',');
+  box.append(...d.data.map((r) => {
+    const c = FS.el('article', 'fs-bk' + (r.state === 'in' ? ' live' : ''));
+    const top = FS.el('div', 'top');
+    top.append(FS.el('span', 'lg', '🏀 NBA'), FS.el('span', 'st' + (r.state === 'in' ? ' live' : ''), r.state === 'in' ? '● ' + r.clock : r.state === 'post' ? 'Bitti' : r.state === 'ert' ? 'Ertelendi' : FS.dayLbl(r.day) + ' · ' + r.time));
+    c.append(top);
+    const qs = [String(r.hq || '').split('-').filter(Boolean), String(r.aq || '').split('-').filter(Boolean)];
+    const sb = FS.el('div', 'sb');
+    [['a', r.away, r.aab, r.alogo, r.arec, r.as, r.hs, qs[1], 'Deplasman'], ['h', r.home, r.hab, r.hlogo, r.hrec, r.hs, r.as, qs[0], 'Ev sahibi']].forEach(([k, n, ab, logo, rec, sc, osc, q, lbl]) => {
+      const row = FS.el('div', 'tm' + (r.fav === k ? ' fav' : ''));
+      const nm = FS.el('div', 'nm');
+      nm.append(FS.el('b', '', n), FS.el('span', 'rec', `${rec || ''} · ${lbl}` + (r.fav === k ? ' · favori' : '')));
+      row.append(FS.bkLogo(logo, n), nm);
+      const qq = FS.el('span', 'q');
+      q.forEach((x) => qq.append(FS.el('i', '', x)));
+      row.append(qq, FS.el('span', 'sc' + (sc == null ? ' pre' : r.state === 'post' && sc < osc ? ' lose' : ''), sc == null ? '' : String(sc)));
+      sb.append(row);
+    });
+    c.append(sb);
+    const od = FS.el('div', 'od');
+    const cell = (k, v, s, on) => { const x = FS.el('div', 'c' + (on ? ' pk' : '')); x.append(FS.el('span', 'k', k), FS.el('b', '', v), FS.el('span', 's', s)); return x; };
+    od.append(cell(r.aab || 'Dep', o2(r.oa), r.pA != null ? '%' + r.pA : '', r.fav === 'a'), cell(r.hab || 'Ev', o2(r.oh), r.pH != null ? '%' + r.pH : '', r.fav === 'h'),
+      cell('Handikap', r.sp == null ? '—' : `${r.sp <= 0 ? r.hab : r.aab} ${d1(-Math.abs(r.sp))}`, 'beklenen fark', false), cell('Toplam', r.line == null ? '—' : d1(r.line), r.exp != null ? `sezon ort. ${d1(Math.round(r.exp * 10) / 10)}` : 'sayı barajı', false));
+    c.append(od);
+    if (r.vd.length) {
+      const v = FS.el('div', 'fs-vd');
+      v.append(FS.el('span', 'sum', `Tahmin karnesi ${r.vd.filter(([ok]) => ok).length}/${r.vd.length}`));
+      r.vd.forEach(([ok, t]) => v.append(FS.el('span', 'tag ' + (ok ? 'ok' : 'no'), (ok ? '✓ ' : '✗ ') + t + (ok ? ' · tuttu' : ' · tutmadı'))));
+      c.append(v);
+    }
+    if (r.inj && (r.inj.h.length || r.inj.a.length)) {
+      const ek = FS.el('div', 'fs-bkinj');
+      ek.append(FS.el('div', 'hd', '🩹 Sakat / eksik oyuncular'));
+      [[r.aab || r.away, r.inj.a], [r.hab || r.home, r.inj.h]].forEach(([t, L]) => {
+        const p = FS.el('p', '');
+        p.append(FS.el('b', '', t + ': '), document.createTextNode(L.length ? L.map((x) => `${x.name}${x.star ? ' ⭐' : ''} (${x.status}${x.what ? ', ' + x.what : ''}${x.ret ? ', dönüş ' + x.ret : ''})`).join(' · ') : 'eksik yok'));
+        ek.append(p);
+      });
+      c.append(ek);
+    }
+    const pre = FS.el('div', 'fs-fk pre');
+    pre.append(FS.el('div', 'hd', '🔮 Maç öncesi fikirler'));
+    const ul = FS.el('ul', '');
+    r.pre.forEach(([t, ok]) => { const li = FS.el('li', ok == null ? '' : ok ? 'ok' : 'no'); li.append(document.createTextNode(t)); if (ok != null) li.append(FS.el('span', 'st', ok ? (r.state === 'post' ? ' · tuttu' : ' · şu an tutuyor') : r.state === 'post' ? ' · tutmadı' : ' · şu an tutmuyor')); ul.append(li); });
+    pre.append(ul);
+    c.append(pre);
+    if (r.now.length) {
+      const nw = FS.el('div', 'fs-fk');
+      nw.append(FS.el('div', 'hd', '💡 Şu anki fikirler'));
+      const u2 = FS.el('ul', '');
+      r.now.forEach((t) => u2.append(FS.el('li', '', t)));
+      nw.append(u2);
+      c.append(nw);
+    }
+    if (r.state !== 'pre' && (+r.hfg || +r.afg)) {
+      const st = FS.el('div', 'fs-tvc sm');
+      st.style.setProperty('--ca', 'var(--pitch2)');
+      st.style.setProperty('--cb', 'var(--blue)');
+      const g = FS.el('div', 'grp');
+      g.append(FS.el('div', 'gh', `📊 Maç istatistiği · ${r.aab} – ${r.hab}`));
+      [['Saha içi %', r.afg, r.hfg], ['Üçlük %', r.a3p, r.h3p], ['Ribaund', r.areb, r.hreb], ['Asist', r.aast, r.hast]].forEach(([k, a, h]) => {
+        a = +a || 0; h = +h || 0;
+        const row = FS.el('div', 'r');
+        row.append(FS.el('b', 'va' + (a > h ? ' on' : ''), d1(a)), FS.el('span', 'k', k), FS.el('b', 'vb' + (h > a ? ' on' : ''), d1(h)));
+        const bar = FS.el('div', 'bar'), mx = Math.max(a, h, 1e-9);
+        [['a', a, h > a], ['b', h, a > h]].forEach(([cl, v, dim]) => { const s = FS.el('span', 'h ' + cl), i = FS.el('i', dim ? 'dim' : ''); i.style.width = (100 * v) / mx + '%'; s.append(i); bar.append(s); });
+        row.append(bar);
+        g.append(row);
+      });
+      st.append(g);
+      c.append(st);
+    }
+    if (r.aldr || r.hldr) {
+      const l = FS.el('div', 'ldr');
+      l.append(FS.el('div', 'hd', r.state === 'pre' ? '⭐ Sezon liderleri' : '⭐ Maçın liderleri'));
+      if (r.aldr) l.append(FS.el('p', '', `${r.aab}: ${r.aldr}`));
+      if (r.hldr) l.append(FS.el('p', '', `${r.hab}: ${r.hldr}`));
+      c.append(l);
+    }
+    return c;
+  }));
+});
+
+// Eksik oyuncular: kartta kısa şerit, maç penceresinde liste ve etkisi
+FS.ekChip = (r) => {
+  const E = FS.eksik(r);
+  if (!E) return null;
+  const n = (E.h ? E.h.list.filter((p) => p.w >= 0.5).length : 0) + (E.a ? E.a.list.filter((p) => p.w >= 0.5).length : 0);
+  if (!n) return null;
+  const top = [...(E.h ? E.h.list : []), ...(E.a ? E.a.list : [])].filter((p) => p.w >= 0.5 && p.starts > 0).slice(0, 2).map((p) => p.name.split(' ').slice(-1)[0]);
+  const c = FS.el('div', 'fs-ekc');
+  c.append(FS.el('span', '', `🩹 ${n} eksik` + (top.length ? `: ${top.join(', ')}` : '')));
+  if (E.adj && E.adj.changed) c.append(FS.el('b', '', `gol beklentisi ${FS.dec(r.xgH)}–${FS.dec(r.xgA)} → ${FS.dec(E.adj.xgH)}–${FS.dec(E.adj.xgA)}`));
+  return c;
+};
+FS.eksikBox = (r, E) => {
+  const w = FS.el('div', 'fs-ek');
+  w.append(FS.el('div', 'hd', '🩹 Eksik oyuncular ve etkisi'));
+  if (!E) { w.append(FS.el('p', 'note', 'Bu maç için eksik oyuncu bilgisi yok.')); return w; }
+  const cols = FS.el('div', 'cols');
+  [['h', r.home], ['a', r.away]].forEach(([k, name]) => {
+    const S = E[k], col = FS.el('div', 'col');
+    col.append(FS.el('b', 'tm', name));
+    if (!S) { col.append(FS.el('p', 'note', 'Bilgi yok.')); cols.append(col); return; }
+    col.append(FS.el('span', 'st' + (S.lineup ? ' on' : ''), S.lineup ? `✅ İlk 11 açıklandı${S.form ? ' · ' + S.form : ''}` : '⏳ İlk 11 henüz açıklanmadı'));
+    const ul = FS.el('ul', '');
+    S.list.forEach((p) => {
+      const li = FS.el('li', p.w >= 0.75 ? 'out' : 'dbt');
+      li.append(FS.el('b', '', p.name), FS.el('span', 'pos', { G: 'kaleci', D: 'defans', M: 'orta saha', F: 'forvet' }[p.pos] || ''), FS.el('span', 'rs', p.reason));
+      const info = [p.detail, p.starts ? `sezonda ${p.starts} maç ilk 11` : '', p.g ? `${p.g} gol` : '', p.a ? `${p.a} asist` : ''].filter(Boolean).join(' · ');
+      if (info) li.append(FS.el('small', '', info));
+      ul.append(li);
+    });
+    if (S.list.length) col.append(ul);
+    else col.append(FS.el('p', 'note', S.fpl || S.lineup ? 'Bilinen eksik yok.' : 'Bu lig için sakatlık listesi yok; ilk 11 açıklanınca (maçtan ~1 saat önce) kadroda olmayan düzenli oyuncular burada görünür.'));
+    if (S.risk.length) col.append(FS.el('p', 'risk', '⚠️ Ceza sınırında (1 sarı kart daha görürse sonraki maçta yok): ' + S.risk.map(([n, y]) => `${n} (${y} sarı)`).join(', ')));
+    if (S.list.length) {
+      const imp = [];
+      if (S.att < 0.995) imp.push(`hücum gücü %${Math.round((1 - S.att) * 100)} düşük (eksiklerin sezondaki gol + asist payı %${Math.round(S.loss * 100)})`);
+      if (S.defx > 1.005) imp.push(`rakibin gol beklentisi %${Math.round((S.defx - 1) * 100)} artar (eksik kaleci / defans)`);
+      if (imp.length) col.append(FS.el('p', 'imp', '📉 ' + imp.join('; ') + '.'));
+    }
+    cols.append(col);
+  });
+  w.append(cols);
+  if (E.adj) {
+    const A = E.adj, t = FS.el('div', 'adj');
+    const cell = (k, a, b) => { const c = FS.el('div', 'c'); c.append(FS.el('span', 'k', k), FS.el('b', '', b), FS.el('small', '', a === b ? 'değişmedi' : `önce ${a}`)); return c; };
+    t.append(FS.el('div', 'gh', '🔄 Eksiklere göre yeniden hesap'),
+      cell('⚽ Gol beklentisi', `${FS.dec(r.xgH)} – ${FS.dec(r.xgA)}`, `${FS.dec(A.xgH)} – ${FS.dec(A.xgA)}`),
+      cell('1 · X · 2', r.pH != null ? `%${r.pH} · %${r.pD} · %${r.pA}` : '—', `%${A.pH} · %${A.pD} · %${A.pA}`),
+      cell('2,5 gol üst', r.pO25 != null ? `%${r.pO25}` : '—', A.pO25 != null ? `%${A.pO25}` : '—'));
+    w.append(t);
+    if (A.changed) {
+      const d = A.pH - (r.pH ?? A.pH), side = d > 0 ? r.home : r.away;
+      w.append(FS.el('p', 'idea', Math.abs(d) >= 3 ? `💡 Eksikler dengeyi ${side} lehine kaydırıyor: ${r.home} için kazanma şansı %${r.pH} → %${A.pH}.` : '💡 Eksikler maçın dengesini pek değiştirmiyor.'));
+    }
+  }
+  w.append(FS.el('p', 'dis', 'Kaynak: Premier League için Fantasy Premier League (resmi sakat / cezalı listesi), diğer liglerde ve kupalarda açıklanan ilk 11 (ESPN). Bahis oranları sakatlıkları zaten kısmen içerir; yeniden hesap istatistik tahminidir. Kupa maçlarında sarı kart riski gösterilmez.'));
+  return w;
+};
+dash.draw('ek-yukle', (el) => { el.hidden = true; });
+
+// Güncel futbol haberleri: kayan şerit (fare üstündeyken durur)
+FS.ago = (ts) => {
+  const m = Math.max(0, Math.round((Date.now() - Date.parse(ts)) / 60000));
+  return m < 1 ? 'şimdi' : m < 60 ? m + ' dk önce' : Math.floor(m / 60) < 24 ? Math.floor(m / 60) + ' sa önce' : Math.floor(m / 1440) + ' gün önce';
+};
+dash.draw('haber-serit', (box) => {
+  const d = dash.data('haberler');
+  box.replaceChildren();
+  const rows = d.status === 'ok' ? d.data.filter((r) => r.title && /^https:\/\//.test(r.link)) : [];
+  box.hidden = !rows.length;
+  if (!rows.length) return;
+  const lab = FS.el('span', 'lab', '📰 Güncel');
+  const vp = FS.el('div', 'vp'), track = FS.el('div', 'track');
+  const one = (aria) => {
+    const g = FS.el('div', 'grp');
+    if (!aria) g.setAttribute('aria-hidden', 'true');
+    rows.forEach((r) => {
+      const a = FS.el('a', 'it');
+      a.href = r.link; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      if (!aria) a.tabIndex = -1;
+      a.append(FS.el('b', '', r.title), FS.el('small', '', `${r.src} · ${FS.ago(r.ts)}`));
+      g.append(a);
+    });
+    return g;
+  };
+  track.append(one(true), one(false));
+  vp.append(track);
+  box.append(lab, vp);
+  requestAnimationFrame(() => { const w = track.firstChild.getBoundingClientRect().width; if (w) track.style.animationDuration = Math.round(w / 55) + 's'; });
+});
+setInterval(() => { if (FS.view === 'bugun' && !document.hidden) dash.draw('haber-serit'); }, 10 * 60 * 1000);
+
+// Tahmin karnesi
+dash.draw('karne-view', (box) => {
+  const d = dash.data('karne');
+  box.replaceChildren();
+  FS.state(box, 'karne');
+  if (d.status !== 'ok') { if (d.status === 'error') FS.msg(box, 'fs-err', 'Tahmin karnesi yüklenemedi.'); return; }
+  const R = d.data, lg = FS.league(), me = R.find((r) => r.grp === 'lig' && r.key === lg), all = R.find((r) => r.grp === 'tum');
+  const pct = (v) => (v == null ? '—' : '%' + v);
+  const pills = FS.el('div', 'fs-kpills');
+  const pill = (k, v, s) => { const c = FS.el('div', 'p'); c.append(FS.el('span', 'k', k), FS.el('b', '', v), FS.el('span', 's', s)); return c; };
+  const src = me || all;
+  if (src) pills.append(
+    pill('🏆 Favori kazandı', pct(src.fav), src.favN ? `${src.favN} maçta` : 'oran yok'),
+    pill('⚽ 2.5 gol tahmini', pct(src.ou), src.ouN ? `${src.ouN} maçta` : 'oran yok'),
+    pill('🤝 KG tahmini', pct(src.kg), src.kgN ? `${src.kgN} maçta` : '—'),
+  );
+  box.append(FS.el('h3', 'fs-kh', (me ? lg : 'Tüm ligler') + ' · bu sezon'), pills);
+  const bar = (v) => { const c = FS.el('td', 'b'); if (v == null) { c.textContent = '—'; return c; } const w = FS.el('span', 'bar'); const i = FS.el('i'); i.style.width = v + '%'; i.className = v >= 60 ? 'hi' : v >= 50 ? 'mid' : 'lo'; w.append(i); c.append(w, FS.el('b', '', '%' + v)); return c; };
+  const table = (title, rows, cols) => {
+    const w = FS.el('div', 'fs-ktab');
+    w.append(FS.el('h4', '', title));
+    const t = FS.el('table', 'fs-table'), hd = FS.el('tr');
+    ['', 'Maç', ...cols.map((c) => c[1])].forEach((h) => hd.append(FS.el('th', '', h)));
+    const th = FS.el('thead'); th.append(hd); t.append(th);
+    const tb = FS.el('tbody');
+    rows.forEach((r) => {
+      const tr = FS.el('tr', r.sel ? 'sel' : '');
+      tr.append(FS.el('td', 'nm', r.label), FS.el('td', 'n', String(r.n)), ...cols.map((c) => bar(r[c[0]])));
+      if (r.grp === 'lig') { tr.style.cursor = 'pointer'; tr.onclick = () => dash.setParams({ league: r.key, team: null, mac: null, rakip: null }); }
+      tb.append(tr);
+    });
+    t.append(tb); w.append(t);
+    return w;
+  };
+  const C3 = [['fav', 'Favori'], ['ou', '2.5 gol'], ['kg', 'KG']];
+  const wk = R.filter((r) => r.grp === 'hafta');
+  if (wk.length) box.append(table('📅 ' + lg + ' · son haftalar', wk, C3));
+  box.append(table('🌍 Lig lig', [...R.filter((r) => r.grp === 'lig'), ...(all ? [all] : [])], C3));
+  const bd = R.filter((r) => r.grp === 'band');
+  if (bd.length) box.append(table('🎚️ Favori ne kadar netse', bd, [['fav', 'Favori kazandı']]));
+});
+
+// Gol ve asist krallığı
+dash.draw('golcu-kartlar', (box) => {
+  const d = dash.data('golcu'), lg = FS.league();
+  box.replaceChildren();
+  if (d.status !== 'ok') return;
+  const L = d.data.filter((x) => x.league === lg);
+  box.closest('section').hidden = !L.length;
+  if (!L.length) return;
+  const st = dash.data('standings'), teams = new Set(st.status === 'ok' ? st.data.map((r) => r.team) : []);
+  [['g', '⚽ Gol krallığı', 'gol'], ['a', '🅰️ Asist krallığı', 'asist']].forEach(([k, title, unit]) => {
+    const list = L.filter((x) => x.kind === k).sort((a, b) => +a.rank - +b.rank).slice(0, 10);
+    if (!list.length) return;
+    const c = FS.el('div', 'fs-lcard');
+    const h = FS.el('h3', '', title); h.append(FS.el('small', '', unit));
+    c.append(h);
+    let prev = null, pos = 0;
+    list.forEach((r, i) => {
+      if (+r.value !== prev) { pos = i + 1; prev = +r.value; }
+      const row = FS.el('div', 'fs-lrow');
+      const nm = FS.el('span', 'pl', r.player); nm.append(FS.el('small', '', ' · ' + r.team + (r.matches ? ` · ${r.matches} maç` : '')));
+      row.append(FS.el('span', 'pos', pos), FS.badgeEl(r.team), nm, FS.el('span', 'val', r.value));
+      if (teams.has(r.team)) row.onclick = () => { dash.setParams({ team: r.team, mac: null }); FS.go('takim'); };
+      else row.style.cursor = 'default';
+      c.append(row);
+    });
+    box.append(c);
+  });
+});
+
+// Aralarındaki son maçlar
+FS.h2hBox = (r) => {
+  const L = FS.h2hOf(r);
+  if (!L.length) return null;
+  const w = FS.el('div', 'fs-h2h');
+  let a = 0, b = 0, x = 0;
+  L.forEach((m) => { const hg = +m.hg, ag = +m.ag; if (hg === ag) x++; else if ((hg > ag ? m.home : m.away) === r.home) a++; else if ((hg > ag ? m.home : m.away) === r.away) b++; });
+  w.append(FS.el('div', 'hd', `🆚 Aralarındaki son ${L.length} maç`));
+  w.append(FS.el('p', 'sum', `${r.home} ${a} galibiyet · ${x} beraberlik · ${r.away} ${b} galibiyet`));
+  L.forEach((m) => {
+    const rw = FS.el('div', 'm');
+    const hg = +m.hg, ag = +m.ag, win = hg > ag ? m.home : hg < ag ? m.away : '';
+    rw.append(FS.el('span', 'dt', FS.date(m.date, '%d.%m.%Y')), FS.el('span', 'h' + (win === m.home ? ' w' : ''), m.home), FS.el('b', 'sc', `${m.hg}-${m.ag}`), FS.el('span', 'a' + (win === m.away ? ' w' : ''), m.away));
+    w.append(rw);
+  });
+  return w;
+};
+
+// Hakem satırı
+FS.refLine = (r) => {
+  if (!r.ref) return null;
+  const p = FS.el('p', 'fs-ref');
+  p.append(FS.el('b', '', '👨‍⚖️ Hakem: ' + r.ref));
+  p.append(document.createTextNode(r.refK != null
+    ? ` · bu sezon ${r.refN} maçta maç başı ${FS.dec(r.refK)} kart. Kart beklentisi hakemle birlikte hesaplandı: ${FS.dec(r.xkT0)} → ${FS.dec(r.xkT)}.`
+    : ` · bu sezon ${r.refN || 'hiç'} maç yönetti; ortalaması için az, kart beklentisi yalnızca takımlardan.`));
+  return p;
+};
+
+// Kupona ekle düğmeleri (maç başlamadıysa)
+FS.kuponBox = (r, G) => {
+  if (r.state === 'in' || r.state === 'post') return null;
+  const opts = [];
+  G.forEach((g) => g.rows.forEach((x) => {
+    if (x.ad === '1 · X · 2') x.tri.forEach(([l, o, p]) => opts.push(['MS ' + l, o, p]));
+    else if (/^Toplam gol 2,5/.test(x.ad)) opts.push(['2,5 Üst', x.oa, x.pa], ['2,5 Alt', x.ob, x.pb]);
+    else if (/^KG/.test(x.ad)) opts.push(['KG Var', x.oa, x.pa], ['KG Yok', x.ob, x.pb]);
+  }));
+  const ok = opts.filter(([, o, p]) => +o > 1 && p != null);
+  if (!ok.length) return null;
+  const mac = r.league + '|' + r.key, cur = FS.kupon().find((x) => x.mac === mac);
+  const w = FS.el('div', 'fs-kchips');
+  w.append(FS.el('div', 'hd', '🎫 Kupona ekle'));
+  const row = FS.el('div', 'ls');
+  ok.forEach(([l, o, p]) => {
+    const id = mac + '|' + l, b = FS.el('button', 'c' + (cur && cur.id === id ? ' on' : ''));
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(!!(cur && cur.id === id)));
+    b.append(FS.el('i', '', l), FS.el('b', '', FS.o2(o)), FS.el('small', '', '%' + p));
+    b.onclick = () => FS.kuponToggle({ id, mac, league: r.league, key: r.key, pick: l, odd: +(+o).toFixed(2), p: +p, ts: r.ts || null });
+    row.append(b);
+  });
+  w.append(row, FS.el('p', 'dis', 'Bir maçtan tek seçim. Yalnızca hesaplama içindir; bahis yapılmaz.'));
+  return w;
+};
+
+// Kupon paneli
+dash.draw('kupon', (box) => {
+  const L = FS.kupon();
+  box.replaceChildren();
+  box.hidden = !L.length;
+  if (!L.length) { FS.kuponAcik = false; return; }
+  const T = FS.kuponTop(L);
+  const tg = FS.el('button', 'tg');
+  tg.type = 'button';
+  tg.setAttribute('aria-expanded', String(!!FS.kuponAcik));
+  tg.append(FS.el('span', '', `🎫 Kupon ${L.length}`), FS.el('b', '', 'oran ' + FS.o2(T.odd)));
+  tg.onclick = () => { FS.kuponAcik = !FS.kuponAcik; dash.draw('kupon'); };
+  box.append(tg);
+  if (!FS.kuponAcik) return;
+  const pn = FS.el('div', 'pn');
+  L.forEach((x) => {
+    const it = FS.el('div', 'it');
+    const t = FS.el('button', 'mc'); t.type = 'button';
+    t.append(FS.el('span', '', x.key), FS.el('small', '', `${x.pick} · %${x.p}`));
+    t.onclick = () => FS.detay({ league: x.league, key: x.key });
+    const rm = FS.el('button', 'rm', '✕'); rm.type = 'button'; rm.setAttribute('aria-label', 'Kupondan çıkar');
+    rm.onclick = () => FS.kuponSet(FS.kupon().filter((y) => y.id !== x.id));
+    it.append(t, FS.el('b', 'o', FS.o2(x.odd)), rm);
+    pn.append(it);
+  });
+  const sm = FS.el('div', 'sm');
+  sm.append(FS.el('span', '', 'Toplam oran'), FS.el('b', '', FS.o2(T.odd)), FS.el('span', '', 'Tutma olasılığı'), FS.el('b', '', '%' + (Math.round(T.p * 1000) / 10).toString().replace('.', ',')));
+  const clr = FS.el('button', 'fs-btn', 'Temizle'); clr.type = 'button'; clr.onclick = () => FS.kuponSet([]);
+  pn.append(sm, FS.el('p', 'dis', 'Olasılıklar bahis payı çıkarılmış oranlardan ve sezon istatistiklerinden; maçlar birbirinden bağımsız sayılarak çarpılır. Yalnızca hesaplama içindir, bahis yapılmaz.'), clr);
+  box.append(pn);
+});
+
+// Türk futbolu: seçili günün Süper Lig maçları ve Türk takımlarının Avrupa maçları; o gün yoksa sıradaki gün
+dash.draw('turk-blok', (box) => {
+  box.replaceChildren();
+  const d = dash.data('bugun');
+  if (d.status !== 'ok') { box.hidden = true; return; }
+  const TR = 'Süper Lig (Türkiye)', isTR = (r) => r.league === TR || (r.cup && (r.hlg === TR || r.alg === TR));
+  let rows = d.data.filter(isTR), head = '🇹🇷 Türk futbolu · ' + FS.GUNLER[FS.gun()];
+  if (!rows.length) {
+    const fx = dash.data('fixtures'), ma = dash.data('matches'), sk = dash.data('skorlar');
+    if (fx.status === 'ok' && ma.status === 'ok' && sk.status === 'ok') {
+      const all = FS.allFx(fx.data, sk.data), sm = FS.skorMap(sk.data);
+      for (let k = FS.gun() + 1; k <= FS.gun() + 4 && !rows.length; k++) {
+        const day = FS.dayOf(k), only = all.filter((f) => f.day === day && (f.league === TR || f.hlg === TR || f.alg === TR));
+        if (only.length) { rows = FS.dayRows(only, ma.data, sm, day); head = '🇹🇷 Sıradaki Türk maçları · ' + FS.dayLbl(day); }
+      }
+    }
+  }
+  box.hidden = !rows.length;
+  if (!rows.length) return;
+  rows.sort((a, b) => a.ts - b.ts);
+  box.append(FS.el('div', 'hd', head));
+  const ls = FS.el('div', 'ls');
+  rows.forEach((r) => {
+    const b = FS.el('button', 'm' + (r.state === 'in' ? ' live' : ''));
+    b.type = 'button';
+    const sc = r.hg != null ? `${r.hg} - ${r.ag}` : r.time;
+    b.append(FS.el('span', 'lg', r.cup ? `${r.flag} ${r.short}` : ''), FS.badgeEl(r.home, 'sm b1'), FS.el('span', 'h', r.home), FS.el('b', 'sc', r.state === 'in' ? `${sc} · ${r.clock}` : sc), FS.el('span', 'a', r.away), FS.badgeEl(r.away, 'sm b2'));
+    if (r.pH != null && r.state !== 'post') b.append(FS.el('small', 'pr', `1 %${r.pH} · X %${r.pD} · 2 %${r.pA}`));
+    b.onclick = () => FS.detay(r);
+    ls.append(b);
+  });
+  box.append(ls);
+});
+
+// Takımın kalan fikstürü: rakibin bugünkü sırasına ve iç saha / deplasmana göre zorluk rengi
+dash.draw('takvim-liste', (box) => {
+  box.replaceChildren();
+  const d = dash.data('takvim'), st = dash.data('standings'), t = FS.first('team', 'team'), lg = FS.league();
+  if (d.status !== 'ok' || st.status !== 'ok' || !t) return;
+  const S = st.data, N = Math.max(2, S.length), rk = Object.fromEntries(S.map((r) => [r.team, r.rank]));
+  const L = d.data.filter((x) => x.league === lg && x.team === t).slice(0, 10);
+  if (!L.length) { FS.msg(box, 'fs-note', 'Bu takımın sıradaki lig maçları bulunamadı.'); return; }
+  const diff = (x) => { const r = rk[x.opp]; return r ? (N - r) / (N - 1) + (x.ha === 'A' ? 0.15 : 0) : null; };
+  const lvl = (v) => (v == null ? 'na' : v >= 0.75 ? 'zor' : v >= 0.42 ? 'orta' : 'kolay');
+  const AD = { zor: 'zor', orta: 'orta', kolay: 'kolay', na: '?' };
+  const f5 = L.slice(0, 5).map(diff).filter((v) => v != null);
+  if (f5.length) { const m = f5.reduce((a, b) => a + b, 0) / f5.length; box.append(FS.el('p', 'fs-tksum ' + lvl(m), `Sıradaki ${f5.length} maçın ortalama zorluğu: ${AD[lvl(m)]}`)); }
+  const g = FS.el('div', 'fs-takvim');
+  L.forEach((x) => {
+    const v = diff(x), ts = Date.parse(x.date + ':00Z'), c = FS.el('div', 'tk ' + lvl(v));
+    const when = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Istanbul' }).format(ts);
+    c.append(FS.el('span', 'dt', when), FS.el('span', 'ha', x.ha === 'H' ? '🏠 İç saha' : '✈️ Deplasman'));
+    const o = FS.el('div', 'op'); o.append(FS.badgeEl(x.opp), FS.el('b', '', x.opp));
+    c.append(o, FS.el('span', 'rk', rk[x.opp] ? `${rk[x.opp]}. sırada · ${AD[lvl(v)]}` : 'sıra yok'));
+    if (rk[x.opp]) { c.style.cursor = 'pointer'; c.onclick = () => { dash.setParams({ rakip: x.opp }); FS.go('kars'); }; }
+    g.append(c);
+  });
+  box.append(g, FS.el('p', 'fs-note', '🟢 kolay · 🟡 orta · 🔴 zor: rakibin bugünkü sırası, deplasman maçı biraz daha zor sayılır. Bir maça tıklayınca iki takım karşılaştırılır.'));
+});
+document.addEventListener('click', (e) => { if (FS.kuponAcik && !e.target.closest('.fs-kupon') && !e.target.closest('.fs-kchips')) { FS.kuponAcik = false; dash.draw('kupon'); } });

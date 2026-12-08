@@ -1,0 +1,201 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<link rel="stylesheet" href="style.css">
+
+<div class="fs">
+  <nav class="fs-nav" aria-label="Bölümler">
+    <span class="brand"><svg class="fs-logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="fsLg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4ff3a"/><stop offset="1" stop-color="#22c55e"/></linearGradient><radialGradient id="fsLb" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#e8f2ea"/><stop offset="1" stop-color="#b9cdbf"/></radialGradient><clipPath id="fsLc"><circle cx="34" cy="32" r="17"/></clipPath></defs><path d="M32 3 56 11v19c0 15-10 26-24 31C18 56 8 45 8 30V11z" fill="#0b2a17" stroke="url(#fsLg)" stroke-width="3" stroke-linejoin="round"/><g stroke="url(#fsLg)" stroke-width="2.6" stroke-linecap="round" opacity=".9"><path d="M11 25h8"/><path d="M9 32h9"/><path d="M11 39h8"/></g><circle cx="34" cy="32" r="17" fill="url(#fsLb)"/><g clip-path="url(#fsLc)" fill="#0b2a17"><path d="m34 25 6.7 4.9-2.6 7.9h-8.2l-2.6-7.9z"/><path d="m34 13 5 3.4-1.4 5.4h-7.2L29 16.4zM51 26l-1 6-5.3 2.6-3.3-6.6 3.6-4.6zM45 46l-5.6 1.7-3.2-4.6 2.5-5.4 6.3.2zM23 46l-1.7-6.3 6.3-.2 2.5 5.4-3.2 4.6zM17 26l6-2.6 3.6 4.6-3.3 6.6L18 32z"/></g><circle cx="34" cy="32" r="17" fill="none" stroke="#0b2a17" stroke-width="1.6"/><path d="m50 7 1.5 3.2 3.5.4-2.6 2.4.7 3.4-3.1-1.8-3.1 1.8.7-3.4-2.6-2.4 3.5-.4z" fill="#d4ff3a"/></svg><span>Çok Ekstra Futbol</span></span>
+    <button type="button" data-view="bugun">Maçlar</button>
+    <button type="button" data-view="canli"><span class="fs-ldot" aria-hidden="true"></span>Canlı <span class="fs-cnt" data-draw="canli-say" data-source="canli" hidden></span></button>
+    <button type="button" data-view="favori">Favoriler</button>
+    <button type="button" data-view="tablo" data-grp="takim kars fikstur liderler karne tablo ligler">Ligler</button>
+    <button type="button" data-view="basket">🏀 Basketbol</button>
+  </nav>
+
+  <section id="ligler" data-v="takim kars fikstur liderler karne tablo ligler">
+    <div class="fs-sub" role="group" aria-label="Lig bölümleri"><button type="button" data-view="tablo">Puan durumu</button><button type="button" data-view="fikstur">Fikstür</button><button type="button" data-view="takim">Takım</button><button type="button" data-view="kars">Karşılaştır</button><button type="button" data-view="liderler">Liderler</button><button type="button" data-view="karne">Tahmin karnesi</button><button type="button" data-view="ligler">Tüm ligler</button></div>
+    <div class="fs-chips" data-draw="lig-sec" data-source="matches" role="group" aria-label="Lig"></div>
+  </section>
+
+  <header class="fs-hero fs-anim" id="baslik" data-v="takim kars fikstur liderler karne tablo ligler">
+    <div class="hero-l">
+    <div class="fs-row"><p class="fs-kicker"><span class="brandtag">Çok Ekstra Futbol</span> 2026-27 sezonu · 19 lig + 3 Avrupa kupası</p><span class="fs-spacer"></span><button type="button" class="fs-btn" data-draw="tema-btn">—</button></div>
+    <h1>Avrupa Futbol İstatistikleri</h1>
+    <p class="fs-lede" id="ozet"><b data-draw="lig-adi">—</b> liderinde <b data-draw="lider" data-source="ozet" data-field="leader" data-row="0">—</b> <b data-draw="lider-puan" data-source="ozet" data-field="leaderPts" data-row="0">—</b> puanla duruyor; en yakın takipçisi <b data-draw="ikinci" data-source="ozet" data-field="second" data-row="0">—</b> <b data-draw="fark" data-source="ozet" data-field="gap" data-row="0">—</b> puan geride.</p>
+    <div class="fs-pills">
+      <div class="fs-pill"><p class="k">🏆 Lider puanı</p><p class="v" data-draw="p-lider" data-source="ozet" data-field="leaderPts" data-row="0">—</p></div>
+      <div class="fs-pill"><p class="k">⚽ Gol / maç</p><p class="v" data-draw="mbg" data-source="ligort" data-field="gpm" data-row="0">—</p></div>
+      <div class="fs-pill"><p class="k">📅 Oynanan maç</p><p class="v" data-draw="p-mac" data-source="ligort" data-field="matches" data-row="0">—</p></div>
+    </div>
+    <p class="fs-fresh"><span class="fs-dot"></span>Her gün otomatik güncellenir · son maç: <span data-draw="son-mac" data-source="guncel" data-field="last" data-row="0">—</span></p>
+    </div>
+    <aside class="hero-r" data-draw="hero-canli" data-source="canli" aria-label="Canlı skorlar"></aside>
+  </header>
+
+  <section class="fs-card fs-anim" id="bugun" data-v="bugun">
+    <div class="fs-news" id="haberler" data-draw="haber-serit" data-source="haberler" aria-label="Güncel futbol haberleri"></div>
+    <h2><span class="fs-ico">📅</span>Maçlar <span class="fs-day" data-draw="bugun-gun" data-source="bugun" data-field="day" data-row="0">—</span><span class="fs-spacer"></span>
+      <span class="fs-seg" role="group" aria-label="Sıralama"><button type="button" data-bsira="saat">Saat</button><button type="button" data-bsira="onem">Önem</button><button type="button" data-bsira="ust">2.5 gol üst</button><button type="button" data-bsira="fav">Favori</button></span>
+    </h2>
+    <div class="fs-seg fs-gun" role="group" aria-label="Gün" data-draw="gun-sec" data-source="bugun"></div>
+    <div class="fs-trblok" data-draw="turk-blok" data-source="bugun" aria-label="Türk futbolu" hidden></div>
+    <details class="fs-help"><summary>ⓘ Nasıl okunur?</summary><p class="fs-note">Tüm liglerden bugünün, yarının ve 2 gün sonrasının maçları, Türkiye saatiyle. Renkli çubuk bahis oranlarından hesaplanan 1 / X / 2 olasılığıdır; "2.5 gol üst" büyük yazı yine oranlardan, "sezonda" ise iki takımın bu sezonki maçlarında 2.5 gol üst bitenlerin ortalamasıdır. Bir maça tıklayınca o maçın penceresi açılır: oynanıyorsa ya da bittiyse istatistikleri ve golleri, her zaman da maç öncesi tahmini. "🩹 eksik" şeridi sakat, cezalı ya da ilk 11'de olmayan oyuncuları gösterir. İstatistiktir, kesin sonuç değildir.</p></details>
+    <div class="fs-hls" data-draw="bugun-ozet" data-source="bugun"></div>
+    <div class="fs-todaygrid" data-draw="bugun-kartlar" data-source="bugun"></div>
+  </section>
+
+  <section class="fs-card fs-anim" id="canli" data-v="canli">
+    <h2><span class="fs-ico"><span class="fs-ldot big" data-draw="canli-dot" data-source="canli" aria-hidden="true"></span></span>Canlı maçlar</h2>
+    <details class="fs-help"><summary>ⓘ Nasıl okunur?</summary><p class="fs-note">Şu an oynanan maçlar: skor ve dakika, topla oynama, şut, korner, kart, goller; o anki bahis oranları ve bunlardan hesaplanan olasılık (yanında maç öncesi olasılık); istatistiklere göre o anki fikirler. Bir maçın üst kısmına tıklayınca maç penceresi açılır. Fikirler otomatik çıkarılır; kesin sonuç değildir.</p></details>
+    <div data-draw="canli-liste" data-source="canli"></div>
+  </section>
+
+  <section class="fs-card fs-anim" id="basketbol" data-v="basket">
+    <h2><span class="fs-ico">🏀</span>Basketbol · NBA</h2>
+    <div class="fs-seg fs-gun" role="group" aria-label="Gün" data-draw="basket-gun" data-source="basket"></div>
+    <div class="fs-pills fs-bkpills" data-draw="basket-ozet" data-source="basket"></div>
+    <details class="fs-help"><summary>ⓘ Nasıl okunur?</summary><p class="fs-note">NBA maçları Türkiye saatiyle. Her maçta oranlardan hesaplanan kazanma olasılığı, handikap (beklenen sayı farkı) ve toplam sayı barajı var; iki takımın sezon sayı ortalamaları toplamı baraja göre üst / alt eğilimini gösterir. Oynanan maçta skor, çeyrekler, istatistikler ve "bu gidişle" toplam sayı; biten maçta tahminlerin tutup tutmadığı yazar. Veriler ESPN'den; EuroLeague ve Türkiye Basketbol Süper Ligi için ücretsiz veri olmadığından şimdilik yalnızca NBA var.</p></details>
+    <div class="fs-bkgrid" data-draw="basket-liste" data-source="basket"></div>
+    <div hidden data-draw="ek-yukle" data-source="eksik"></div>
+  </section>
+
+  <section class="fs-card fs-anim" id="favoriler" data-v="favori">
+    <h2><span class="fs-ico">⭐</span>Favoriler <span class="fs-day">bugün · yarın · 2 gün sonra</span></h2>
+    <div class="fs-seg fs-gun fs-tur" role="group" aria-label="Favori türü" data-draw="favori-tur" data-source="favoriler"></div>
+    <details class="fs-help"><summary>ⓘ Nasıl okunur?</summary><p class="fs-note"><b>Kazanır:</b> bahis oranlarına göre kazanma şansı en az %50 olan takımlar. <b>Gol:</b> 2.5 gol üst olasılığı en az %55 olan maçlar. <b>Korner</b> ve <b>Kart:</b> iki takımın bu sezonki maç başı ortalamalarından en çok korner ve kart beklenen maçlar (her gün ilk 6); koyu yazılan takım o başlıkta öne çıkan taraftır. Biten maçlarda tahminin tutup tutmadığı yazar. Bir satıra tıklayınca o maçın istatistik penceresi açılır. İstatistiktir, kesin sonuç değildir.</p></details>
+    <div class="fs-hls" data-draw="favori-ozet" data-source="favoriler"></div>
+    <div class="fs-favlist" data-draw="favori-liste" data-source="favoriler"></div>
+  </section>
+
+
+  <section id="takim" class="fs-anim" data-v="takim">
+    <div class="fs-teamhead">
+      <span class="fs-badge" data-draw="t-badge"></span>
+      <div>
+        <h2 data-draw="takim-adi" data-source="team" data-field="team" data-row="0">—</h2>
+        <p class="fs-teamsel">Takım seç <select class="dash-select" data-draw="takim-sec" aria-label="Takım" data-source="standings"></select></p>
+      </div>
+      <span class="fs-spacer"></span>
+      <button type="button" class="fs-btn" data-draw="fav-btn">—</button>
+      <p class="fs-unsaved" id="unsaved" hidden>Kaydedilemedi.</p>
+    </div>
+    <div class="fs-tiles">
+      <div class="fs-card fs-tile" id="kart-puan" style="--acc: var(--gold)" data-ico="🏆"><p class="k">Puan</p><p class="v"><span data-draw="t-pts" data-source="team" data-field="pts" data-row="0">—</span></p><p class="s"><span data-draw="t-rank" data-source="team" data-field="rank" data-row="0">—</span>. sıra / <span data-draw="t-teams" data-source="team" data-field="teams" data-row="0">—</span> takım</p></div>
+      <div class="fs-card fs-tile" id="kart-mac" style="--acc: var(--blue)" data-ico="📊"><p class="k">Maç</p><p class="v"><span data-draw="t-p" data-source="team" data-field="p" data-row="0">—</span></p><p class="s"><span data-draw="t-w" data-source="team" data-field="w" data-row="0">—</span> G · <span data-draw="t-d" data-source="team" data-field="d" data-row="0">—</span> B · <span data-draw="t-l" data-source="team" data-field="l" data-row="0">—</span> M</p></div>
+      <div class="fs-card fs-tile" id="kart-gol" style="--acc: var(--win)" data-ico="⚽"><p class="k">Atılan – yenilen</p><p class="v"><span data-draw="t-gf" data-source="team" data-field="gf" data-row="0">—</span>–<span data-draw="t-ga" data-source="team" data-field="ga" data-row="0">—</span></p><p class="s">Averaj <span data-draw="t-gd" data-source="team" data-field="gd" data-row="0">—</span></p></div>
+      <div class="fs-card fs-tile" id="kart-sut" style="--acc: var(--violet)" data-ico="🎯"><p class="k">Şut / maç</p><p class="v"><span data-draw="t-sh" data-source="team" data-field="shpg" data-row="0">—</span></p><p class="s"><span data-draw="t-sot" data-source="team" data-field="sotpg" data-row="0">—</span> isabetli şut / maç</p></div>
+      <div class="fs-card fs-tile" id="kart-form" style="--acc: var(--loss)" data-ico="🔥"><p class="k">Son 5 maç</p><p class="v"><span class="fs-form" data-draw="t-form" data-source="team" data-field="form" data-row="0">—</span></p><p class="s">Galibiyet oranı %<span data-draw="t-winpct" data-source="team" data-field="winpct" data-row="0">—</span></p></div>
+      <div class="fs-card fs-tile" id="kart-zorluk" style="--acc: var(--pitch2)" data-ico="🧗"><p class="k">Rakiplerin ortalama sırası</p><p class="v"><span data-draw="t-opp" data-source="team" data-field="oppRank" data-row="0">—</span></p><p class="s">Sıradaki: <span data-draw="t-next" data-source="team" data-field="next" data-row="0">—</span> (<span data-draw="t-nextrank" data-source="team" data-field="nextRank" data-row="0">—</span>. sıra, <span data-draw="t-nextvenue" data-source="team" data-field="nextVenue" data-row="0">—</span>)</p></div>
+    </div>
+  </section>
+
+  <div class="fs-grid2" data-v="takim">
+    <section class="fs-card" id="mac-mac">
+      <h2><span class="fs-ico">📈</span>Maç maç goller</h2>
+      <p class="fs-legend"><span><i style="background: var(--win)"></i>Atılan</span><span><i style="background: var(--loss)"></i>Yenilen</span><span>· alttaki noktalar: maç sonucu</span></p>
+      <div class="fs-chart" data-draw="mac-grafik" data-source="teamGames"></div>
+    </section>
+    <section class="fs-card" id="karsilastirma">
+      <h2><span class="fs-ico">⚖️</span>Takım ve lig ortalaması</h2>
+      <p class="fs-legend"><span><i data-draw="leg-t"></i>Takım</span><span><i style="background: var(--cds-chart-muted)"></i>Lig ortalaması (maç başına)</span></p>
+      <div class="fs-chart" data-draw="kars-grafik" data-source="team ligort"></div>
+    </section>
+  </div>
+
+  <section class="fs-card" id="kalan-fikstur" data-v="takim">
+    <h2><span class="fs-ico">📆</span>Kalan fikstür</h2>
+    <div data-draw="takvim-liste" data-source="takvim"></div>
+  </section>
+
+  <section class="fs-card" id="gidisat" data-v="takim">
+    <h2><span class="fs-ico">📉</span>Puan gidişatı</h2>
+    <p class="fs-note">Her maçtan sonraki toplam puan: seçili takım (kalın çizgi), lig lideri ve aşağıdaki karşılaştırmada seçtiğin ikinci takım.</p>
+    <div class="fs-chart" data-draw="gidisat-grafik" data-source="gidisat"></div>
+  </section>
+
+  <section class="fs-card" id="ikili" data-v="kars">
+    <h2><span class="fs-ico">🆚</span>İki takımı karşılaştır<span class="fs-spacer"></span><select class="dash-select" data-draw="rakip-sec" aria-label="Karşılaştırılacak takım" data-source="standings"></select></h2>
+    <div class="fs-vs">
+      <div class="tm"><span class="fs-badge lg" data-draw="ik-b1"></span><span class="nm" data-draw="ik-a" data-source="ikili" data-field="aTeam" data-row="0">—</span><span class="rec"><span data-draw="ik-ar" data-source="ikili" data-field="aRank" data-row="0">—</span>. sıra</span></div>
+      <div class="x">VS</div>
+      <div class="tm"><span class="fs-badge lg" data-draw="ik-b2"></span><span class="nm" data-draw="ik-b" data-source="ikili" data-field="bTeam" data-row="0">—</span><span class="rec"><span data-draw="ik-br" data-source="ikili" data-field="bRank" data-row="0">—</span>. sıra</span></div>
+    </div>
+    <div class="fs-chart" data-draw="ikili-grafik" data-source="ikili"></div>
+  </section>
+
+  <section class="fs-card" id="fikstur" data-v="fikstur">
+    <h2><span class="fs-ico">🗓️</span>Haftanın maçları ve tahminler</h2>
+    <div class="fs-seg fs-gun" role="group" aria-label="Hafta" data-draw="hafta-sec" data-source="fikstur"></div>
+    <details class="fs-help"><summary>ⓘ Nasıl okunur?</summary><p class="fs-note">Seçili ligin geçen, bu ya da gelecek haftaki maçları (hafta salıdan pazartesiye). Her kartta bahis oranları, oranlardan çıkan 1 / X / 2 olasılığı ve maç tahmini var; biten maçlarda tahminlerin tutup tutmadığı yazar. Bir maça tıklayınca iki takım aşağıda yan yana karşılaştırılır. Eğilim tahmin değil, basit bir kuraldır: iki takımın bu sezonki maç başına puanı karşılaştırılır, ev sahibine 0,3 puan avantaj verilir; fark 0,4'ten büyükse o takım öne çıkar.</p></details>
+    <div class="fs-fxgrid" data-draw="fx-kartlar" data-source="fikstur"></div>
+    <div class="fs-h2h" id="fikstur-detay">
+      <div class="fs-vs">
+        <div class="tm"><span class="fs-badge lg" data-draw="fx-b1"></span><span class="nm" data-draw="fx-ev" data-source="macBilgi" data-field="home" data-row="0">—</span><span class="rec">İç saha G-B-M: <span data-draw="fx-evrek" data-source="macBilgi" data-field="homeRec" data-row="0">—</span></span></div>
+        <div class="x">VS</div>
+        <div class="tm"><span class="fs-badge lg" data-draw="fx-b2"></span><span class="nm" data-draw="fx-dep" data-source="macBilgi" data-field="away" data-row="0">—</span><span class="rec">Deplasman G-B-M: <span data-draw="fx-deprek" data-source="macBilgi" data-field="awayRec" data-row="0">—</span></span></div>
+      </div>
+      <div class="fs-fxres" data-draw="fx-sonuc" data-source="macBilgi"></div>
+      <p class="fs-h2hline">Maç öncesi gol beklentisi</p>
+      <p class="fs-xg"><span data-draw="xg-h" data-source="macBilgi" data-field="xgHome" data-row="0">—</span><small>–</small><span data-draw="xg-a" data-source="macBilgi" data-field="xgAway" data-row="0">—</span><small>toplam <span data-draw="xg-t" data-source="macBilgi" data-field="xgTotal" data-row="0">—</span> gol</small></p>
+      <p class="fs-h2hline">Gol beklentisi = bir takımın maç başına attığı gol ile rakibin maç başına yediği golün ortalaması. Bu sezonki önceki karşılaşma: <span data-draw="fx-h2h" data-source="macBilgi" data-field="h2h" data-row="0">—</span></p>
+      <div class="fs-chart" data-draw="fx-grafik" data-source="macKars"></div>
+    </div>
+  </section>
+
+  <section class="fs-card" id="golculer" data-v="liderler">
+    <h2><span class="fs-ico">👟</span>Gol ve asist krallığı</h2>
+    <p class="fs-note">Bu sezon ligde en çok gol atan ve asist yapan oyuncular (ESPN, günde birkaç kez yenilenir).</p>
+    <div class="fs-leaders" data-draw="golcu-kartlar" data-source="golcu"></div>
+  </section>
+
+  <section class="fs-card" id="liderler" data-v="liderler">
+    <h2><span class="fs-ico">🥇</span>Lig liderleri</h2>
+    <p class="fs-note">Her kategoride ilk 5 takım. Bir takıma tıklayınca o takımın sayfası açılır.</p>
+    <div class="fs-leaders" data-draw="liderler-kartlar" data-source="liderler"></div>
+  </section>
+
+  <section class="fs-card" id="surprizler" data-v="liderler">
+    <h2><span class="fs-ico">🤯</span>Haftanın sürprizleri</h2>
+    <p class="fs-note">Verideki son 7 günde, bugünkü puan durumunda en az 5 sıra aşağıdaki takımın kazandığı maçlar.</p>
+    <div class="fs-surp" data-draw="surpriz-liste" data-source="surpriz"></div>
+  </section>
+
+  <section class="fs-card" id="karne" data-v="karne">
+    <h2><span class="fs-ico">🎯</span>Tahmin karnesi</h2>
+    <details class="fs-help"><summary>ⓘ Nasıl okunur?</summary><p class="fs-note">Bu sezon biten maçlarda üç tahmin ne sıklıkla tuttu: <b>Favori</b> = bahis oranı en düşük sonuç (1, X ya da 2) gerçekleşti mi. <b>2.5 gol</b> = oranlara göre 3+ gol olasılığı %50'nin üstündeyse "üst", değilse "alt" dendi; tuttu mu. <b>KG</b> = iki takımın o maça kadarki maçlarında karşılıklı gol oranı ortalaması %55 ve üstündeyse "var", değilse "yok" dendi; tuttu mu (her takımın en az 3 maçı olmalı). Brezilya ve MLS'te kaynakta oran olmadığı için yalnızca KG ölçülür. Bir lige tıklayınca o lig seçilir.</p></details>
+    <div class="fs-karne" data-draw="karne-view" data-source="karne"></div>
+  </section>
+
+  <section class="fs-card" id="puan-durumu" data-v="tablo">
+    <h2><span class="fs-ico">🏆</span>Puan durumu<span class="fs-spacer"></span>
+      <span class="fs-seg" role="group" aria-label="Tablo görünümü"><button type="button" data-mode="genel">Genel</button><button type="button" data-mode="ev">İç saha</button><button type="button" data-mode="dep">Deplasman</button><button type="button" data-mode="son5">Son 5</button><button type="button" data-mode="son10">Son 10</button></span>
+    </h2>
+    <details class="fs-help"><summary>ⓘ Nasıl okunur?</summary><p class="fs-note">"Son 5" ve "Son 10" her takımın yalnızca son maçlarını sayar: kimin formda olduğunu gösterir. Bir satıra tıklayınca o takımın sayfası açılır.</p></details>
+    <div class="fs-tablewrap">
+      <table class="fs-table" data-source="tablo" data-row-key="team">
+        <thead><tr><th data-field="rank">#</th><th data-field="team">Takım</th><th data-field="p">O</th><th data-field="w">G</th><th data-field="d">B</th><th data-field="l">M</th><th data-field="gf">AG</th><th data-field="ga">YG</th><th data-field="gd">Av</th><th data-field="pts">P</th><th data-field="form">Form</th></tr></thead>
+        <tbody data-draw="tablo"></tbody>
+      </table>
+    </div>
+    <p class="fs-zones"><span><i style="background: var(--win)"></i>İlk 4</span><span><i style="background: var(--loss)"></i>Son 3</span></p>
+  </section>
+
+  <section class="fs-card" id="lig-karsilastirma" data-v="ligler">
+    <h2><span class="fs-ico">🌍</span>Ligleri karşılaştır<span class="fs-spacer"></span>
+      <select class="dash-select" id="lig-metrik" aria-label="Ölçüt"><option value="gpm">Gol / maç</option><option value="cardpm">Kart / maç</option><option value="corpm">Korner / maç</option><option value="shpm">Şut / maç</option><option value="homewin">Ev sahibi galibiyeti %</option><option value="draws">Beraberlik %</option></select>
+    </h2>
+    <details class="fs-help"><summary>ⓘ Nasıl okunur?</summary><p class="fs-note">19 ligin bu sezonki maç başına ortalamaları. Seçili lig yeşil gösterilir. Bir lige tıklayınca o ligin bu haftaki maçları tek tek tahminleriyle açılır.</p></details>
+    <div class="fs-chart" data-draw="ligler-grafik" data-source="ligler"></div>
+  </section>
+
+  <details class="fs-card" id="notlar" data-v="ligler">
+    <summary>Veri ve tanımlar</summary>
+    <p class="fs-note">Maç sonuçları, istatistikler ve fikstür football-data.co.uk'nın 2026-27 sezonu dosyalarından alınır ve her gün otomatik yenilenir. Kapsam: Süper Lig; İngiltere, İspanya, İtalya, Almanya, Fransa ve İskoçya'nın 1. ve 2. ligleri; Hollanda, Portekiz, Belçika ve Yunanistan'ın 1. ligleri. Brezilya Série A ve MLS (ABD) ise takvim yılına göre oynandığı için 2026 sezonudur; bu iki ligin sonuçları ve istatistikleri ESPN'den gelir. MLS'te puan durumu iki konferansı tek tabloda gösterir ve yalnızca normal sezon maçlarını sayar; play-off maçları Maçlar bölümünde görünür. Maçlar bölümündeki haber şeridi Türk spor sitelerinin RSS beslemelerinden gelir; başlığa tıklayınca haber kendi sitesinde açılır. Puan durumu sonuçlardan hesaplanır: galibiyet 3, beraberlik 1 puan; eşitlikte averaj, sonra atılan gol. Puan silme gibi cezaları bilmez. Şampiyonlar Ligi bu kaynakta olmadığı için panoda yok. Kaynak yalnızca bu haftanın fikstürünü yayımladığı için "sıradaki rakip" tek maça bakar; "rakiplerin ortalama sırası" oynanan maçlardaki rakiplerin bugünkü sırasıdır. Favori takım ve gece teması yalnızca senin için kaydedilir. "Günün maçları" bölümündeki olasılıklar football-data.co.uk'nın yayımladığı ortalama bahis oranlarından, bahis payı çıkarılarak hesaplanır; maç saatleri İngiltere saatinden Türkiye saatine çevrilir. Gol ve asist krallığı, aralarındaki son maçlar (ESPN en fazla son 5 karşılaşmayı verir) ve takımların kalan fikstürü ESPN'den gelir. Hakem bilgisi football-data.co.uk'dan yalnızca İngiltere ve İskoçya liglerinde vardır; hakemin bu sezon en az 3 maçı varsa kart beklentisi takım ortalaması ile hakemin maç başı kart ortalamasının ortası alınır. Kupon yalnızca hesaplamadır: toplam oran seçilen oranların çarpımı, tutma olasılığı olasılıkların çarpımıdır ve kupon bu tarayıcıda saklanır. Takım logoları ESPN'in herkese açık görsellerinden gelir; logosu bulunamayan takımda adından üretilen renkli baş harf rozeti gösterilir.</p>
+  </details>
+
+  <div class="fs-kupon" data-draw="kupon" hidden></div>
+  <div class="fs-modal" data-draw="mac-detay" data-source="detay" hidden></div>
+</div>
+
+<script src="calc.js"></script>
+<script src="draw.js"></script>

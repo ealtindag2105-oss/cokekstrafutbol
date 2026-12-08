@@ -1,0 +1,61 @@
+import re, html, datetime, sys
+SRC=sys.argv[1].rstrip('/')+'/'; V=SRC+'v3/'; O=sys.argv[2].rstrip('/')+'/'
+idx=open(V+'index.html').read(); css=open(V+'style.css').read()
+calc=open(V+'calc.js').read(); draw=open(V+'draw.js').read(); shim=open(SRC+'shim.js').read()+'\n'+open(SRC+'live.js').read(); d3js=open(SRC+'d3.min.js').read().replace('</script','<\\/script')
+body=re.sub(r'<meta[^>]*>\n?|<link[^>]*>\n?|<script src="[^"]*"></script>\n?','',idx)
+now=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=3)))
+stamp=now.strftime('%d.%m.%Y %H:%M')
+body=body.replace('Her gün otomatik güncellenir · son maç:',f'Bu kopyadaki veriler {stamp} (TR saati) itibarıyla · son maç:')
+assert 'itibarıyla' in body
+body=body.replace('<div class="fs">',f'<div class="fs">\n  <p class="fs-snap">📦 Bu, panonun {stamp} anındaki kopyasıdır; skorlar ve tablolar kendiliğinden güncellenmez. Güncel hali için yeni dosya iste.</p>',1)
+import os
+def data(i,f):
+    if not os.path.exists(O+f): return ''
+    t=open(O+f,encoding='utf-8').read().replace('</','<\\/')
+    return f'<script type="text/plain" id="{i}">\n{t}</script>\n'
+extra_css='''
+:root { --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 16px; --cds-gap-xl: 22px; --cds-pad-sm: 6px; --cds-pad-md: 10px; --cds-pad-lg: 18px;
+  --cds-font-size-caption: 13px; --cds-font-size-body: 15px; --cds-font-size-heading: 22px; --cds-font-weight-medium: 600; --cds-chart-reference: #8a948e;
+  --cds-shadow-popover: 0 4px 14px rgba(0,0,0,.2); --font-anthropic-sans: system-ui, -apple-system, 'Segoe UI', sans-serif; --font-anthropic-serif: Georgia, serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #071230; }
+body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
+.fs { max-width: 1240px; margin: 0 auto; }
+.dash-select { font: inherit; font-size: 15px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); max-width: 100%; }
+.dash-skeleton { opacity: .5; }
+.fs-toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 50; max-width: calc(100% - 32px); white-space: pre-line; background: var(--ink); color: #fff; font-weight: 700; font-size: 16px; padding: 12px 18px; border-radius: 14px; border-bottom: 4px solid var(--gold); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.fs-snap.on { background: #0e2b20; color: #e9f5ec; }
+.fs-snap { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--gold); color: var(--ink); font-weight: 600; font-size: 14px; }
+'''
+out=f'''<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Çok Ekstra Futbol</title>
+<meta name="claude:search" content="Avrupa futbol ligleri ve Süper Lig için istatistik panosu. Günün maçları skor kartlarıyla, bahis oranlarından kazanma ve 2.5 üst olasılıkları, canlı ve biten skorlar, puan durumu, takım karşılaştırmaları ve grafikler. Gece mavisi ve turuncu, stadyum ve TV skorbordu görünümünde.">
+<style>
+{css}
+{extra_css}
+</style>
+</head>
+<body data-stamp="{stamp}">
+{body}
+{data('d-matches','matches.csv')}{data('d-fixtures','fixtures.csv')}{data('d-skorlar','skorlar.csv')}{data('d-nba','basket.csv')}{data('d-eksik','eksik.csv')}{data('d-haberler','haberler.csv')}{data('d-golcu','golcu.csv')}{data('d-h2h','h2h.csv')}{data('d-takvim','takvim.csv')}
+<script>
+{d3js}
+</script>
+<script>
+{shim}
+</script>
+<script>
+{calc}
+</script>
+<script>
+{draw}
+</script>
+</body>
+</html>
+'''
+open(sys.argv[3],'w',encoding='utf-8').write(out)
+print(len(out))
