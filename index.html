@@ -6241,7 +6241,7 @@ FS.go = (v, scroll) => {
   document.querySelectorAll('.fs-nav [data-view], .fs-sub [data-view]').forEach((b) => b.setAttribute('aria-current', (b.dataset.grp ? b.dataset.grp.split(' ').includes(v) : b.dataset.view === v) ? 'page' : 'false'));
   try { if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v); } catch {}
   ['mac-grafik', 'kars-grafik', 'gidisat-grafik', 'ikili-grafik', 'fx-grafik', 'ligler-grafik'].forEach((n) => dash.draw(n));
-  if (scroll !== false) document.querySelectorAll('.fs-nav').forEach((n) => { if (n.getBoundingClientRect().top < 0 || window.scrollY > n.offsetTop) window.scrollTo({ top: n.offsetTop, behavior: 'smooth' }); });
+  if (scroll !== false) document.querySelectorAll('.fs').forEach((n) => { const t = n.getBoundingClientRect().top + window.scrollY; if (window.scrollY > t) window.scrollTo({ top: t, behavior: 'smooth' }); });
 };
 document.querySelectorAll('.fs-nav [data-view], .fs-sub [data-view]').forEach((b) => b.addEventListener('click', () => FS.go(b.dataset.view)));
 window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (FS.VIEWS.includes(v) && v !== FS.view) FS.go(v, false); });
