@@ -1748,7 +1748,8 @@ FS.kadroBox = (r) => {
   FS.akisFetch(r, eid);
   const A = FS.akis[eid];
   if (!A || (!A.ok && A.busy) || (A.busy && !A.ros)) { w.append(FS.el('p', 'fs-note', 'Kadrolar yükleniyor…')); return w; }
-  if (!A.ok || !A.ros || !A.ros.h || !A.ros.h.pl.length) { w.append(FS.el('p', 'fs-note', 'Kadrolar henüz açıklanmadı. İlk 11\'ler genelde maçtan yaklaşık 1 saat önce gelir.')); return w; }
+  if (!A.ok) { w.append(FS.el('p', 'fs-note', 'Kadro bilgisi şu an alınamadı; biraz sonra tekrar denenecek.')); return w; }
+  if (!A.ros || !A.ros.h || !A.ros.h.pl.length) { w.append(FS.el('p', 'fs-note', 'Kadrolar henüz açıklanmadı. İlk 11\'ler genelde maçtan yaklaşık 1 saat önce gelir.')); return w; }
   const live = r.state === 'in' || r.state === 'post', P = A.plays.map((p) => ({ ...p, ...FS.akT(p.type) }));
   const nowMin = r.state === 'in' ? Math.max(1, FS.dk(r.clock)) : r.state === 'post' ? Math.max(90, ...P.map((p) => p.min)) : 0;
   const goals = { h: +(r.hg || 0), a: +(r.ag || 0) };
