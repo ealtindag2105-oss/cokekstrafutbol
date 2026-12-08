@@ -37,7 +37,13 @@
     onData(fn) { onData.push(fn); },
   };
   window.claude = { use: async (k) => (k === 'user' ? { id: async () => 'me' } : k === 'db' ? { doc: () => ({ set: async (row) => { store.set('fav', row); refresh(); } }) } : null) };
-  window.addEventListener('DOMContentLoaded', () => { refresh(); if (window.FSLIVE) window.FSLIVE.start(base, refresh, document.body.dataset.stamp || ''); });
+  // Ağır listeler (eksik oyuncular, kalan fikstür, son karşılaşmalar) sayfa açıldıktan sonra ayrı dosyadan gelir
+  const lazyLoad = () => {
+    const L = [...document.querySelectorAll('script[data-src]')];
+    if (!L.length) return;
+    Promise.all(L.map((el) => fetch(el.dataset.src).then((r) => (r.ok ? r.text() : '')).then((t) => { if (t) base[el.id.slice(2)] = d3.csvParse(t.trim()); }).catch(() => {}))).then(refresh);
+  };
+  window.addEventListener('DOMContentLoaded', () => { refresh(); if (window.FSLIVE) window.FSLIVE.start(base, refresh, document.body.dataset.stamp || ''); setTimeout(lazyLoad, 0); });
   // Yalnızca genişlik değişince yeniden çiz (telefonda kaydırırken adres çubuğu yüksekliği değiştirir)
   let t, lastW = window.innerWidth; window.addEventListener('resize', () => { if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(t); t = setTimeout(refresh, 200); });
 })();

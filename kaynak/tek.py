@@ -9,8 +9,19 @@ body=body.replace('Her gün otomatik güncellenir · son maç:',f'Bu kopyadaki v
 assert 'itibarıyla' in body
 body=body.replace('<div class="fs">',f'<div class="fs">\n  <p class="fs-snap">📦 Bu, panonun {stamp} anındaki kopyasıdır; skorlar ve tablolar kendiliğinden güncellenmez. Güncel hali için yeni dosya iste.</p>',1)
 import os
+PWA=len(sys.argv)>4 and sys.argv[4]=='pwa'
+OUTDIR=os.path.dirname(os.path.abspath(sys.argv[3]))
+LAZY={'eksik.csv','takvim.csv','h2h.csv'}  # yalnızca maç penceresi ve takım sayfasında gerekir
+import hashlib
+def yaz(ad, metin):
+    # İçeriğe göre adlandırılmış dosya: değişmedikçe tarayıcı önbellekten okur
+    h=hashlib.sha1(metin.encode()).hexdigest()[:10]; ad=ad.replace('*',h)
+    p=os.path.join(OUTDIR,ad); os.makedirs(os.path.dirname(p),exist_ok=True)
+    open(p,'w',encoding='utf-8').write(metin); return ad
 def data(i,f):
     if not os.path.exists(O+f): return ''
+    if PWA and f in LAZY:
+        return f'<script type="text/plain" id="{i}" data-src="{yaz("veri/"+f.replace(".csv",".*.csv"), open(O+f,encoding="utf-8").read())}"></script>\n'
     t=open(O+f,encoding='utf-8').read().replace('</','<\\/')
     return f'<script type="text/plain" id="{i}">\n{t}</script>\n'
 extra_css='''
@@ -27,7 +38,6 @@ body { padding: 0; overflow-x: clip; }
 .fs-snap.on { background: #0e2b20; color: #e9f5ec; }
 .fs-snap { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--gold); color: var(--ink); font-weight: 600; font-size: 14px; }
 '''
-PWA=len(sys.argv)>4 and sys.argv[4]=='pwa'
 FONT_RE=re.compile(r"@import url\('(https://fonts\.googleapis\.com/[^']+)'\);\n?")
 if PWA:
     # Yazı tipi sayfayı bekletmesin: @import yerine sonradan yüklenen bağlantı
@@ -38,6 +48,12 @@ if PWA:
     else: font_link=''
 else: font_link=''
 pwa_head=('<link rel="manifest" href="manifest.webmanifest">\n<meta name="theme-color" content="#16181d">\n<link rel="apple-touch-icon" href="apple-touch-icon.png">\n<link rel="icon" type="image/png" href="ikon-192.png">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Ekstra Futbol">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<script>if(\'serviceWorker\' in navigator)addEventListener(\'load\',()=>navigator.serviceWorker.register(\'sw.js\').catch(()=>{}));</script>\n') if PWA else ''
+if PWA:
+    head_css=f'<link rel="stylesheet" href="{yaz("stil.*.css", css)}">\n<style>\n{extra_css}\n</style>'
+    scripts=f'<script src="{yaz("d3.*.js", open(SRC+"d3.min.js").read())}"></script>\n<script src="{yaz("app.*.js", shim+chr(10)+calc+chr(10)+draw)}"></script>'
+else:
+    head_css=f'<style>\n{css}\n{extra_css}\n</style>'
+    scripts=f'<script>\n{d3js}\n</script>\n<script>\n{shim}\n</script>\n<script>\n{calc}\n</script>\n<script>\n{draw}\n</script>'
 out=f'''<!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -45,26 +61,12 @@ out=f'''<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Çok Ekstra Futbol</title>
 {pwa_head}{font_link}<meta name="claude:search" content="Avrupa futbol ligleri ve Süper Lig için istatistik panosu. Günün maçları skor kartlarıyla, bahis oranlarından kazanma ve 2.5 üst olasılıkları, canlı ve biten skorlar, puan durumu, takım karşılaştırmaları ve grafikler. Gece mavisi ve turuncu, stadyum ve TV skorbordu görünümünde.">
-<style>
-{css}
-{extra_css}
-</style>
+{head_css}
 </head>
 <body data-stamp="{stamp}">
 {body}
 {data('d-matches','matches.csv')}{data('d-fixtures','fixtures.csv')}{data('d-skorlar','skorlar.csv')}{data('d-nba','basket.csv')}{data('d-eksik','eksik.csv')}{data('d-haberler','haberler.csv')}{data('d-golcu','golcu.csv')}{data('d-h2h','h2h.csv')}{data('d-takvim','takvim.csv')}
-<script>
-{d3js}
-</script>
-<script>
-{shim}
-</script>
-<script>
-{calc}
-</script>
-<script>
-{draw}
-</script>
+{scripts}
 </body>
 </html>
 '''

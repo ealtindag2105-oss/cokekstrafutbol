@@ -822,7 +822,7 @@ dash.calc('karne', {
   title: 'Tahmin karnesi',
   description: 'Bu sezon biten maçlarda üç tahminin tutma yüzdesi: bahis favorisi kazandı mı, oranlara göre 2.5 gol üst/alt tahmini tuttu mu, iki takımın o maça kadarki karşılıklı gol oranına göre KG var/yok tahmini tuttu mu. grp: lig (her lig), hafta (seçili ligin son 8 haftası), band (favorinin olasılık aralığı, tüm ligler).',
   fn: (matches) => {
-    const lg = FS.league(), by = { lig: {}, hafta: {}, band: {} }, tot = { n: 0, fav: 0, favN: 0, ou: 0, ouN: 0, kg: 0, kgN: 0 };
+    const lg = FS.league(), by = { lig: {}, hafta: {}, band: {}, thafta: {} }, tot = { n: 0, fav: 0, favN: 0, ou: 0, ouN: 0, kg: 0, kgN: 0 };
     const add = (o, e) => { o.n++; [['fav', 'favN'], ['ou', 'ouN'], ['kg', 'kgN']].forEach(([k, kn]) => { if (e[k] != null) { o[kn]++; if (e[k]) o[k]++; } }); };
     const box = (grp, k) => by[grp][k] || (by[grp][k] = { n: 0, fav: 0, favN: 0, ou: 0, ouN: 0, kg: 0, kgN: 0 });
     FS.LEAGUES.forEach(([name]) => {
@@ -842,6 +842,7 @@ dash.calc('karne', {
         if (e.fav == null && e.ou == null && e.kg == null) return;
         add(box('lig', name), e); add(tot, e);
         if (name === lg) add(box('hafta', FS.haftaBas(m.date)), e);
+        add(box('thafta', FS.haftaBas(m.date)), e);
         if (e.p != null) add(box('band', e.p < 0.5 ? '<50' : e.p < 0.6 ? '50-60' : e.p < 0.7 ? '60-70' : '70+'), { fav: e.fav });
       });
     });
@@ -852,6 +853,7 @@ dash.calc('karne', {
     const fmt = (d) => new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(d + 'T00:00:00Z'));
     Object.keys(by.hafta).sort().slice(-8).reverse().forEach((k) => out.push(row('hafta', k, `${fmt(k)} – ${fmt(new Date(Date.parse(k + 'T00:00:00Z') + 6 * 864e5).toISOString().slice(0, 10))}`, by.hafta[k])));
     FS.BANDS.forEach(([k, label]) => { if (by.band[k]) out.push(row('band', k, label, by.band[k])); });
+    Object.keys(by.thafta).sort().slice(-6).reverse().forEach((k) => out.push(row('thafta', k, `${fmt(k)} – ${fmt(new Date(Date.parse(k + 'T00:00:00Z') + 6 * 864e5).toISOString().slice(0, 10))}`, by.thafta[k], { favW: by.thafta[k].fav, ouW: by.thafta[k].ou })));
     return out;
   },
 });

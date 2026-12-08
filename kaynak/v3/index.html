@@ -8,7 +8,8 @@
     <button type="button" data-view="bugun">Maçlar</button>
     <button type="button" data-view="canli"><span class="fs-ldot" aria-hidden="true"></span>Canlı <span class="fs-cnt" data-draw="canli-say" data-source="canli" hidden></span></button>
     <button type="button" data-view="favori">Favoriler</button>
-    <button type="button" data-view="tablo" data-grp="takim kars fikstur liderler karne tablo ligler">Ligler</button>
+    <button type="button" data-view="karne">🎯 Tahminler</button>
+    <button type="button" data-view="tablo" data-grp="takim kars fikstur liderler tablo ligler oyuncu">Ligler</button>
     <button type="button" data-view="basket">🏀 Basketbol</button>
     <button type="button" class="fs-tema" data-draw="tema-nav">🌙 Gece modu</button>
     <button type="button" class="fs-tema fs-zil" data-draw="zil-nav" data-source="favori" hidden>🔕 Gol bildirimi</button>
@@ -176,6 +177,11 @@
     <h2><span class="fs-ico">🤯</span>Haftanın sürprizleri</h2>
     <p class="fs-note">Verideki son 7 günde, bugünkü puan durumunda en az 5 sıra aşağıdaki takımın kazandığı maçlar.</p>
     <div class="fs-surp" data-draw="surpriz-liste" data-source="surpriz"></div>
+  </section>
+
+  <section class="fs-card" id="oyuncu" data-v="oyuncu">
+    <h2><span class="fs-ico">👤</span>Oyuncu</h2>
+    <div data-draw="oyuncu-sayfa" data-source="favori"></div>
   </section>
 
   <section class="fs-card" id="karne" data-v="karne">
