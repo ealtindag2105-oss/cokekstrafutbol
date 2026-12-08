@@ -692,7 +692,7 @@ details.fs-card summary { cursor: pointer; font-family: var(--disp); font-size: 
 #ligler { margin-top: 4px; }
 
 /* Haber şeridi */
-.fs-news { display: flex; align-items: stretch; gap: 0; margin: 10px 0 12px; border-radius: 12px; overflow: hidden; background: var(--color-bg-card, rgba(127,127,127,.08)); border: 1px solid var(--color-border-line, rgba(127,127,127,.2)); min-height: 44px; }
+.fs-news { display: flex; align-items: stretch; gap: 0; margin: 0 0 14px; border-radius: 12px; overflow: hidden; background: var(--color-bg-card, rgba(127,127,127,.08)); border: 1px solid var(--color-border-line, rgba(127,127,127,.2)); min-height: 44px; }
 .fs-news[hidden] { display: none; }
 .fs-news .lab { flex: none; display: flex; align-items: center; padding: 0 14px; font-weight: 800; font-size: 13px; letter-spacing: .02em; background: var(--gold); color: var(--ink); white-space: nowrap; }
 .fs-news .vp { flex: 1; overflow: hidden; position: relative; -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
@@ -726,10 +726,10 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
 
 </style>
 </head>
-<body data-stamp="08.12.2026 05:59">
+<body data-stamp="08.12.2026 06:00">
 
 <div class="fs">
-  <p class="fs-snap">📦 Bu, panonun 08.12.2026 05:59 anındaki kopyasıdır; skorlar ve tablolar kendiliğinden güncellenmez. Güncel hali için yeni dosya iste.</p>
+  <p class="fs-snap">📦 Bu, panonun 08.12.2026 06:00 anındaki kopyasıdır; skorlar ve tablolar kendiliğinden güncellenmez. Güncel hali için yeni dosya iste.</p>
   <nav class="fs-nav" aria-label="Bölümler">
     <span class="brand"><svg class="fs-logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="fsLg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4ff3a"/><stop offset="1" stop-color="#22c55e"/></linearGradient><radialGradient id="fsLb" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#e8f2ea"/><stop offset="1" stop-color="#b9cdbf"/></radialGradient><clipPath id="fsLc"><circle cx="34" cy="32" r="17"/></clipPath></defs><path d="M32 3 56 11v19c0 15-10 26-24 31C18 56 8 45 8 30V11z" fill="#0b2a17" stroke="url(#fsLg)" stroke-width="3" stroke-linejoin="round"/><g stroke="url(#fsLg)" stroke-width="2.6" stroke-linecap="round" opacity=".9"><path d="M11 25h8"/><path d="M9 32h9"/><path d="M11 39h8"/></g><circle cx="34" cy="32" r="17" fill="url(#fsLb)"/><g clip-path="url(#fsLc)" fill="#0b2a17"><path d="m34 25 6.7 4.9-2.6 7.9h-8.2l-2.6-7.9z"/><path d="m34 13 5 3.4-1.4 5.4h-7.2L29 16.4zM51 26l-1 6-5.3 2.6-3.3-6.6 3.6-4.6zM45 46l-5.6 1.7-3.2-4.6 2.5-5.4 6.3.2zM23 46l-1.7-6.3 6.3-.2 2.5 5.4-3.2 4.6zM17 26l6-2.6 3.6 4.6-3.3 6.6L18 32z"/></g><circle cx="34" cy="32" r="17" fill="none" stroke="#0b2a17" stroke-width="1.6"/><path d="m50 7 1.5 3.2 3.5.4-2.6 2.4.7 3.4-3.1-1.8-3.1 1.8.7-3.4-2.6-2.4 3.5-.4z" fill="#d4ff3a"/></svg><span>Çok Ekstra Futbol</span></span>
     <button type="button" data-view="bugun">Maçlar</button>
@@ -754,14 +754,13 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
       <div class="fs-pill"><p class="k">⚽ Gol / maç</p><p class="v" data-draw="mbg" data-source="ligort" data-field="gpm" data-row="0">—</p></div>
       <div class="fs-pill"><p class="k">📅 Oynanan maç</p><p class="v" data-draw="p-mac" data-source="ligort" data-field="matches" data-row="0">—</p></div>
     </div>
-    <p class="fs-fresh"><span class="fs-dot"></span>Bu kopyadaki veriler 08.12.2026 05:59 (TR saati) itibarıyla · son maç: <span data-draw="son-mac" data-source="guncel" data-field="last" data-row="0">—</span></p>
+    <p class="fs-fresh"><span class="fs-dot"></span>Bu kopyadaki veriler 08.12.2026 06:00 (TR saati) itibarıyla · son maç: <span data-draw="son-mac" data-source="guncel" data-field="last" data-row="0">—</span></p>
     </div>
     <aside class="hero-r" data-draw="hero-canli" data-source="canli" aria-label="Canlı skorlar"></aside>
   </header>
 
-  <div class="fs-news" id="haberler" data-v="bugun" data-draw="haber-serit" data-source="haberler" aria-label="Güncel futbol haberleri"></div>
-
   <section class="fs-card fs-anim" id="bugun" data-v="bugun">
+    <div class="fs-news" id="haberler" data-draw="haber-serit" data-source="haberler" aria-label="Güncel futbol haberleri"></div>
     <h2><span class="fs-ico">📅</span>Maçlar <span class="fs-day" data-draw="bugun-gun" data-source="bugun" data-field="day" data-row="0">—</span><span class="fs-spacer"></span>
       <span class="fs-seg" role="group" aria-label="Sıralama"><button type="button" data-bsira="saat">Saat</button><button type="button" data-bsira="onem">Önem</button><button type="button" data-bsira="ust">2.5 gol üst</button><button type="button" data-bsira="fav">Favori</button></span>
     </h2>
