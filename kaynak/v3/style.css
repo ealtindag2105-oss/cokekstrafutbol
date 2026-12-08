@@ -466,7 +466,7 @@ details.fs-card summary { cursor: pointer; font-family: var(--disp); font-size: 
 .fs-lede b { color: var(--gold); }
 .hero-r { background: rgba(0,0,0,.22); border-color: rgba(255,255,255,.10); backdrop-filter: none; box-shadow: none; }
 .hero-r .m { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.07); }
-.hero-r .m:hover { background: rgba(198,241,53,.10); border-color: rgba(198,241,53,.45); }
+.hero-r .m:hover { background: rgba(255,176,32,.10); border-color: rgba(255,176,32,.45); }
 .hero-r .m .c { color: #ff9a9d; }
 .fs-snap.on { background: var(--ink); color: #e9f5ec; }
 .fs-toast { border-bottom-color: var(--gold); }
@@ -993,3 +993,18 @@ details.fs-card summary { cursor: pointer; font-family: var(--disp); font-size: 
 @container (max-width: 400px) { .fs-sira button small { display: none; } }
 .fs-filt { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--gold) 16%, transparent); font-weight: 700; }
 .fs-filt0 { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+/* Renkler: yeşil ve lacivert yerine grafit + kehribar vurgu, ev sahibi mor (2026-12-08) */
+.fs { --pitch: #1d2027; --pitch2: #f08c00; --gold: #ffb020; --blue: #8b5cf6; --ink: #1d2027; --acc: #c26a00; --violet: #8b5cf6;
+  --color-panel: #ffffff; --color-bg: #f4f4f6; --color-fg: #16181d; --color-fg-muted: #5d6470; --color-border-line: #e1e3e8;
+  --cds-chart-grid: #e7e8ec; --cds-chart-axis: #bfc3cb; --cds-text-secondary: #5d6470; --cds-chart-muted: #c9ccd3; --cds-surface-popover: #ffffff; --cds-border: #e1e3e8;
+  --ground: #ebecef; border-radius: 0; padding: 14px; min-height: 100vh; }
+.fs.night { --pitch: #121418; --pitch2: #ffb020; --ink: #1d2027; --acc: #ffb020; --color-panel: #17191f; --color-bg: #101216; --color-fg: #eceef2; --color-fg-muted: #9aa1ad; --color-border-line: #272b34;
+  --cds-chart-grid: #22262e; --cds-chart-axis: #3a3f4a; --cds-text-secondary: #9aa1ad; --cds-chart-muted: #3f4450; --cds-surface-popover: #1b1e25; --cds-border: #2c313b;
+  --ground: #0b0c0f; }
+.fs-nav { background: rgba(23, 25, 31, .97); border-color: rgba(255,255,255,.07); }
+.fs-hero { background: radial-gradient(ellipse 70% 90% at 70% -20%, rgba(255,176,32,.16), transparent 60%), repeating-linear-gradient(90deg, rgba(255,255,255,.03) 0 72px, transparent 72px 144px), linear-gradient(180deg, #2a2d36 0%, #1d2027 100%); box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+.fs-kadro .rt.p8, .fs-oyn .big.p8 { fill: #1f9d55; background: #1f9d55; }
+.fs-kadro .rt.p7, .fs-oyn .big.p7 { fill: #3fb6a8; background: #3fb6a8; }
+.fs-tema { margin-top: 6px; color: rgba(255,255,255,.85) !important; border: 1px solid rgba(255,255,255,.14) !important; }
+@media (min-width: 980px) { .fs { grid-template-columns: 240px minmax(0, 1fr); gap: 16px; } }

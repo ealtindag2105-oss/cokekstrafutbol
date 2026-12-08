@@ -18,9 +18,9 @@ extra_css='''
   --cds-font-size-caption: 13px; --cds-font-size-body: 15px; --cds-font-size-heading: 22px; --cds-font-weight-medium: 600; --cds-chart-reference: #8a948e;
   --cds-shadow-popover: 0 4px 14px rgba(0,0,0,.2); --font-anthropic-sans: system-ui, -apple-system, 'Segoe UI', sans-serif; --font-anthropic-serif: Georgia, serif; }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: #071230; }
-body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
-.fs { max-width: 1240px; margin: 0 auto; }
+html, body { margin: 0; background: #0b0c0f; }
+body { padding: 0; overflow-x: clip; }
+.fs { max-width: none; margin: 0; min-height: 100vh; border-radius: 0; }
 .dash-select { font: inherit; font-size: 15px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); max-width: 100%; }
 .dash-skeleton { opacity: .5; }
 .fs-toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 50; max-width: calc(100% - 32px); white-space: pre-line; background: var(--ink); color: #fff; font-weight: 700; font-size: 16px; padding: 12px 18px; border-radius: 14px; border-bottom: 4px solid var(--gold); box-shadow: 0 8px 24px rgba(0,0,0,.35); }

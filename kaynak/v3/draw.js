@@ -59,17 +59,20 @@ dash.onData(() => {
   });
 });
 
-dash.draw('tema-btn', (b) => {
+FS.temaBtn = (b) => {
   const night = FS.isNight();
-  b.textContent = night ? '☀️ Gündüz' : '🌙 Gece modu';
+  b.textContent = night ? '☀️ Gündüz modu' : '🌙 Gece modu';
+  b.title = night ? 'Açık renklere geç' : 'Koyu renklere geç';
   b.onclick = () => {
     FS.theme = !night;
     document.querySelectorAll('.fs').forEach((r) => r.classList.toggle('night', FS.theme));
-    dash.draw('tema-btn');
+    dash.draw('tema-btn'); dash.draw('tema-nav');
     const fav = FS.favRow() || {};
     FS.save({ league: fav.league || '', team: fav.team || '', theme: FS.theme ? 'night' : 'day' });
   };
-});
+};
+dash.draw('tema-btn', FS.temaBtn);
+dash.draw('tema-nav', FS.temaBtn);
 
 dash.draw('fav-btn', (b) => {
   const t = FS.first('team', 'team'), fav = FS.favRow();
