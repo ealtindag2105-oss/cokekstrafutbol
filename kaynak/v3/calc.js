@@ -551,8 +551,8 @@ dash.calc('bugun', {
   title: 'Günün maçları',
   description: 'Seçilen gün (bugün, yarın ya da 2 gün sonra; Türkiye saatiyle) tüm liglerde oynanacak maçlar: iki takımın sırası ve formu, bahis oranlarından hesaplanan 1/X/2 ve 2.5 gol üst olasılığı, gol beklentisi, iki takımın bu sezonki maçlarında 2.5 gol üst ve karşılıklı gol oranlarının ortalaması; başlamış maçların skoru ve biten maçlarda favorinin kazanıp kazanmadığı.',
   fn: (fixtures, matches, skorlar) => {
-    const off = Math.max(0, Math.min(2, +dash.params().gun || 0));
-    const rows = FS.dayRows(FS.allFx(fixtures, skorlar), matches, FS.skorMap(skorlar), FS.dayOf(off));
+    const off = Math.max(0, Math.min(2, +dash.params().gun || 0)), d0 = FS.dayOf(0), d2 = FS.dayOf(2);
+    const rows = FS.dayRows(FS.allFx(fixtures, skorlar), matches, FS.skorMap(skorlar), dash.params().gun === 't' ? (f) => f.day >= d0 && f.day <= d2 : FS.dayOf(off));
     const k = dash.params().bugunsira || 'saat';
     const by = {
       saat: (a, b) => a.ts - b.ts,

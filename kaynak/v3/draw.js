@@ -553,11 +553,17 @@ FS.status = (when, r, now) => {
 
 FS.GUNLER = ['Bugün', 'Yarın', '2 gün sonra'];
 FS.gun = () => Math.max(0, Math.min(2, +dash.params().gun || 0));
+FS.tum = () => dash.params().gun === 't';
 FS.dayLbl = (d, o) => new Intl.DateTimeFormat('tr-TR', Object.assign({ day: 'numeric', month: 'long', weekday: 'long', timeZone: 'UTC' }, o || {})).format(new Date(d + 'T00:00:00Z'));
 
 dash.draw('gun-sec', (box) => {
-  const cur = FS.gun();
-  box.replaceChildren(...FS.GUNLER.map((t, i) => {
+  const cur = FS.tum() ? -1 : FS.gun();
+  const all = FS.el('button', '');
+  all.type = 'button';
+  all.setAttribute('aria-pressed', String(cur === -1));
+  all.append(FS.el('span', 'g', 'Tümü'), FS.el('span', 'd', '3 günün maçları'));
+  all.onclick = () => dash.setParams({ gun: 't' });
+  box.replaceChildren(all, ...FS.GUNLER.map((t, i) => {
     const b = FS.el('button', '');
     b.type = 'button';
     b.setAttribute('aria-pressed', String(i === cur));
@@ -568,8 +574,8 @@ dash.draw('gun-sec', (box) => {
 });
 
 dash.draw('bugun-gun', (el) => {
-  const i = FS.gun();
-  el.textContent = FS.GUNLER[i] + ' · ' + FS.dayLbl(FS.dayOf(i));
+  const i = FS.gun(), s = { month: 'long', weekday: undefined };
+  el.textContent = FS.tum() ? `Tüm maçlar · ${FS.dayLbl(FS.dayOf(0), s)} – ${FS.dayLbl(FS.dayOf(2), s)}` : FS.GUNLER[i] + ' · ' + FS.dayLbl(FS.dayOf(i));
 });
 
 dash.draw('bugun-ozet', (box) => {
@@ -643,14 +649,29 @@ dash.draw('bugun-kartlar', (box) => {
   box.replaceChildren();
   FS.state(box, 'bugun');
   if (d.status !== 'ok') { if (d.status === 'error') FS.msg(box, 'fs-err', 'Bugünün maçları yüklenemedi.'); return; }
-  if (!d.data.length) { FS.msg(box, 'fs-note', FS.GUNLER[FS.gun()] + ' için takip edilen liglerde maç görünmüyor. Başka bir gün seç.'); return; }
+  if (!d.data.length) { FS.msg(box, 'fs-note', (FS.tum() ? 'Önümüzdeki 3 günde' : FS.GUNLER[FS.gun()] + ' için') + ' takip edilen liglerde maç görünmüyor.'); return; }
   const now = Date.now(), pc = (v) => (v == null ? '—' : '%' + v);
-  box.append(...d.data.map((r) => {
-    const b = FS.el('button', 'fs-today');
+  const grp = FS.tum() && (dash.params().bugunsira || 'saat') === 'saat';
+  let lastDay = null;
+  box.append(...d.data.flatMap((r) => {
+    const hd = [];
+    if (grp && r.day !== lastDay) {
+      lastDay = r.day;
+      const off = [0, 1, 2].find((k) => FS.dayOf(k) === r.day), n = d.data.filter((x) => x.day === r.day).length;
+      const h = FS.el('h3', 'fs-gunhd');
+      h.append(FS.el('span', 'g', off != null ? FS.GUNLER[off] : ''), FS.el('span', 'd', FS.dayLbl(r.day)), FS.el('span', 'n', n + ' maç'));
+      hd.push(h);
+    }
+    return [...hd, FS.todayCard(r, now, pc)];
+  }));
+});
+FS.todayCard = (r, now, pc) => {
+  {
+    const b = FS.el('button', 'fs-today'), dl = [0, 1, 2].find((k) => FS.dayOf(k) === r.day);
     b.type = 'button';
     b.title = 'Bu maçın istatistiklerini aç';
     const when = FS.el('div', 'when');
-    when.append(FS.el('span', 'lg', `${r.flag} ${r.short}`), FS.el('span', 'tm', r.time));
+    when.append(FS.el('span', 'lg', `${r.flag} ${r.short}`), FS.el('span', 'tm', (FS.tum() && dl ? FS.GUNLER[dl] + ' ' : '') + r.time));
     FS.status(when, r, now);
     const side = (name, rank, form, rec, recLbl, g, og) => {
       const s = FS.el('div', 'side');
@@ -698,8 +719,8 @@ dash.draw('bugun-kartlar', (box) => {
     if (r.tags) { const tg = FS.el('div', 'tags'); r.tags.split('|').forEach((t) => tg.append(FS.el('span', 'tag' + (t.startsWith('2.5 gol üst') ? ' hot' : t.startsWith('2.5 gol alt') ? ' cold' : ''), t))); b.append(tg); }
     b.onclick = () => FS.detay(r);
     return b;
-  }));
-});
+  }
+};
 
 // Favoriler: üç günün en net favorileri; Kazanır, Gol, Korner ve Kart başlıklarında
 FS.FAVTUR = {
@@ -1492,7 +1513,7 @@ dash.draw('turk-blok', (box) => {
   const d = dash.data('bugun');
   if (d.status !== 'ok') { box.hidden = true; return; }
   const TR = 'Süper Lig (Türkiye)', isTR = (r) => r.league === TR || (r.cup && (r.hlg === TR || r.alg === TR));
-  let rows = d.data.filter(isTR), head = '🇹🇷 Türk futbolu · ' + FS.GUNLER[FS.gun()];
+  let rows = d.data.filter(isTR), head = '🇹🇷 Türk futbolu · ' + (FS.tum() ? 'önümüzdeki 3 gün' : FS.GUNLER[FS.gun()]);
   if (!rows.length) {
     const fx = dash.data('fixtures'), ma = dash.data('matches'), sk = dash.data('skorlar');
     if (fx.status === 'ok' && ma.status === 'ok' && sk.status === 'ok') {
@@ -1511,7 +1532,7 @@ dash.draw('turk-blok', (box) => {
   rows.forEach((r) => {
     const b = FS.el('button', 'm' + (r.state === 'in' ? ' live' : ''));
     b.type = 'button';
-    const sc = r.hg != null ? `${r.hg} - ${r.ag}` : r.time;
+    const dl = [0, 1, 2].find((k) => FS.dayOf(k) === r.day), sc = r.hg != null ? `${r.hg} - ${r.ag}` : (FS.tum() && dl ? FS.GUNLER[dl] + ' ' : '') + r.time;
     b.append(FS.el('span', 'lg', r.cup ? `${r.flag} ${r.short}` : ''), FS.badgeEl(r.home, 'sm b1'), FS.el('span', 'h', r.home), FS.el('b', 'sc', r.state === 'in' ? `${sc} · ${r.clock}` : sc), FS.el('span', 'a', r.away), FS.badgeEl(r.away, 'sm b2'));
     if (r.pH != null && r.state !== 'post') b.append(FS.el('small', 'pr', `1 %${r.pH} · X %${r.pD} · 2 %${r.pA}`));
     b.onclick = () => FS.detay(r);
