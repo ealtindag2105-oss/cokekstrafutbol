@@ -2242,6 +2242,8 @@ FS.tahminBox = (r) => {
     kz.append(FS.el('p', 'an', who ? (mx >= 55 ? `${who} açık favori.` : mx >= 42 ? `${who} biraz önde görünüyor.` : 'Çok dengeli bir maç; sonuç her şeye açık.') : 'Beraberlik en olası sonuç görünüyor.'));
   } else kz.append(FS.el('p', 'an', 'Bu maç için bahis oranı yok, kazanma ihtimali hesaplanamadı.'));
   w.append(kz);
+  const fv = FS.favoriBox(r);
+  if (fv) w.append(fv);
   const ls = FS.el('div', 'ls');
   const q = (ico, soru, cevap, alt, pct) => {
     const it = FS.el('div', 'it');
@@ -2472,3 +2474,62 @@ dash.draw('oyuncu-sayfa', (box) => {
     if (I.kar && I.kar.length) { const ol = FS.el('div', 'fs-oykar'); I.kar.forEach((q2) => { const li = FS.el('span', 'k' + (q2.loan ? ' loan' : '')); li.append(FS.el('b', '', q2.t), FS.el('small', '', [q2.y, q2.loan ? 'kiralık' : '', q2.fee].filter(Boolean).join(' · '))); ol.append(li); }); box.append(FS.el('h3', 'fs-kh', 'Oynadığı kulüpler'), ol); }
   }
 });
+
+// Maç özelinde "bizim favorimiz": kazanan, gol, korner, kart için en olası tahmin ve aralarından en güçlüsü
+FS.poisAlt = (lam, k) => { let t = 0, p = Math.exp(-lam); for (let i = 0; i <= k; i++) { t += p; p *= lam / (i + 1); } return t; }; // P(X <= k)
+FS.favoriSec = (r) => {
+  const has = (v) => v != null && v !== '' && isFinite(+v) && +v > 0, P = (x) => Math.round(x * 100), out = [];
+  // Bir kategoride: %85'i geçmeyen en yüksek olasılık (aşırı kolay tahminleri ele), en az %55
+  const best = (cat, ico, opts) => { const ok = opts.filter((o) => o.p != null && o.p <= 85 && o.p >= 55).sort((x, y) => y.p - x.p); if (ok.length) out.push({ cat, ico, ...ok[0] }); };
+  if (r.pH != null) {
+    const o = [{ t: `${r.home} kazanır`, p: r.pH }, { t: `${r.away} kazanır`, p: r.pA }];
+    if (Math.max(r.pH, r.pA) < 55) o.push({ t: `${r.home} kaybetmez (kazanır ya da berabere)`, p: r.pH + r.pD }, { t: `${r.away} kaybetmez (kazanır ya da berabere)`, p: r.pA + r.pD });
+    best('Maçın sonucu', '🏆', o);
+  }
+  if (has(r.xgT)) {
+    const lam = +r.xgT, o3 = r.pO25 ?? r.o25, ov25 = o3 != null ? o3 : P(1 - FS.poisAlt(lam, 2));
+    const o = [{ t: 'En az 2 gol olur', p: P(1 - FS.poisAlt(lam, 1)) }, { t: 'En az 3 gol olur', p: ov25 }, { t: 'En fazla 2 gol olur', p: 100 - ov25 }, { t: 'En fazla 3 gol olur', p: P(FS.poisAlt(lam, 3)) }];
+    if (r.btts != null) o.push({ t: 'İki takım da gol atar', p: r.btts }, { t: 'En az bir takım gol atamaz', p: 100 - r.btts });
+    best('Goller', '⚽', o);
+  }
+  if (has(r.xcT)) {
+    const lam = +r.xcT, o = [];
+    for (const k of [9, 10, 11]) { // yaygın baraj: 8.5 / 9.5 / 10.5
+      let up = 1 - FS.poisAlt(lam, k - 1); // k veya daha fazla
+      if (k === 10 && r.c95 != null) up = (up + r.c95 / 100) / 2;
+      o.push({ t: `En az ${k} korner olur`, p: P(up) }, { t: `En fazla ${k - 1} korner olur`, p: 100 - P(up) });
+    }
+    best('Kornerler', '🚩', o);
+  }
+  if (has(r.xkT)) {
+    const lam = +r.xkT, o = [];
+    for (const k of [4, 5, 6]) { // yaygın baraj: 3.5 / 4.5 / 5.5
+      let up = 1 - FS.poisAlt(lam, k - 1);
+      if (k === 5 && r.k45 != null) up = (up + r.k45 / 100) / 2;
+      o.push({ t: `En az ${k} kart çıkar`, p: P(up) }, { t: `En fazla ${k - 1} kart çıkar`, p: 100 - P(up) });
+    }
+    best('Kartlar', '🟨', o);
+  }
+  return out.sort((x, y) => y.p - x.p);
+};
+FS.favoriBox = (r) => {
+  const L = FS.favoriSec(r);
+  if (!L.length) return null;
+  const w = FS.el('div', 'fs-fav1'), top = L[0];
+  w.append(FS.el('div', 'q', '⭐ Bu maçta bizim favorimiz'));
+  const hero = FS.el('div', 'hero');
+  hero.append(FS.el('span', 'i', top.ico), FS.el('b', '', top.t), FS.el('span', 'pc', '%' + top.p));
+  w.append(hero, FS.el('p', 'an', `Bu maç için baktığımız tahminler arasında tutma ihtimali en yüksek olanı bu (${top.cat.toLowerCase()}).`));
+  if (L.length > 1) {
+    w.append(FS.el('div', 'sh', 'Diğer konularda en olası olanlar'));
+    L.slice(1).forEach((x) => {
+      const it = FS.el('div', 'it');
+      const t = FS.el('div', 't'); t.append(FS.el('small', '', x.cat), FS.el('b', '', x.t));
+      const m = FS.el('span', 'm'); const f = FS.el('i'); f.style.width = x.p + '%'; m.append(f, FS.el('em', '', '%' + x.p));
+      it.append(FS.el('span', 'i', x.ico), t, m); w.append(it);
+    });
+  }
+  const yok = ['Maçın sonucu', 'Goller', 'Kornerler', 'Kartlar'].filter((c) => !L.some((x) => x.cat === c));
+  w.append(FS.el('p', 'fs-note sm', (yok.length ? `${yok.join(', ')}: net bir tahmin yok, iki taraf da yakın. ` : '') + 'Yüzdeler bahis oranlarından ve iki takımın bu sezonki maç ortalamalarından hesaplanır; kesin sonuç değildir.'));
+  return w;
+};

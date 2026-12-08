@@ -1119,3 +1119,17 @@ body.night .fs-toast { background: #fff; color: #000; }
 .fs-oykar .k.loan { border-style: dashed; }
 .fs-oykar small { color: var(--color-fg-muted); }
 .fs-oyn .fs-btn.sm { margin-top: 8px; font-size: 12px; }
+.fs-fav1 { border: 2px solid #f5b301; border-radius: 14px; padding: 12px 14px; display: grid; gap: 8px; background: color-mix(in srgb, #f5b301 7%, transparent); }
+.fs-fav1 > .q { font-weight: 800; font-size: 15px; }
+.fs-fav1 .hero { display: flex; align-items: center; gap: 10px; background: #f5b301; color: #16181d; border-radius: 10px; padding: 10px 12px; }
+.fs-fav1 .hero .i { font-size: 22px; }
+.fs-fav1 .hero b { flex: 1; font-size: 17px; line-height: 1.2; }
+.fs-fav1 .hero .pc { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 26px; }
+.fs-fav1 .an { margin: 0; font-size: 13px; color: var(--color-fg-muted); }
+.fs-fav1 .sh { font-size: 12px; font-weight: 700; color: var(--color-fg-muted); text-transform: uppercase; letter-spacing: .04em; margin-top: 4px; }
+.fs-fav1 .it { display: grid; grid-template-columns: 26px 1fr 110px; align-items: center; gap: 8px; }
+.fs-fav1 .it .t { display: grid; }
+.fs-fav1 .it .t small { font-size: 11px; color: var(--color-fg-muted); }
+.fs-fav1 .it .m { position: relative; height: 18px; border-radius: 9px; background: color-mix(in srgb, var(--color-fg-muted) 18%, transparent); overflow: hidden; }
+.fs-fav1 .it .m i { position: absolute; inset: 0 auto 0 0; background: #f5b301; border-radius: 9px; }
+.fs-fav1 .it .m em { position: relative; display: block; text-align: center; font-style: normal; font-weight: 800; font-size: 12px; line-height: 18px; }
