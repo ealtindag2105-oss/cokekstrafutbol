@@ -1132,21 +1132,8 @@ dash.draw('mac-detay', (box) => {
     if (r.state === 'post') { const v = FS.verdictEl(r, 'res'); if (v) body.append(v); }
     const pre = FS.el('div', 'pre');
     pre.append(FS.el('div', 'hd', '🔮 Maç öncesi tahmin'));
-    const prob = FS.el('div', 'prob');
-    if (r.pH != null) [['1', r.pH, 'h'], ['X', r.pD, 'd'], ['2', r.pA, 'a']].forEach(([l, v, c]) => { const s2 = FS.el('span', 'seg ' + c, `${l} %${v}`); s2.style.flexGrow = String(Math.max(v, 12)); prob.append(s2); });
-    else prob.append(FS.el('span', 'seg none', 'Oran yok'));
-    const g = FS.el('div', 'g');
-    const cell = (k, v, s2) => { const c = FS.el('div', 'c'); c.append(FS.el('span', 'k', k), FS.el('b', '', v), FS.el('span', 's', s2)); return c; };
-    g.append(
-      cell('⚽ Gol beklentisi', `${D(r.xgH)} – ${D(r.xgA)}`, `toplam ${D(r.xgT)}`),
-      cell('🔥 2.5 gol üst', pc(r.pO25 ?? r.o25), `sezonda ${pc(r.o25)}`),
-      cell('🤝 KG var', pc(r.btts), 'iki takımın sezonu'),
-      cell('🚩 Korner', `${D(r.xcH)} – ${D(r.xcA)}`, `toplam ${D(r.xcT)}`),
-      cell('🟨 Kart', `${D(r.xkH)} – ${D(r.xkA)}`, `toplam ${D(r.xkT)}`),
-      cell('🏠 İç / dış saha', `${r.homeRec} · ${r.awayRec}`, 'G-B-M'),
-    );
     const EK = FS.eksik(r), RA = EK && EK.adj ? { ...r, xgH: EK.adj.xgH, xgA: EK.adj.xgA, xgT: EK.adj.xgT } : r;
-    pre.append(prob, g);
+    pre.append(FS.tahminBox(r));
     const rl = FS.refLine(r), kb = FS.kuponBox(r, FS.oranlar(RA)), hh = FS.h2hBox(r);
     if (hh) pre.append(hh);
     if (rl) pre.append(rl);
@@ -2136,3 +2123,44 @@ FS.nrm = (t) => String(t || '').replace(/ı/g, 'i').replace(/İ/g, 'I').normaliz
   addEventListener('resize', () => { if (!pan.hidden) place(); });
   addEventListener('scroll', () => { if (!pan.hidden) place(); }, { passive: true });
 })();
+
+// Maç öncesi tahmin: soru-cevap biçiminde, sade
+FS.ihtimal = (v) => (v == null ? '' : v >= 65 ? 'büyük ihtimalle evet' : v >= 55 ? 'olması biraz daha olası' : v >= 45 ? 'yarı yarıya' : v >= 35 ? 'pek olası değil' : 'düşük ihtimal');
+FS.tahminBox = (r) => {
+  const D = FS.dec, w = FS.el('div', 'fs-tah');
+  const kz = FS.el('div', 'kz');
+  kz.append(FS.el('div', 'q', '🏆 Kim kazanır?'));
+  if (r.pH != null) {
+    const bar = FS.el('div', 'bar');
+    [[r.home + ' kazanır', r.pH, 'h'], ['Beraberlik', r.pD, 'd'], [r.away + ' kazanır', r.pA, 'a']].forEach(([l, v, c]) => {
+      const sg = FS.el('div', 'sg ' + c); sg.style.flexGrow = String(Math.max(v, 14));
+      sg.append(FS.el('b', '', '%' + v), FS.el('span', '', l));
+      bar.append(sg);
+    });
+    kz.append(bar);
+    const mx = Math.max(r.pH, r.pD, r.pA), who = mx === r.pH ? r.home : mx === r.pA ? r.away : null;
+    kz.append(FS.el('p', 'an', who ? (mx >= 55 ? `${who} açık favori.` : mx >= 42 ? `${who} biraz önde görünüyor.` : 'Çok dengeli bir maç; sonuç her şeye açık.') : 'Beraberlik en olası sonuç görünüyor.'));
+  } else kz.append(FS.el('p', 'an', 'Bu maç için bahis oranı yok, kazanma ihtimali hesaplanamadı.'));
+  w.append(kz);
+  const ls = FS.el('div', 'ls');
+  const q = (ico, soru, cevap, alt, pct) => {
+    const it = FS.el('div', 'it');
+    it.append(FS.el('span', 'i', ico));
+    const t = FS.el('div', 't');
+    t.append(FS.el('span', 'q', soru), FS.el('b', '', cevap));
+    if (alt) t.append(FS.el('small', '', alt));
+    it.append(t);
+    if (pct != null) { const m = FS.el('span', 'm'); const f = FS.el('i'); f.style.width = Math.min(100, pct) + '%'; m.append(f, FS.el('em', '', '%' + pct)); it.append(m); }
+    ls.append(it);
+  };
+  const o3 = r.pO25 ?? r.o25;
+  q('⚽', 'Kaç gol olur?', `Ortalama ${D(r.xgT)} gol bekleniyor`, `${r.home} ${D(r.xgH)} · ${r.away} ${D(r.xgA)}`);
+  if (o3 != null) q('🔥', '3 veya daha fazla gol olur mu?', `%${o3} ihtimal: ${FS.ihtimal(o3)}`, r.o25 != null ? `İki takımın bu sezonki maçlarının %${r.o25}'inde 3+ gol oldu` : '', o3);
+  if (r.btts != null) q('🤝', 'İki takım da gol atar mı?', `%${r.btts} ihtimal: ${FS.ihtimal(r.btts)}`, 'İki takımın bu sezonki maçlarına göre', r.btts);
+  q('🚩', 'Kaç korner olur?', `Yaklaşık ${Math.round(r.xcT)} korner`, `${r.home} ${D(r.xcH)} · ${r.away} ${D(r.xcA)}${r.c95 != null ? ` · 10+ korner ihtimali %${r.c95}` : ''}`);
+  q('🟨', 'Kaç kart çıkar?', `Yaklaşık ${Math.round(r.xkT)} kart`, `${r.home} ${D(r.xkH)} · ${r.away} ${D(r.xkA)}${r.k45 != null ? ` · 5+ kart ihtimali %${r.k45}` : ''}`);
+  const rec = (x) => { const [g, b, m] = String(x || '').split('-'); return g == null || m == null ? '—' : `${g} galibiyet, ${b} beraberlik, ${m} mağlubiyet`; };
+  if (r.homeRec && r.homeRec !== '—') q('🏠', 'Bu sezon evinde ve deplasmanda', `${r.home} evinde: ${rec(r.homeRec)}`, `${r.away} deplasmanda: ${rec(r.awayRec)}`);
+  w.append(ls);
+  return w;
+};
