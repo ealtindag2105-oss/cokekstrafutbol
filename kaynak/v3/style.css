@@ -1140,3 +1140,8 @@ body.night .fs-toast { background: #fff; color: #000; }
 .fs-fav1 .it.r { grid-template-columns: 26px 1fr; }
 .fs-fk1 { margin-bottom: 14px; }
 .fs-fk1 .fs-tah, .fs-fk1 .ls { margin: 0; }
+.fs-tah .kz .sg .tp { display: inline-flex; align-items: center; gap: 6px; }
+.fs-tah .kz .sg .tp .fs-badge { width: 20px; height: 20px; flex: none; }
+.fs-fav1 .hero .fs-badge, .fs-fav1 .it .fs-badge { width: 26px; height: 26px; flex: none; }
+.fs-fav1 .it.r .tm { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 4px; }
+.fs-fav1 .it.r .tm .fs-badge { width: 16px; height: 16px; }

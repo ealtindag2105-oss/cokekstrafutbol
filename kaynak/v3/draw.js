@@ -2232,9 +2232,10 @@ FS.tahminBox = (r) => {
   kz.append(FS.el('div', 'q', '🏆 Kim kazanır?'));
   if (r.pH != null) {
     const bar = FS.el('div', 'bar');
-    [[r.home + ' kazanır', r.pH, 'h'], ['Beraberlik', r.pD, 'd'], [r.away + ' kazanır', r.pA, 'a']].forEach(([l, v, c]) => {
+    [[r.home + ' kazanır', r.pH, 'h', r.home], ['Beraberlik', r.pD, 'd'], [r.away + ' kazanır', r.pA, 'a', r.away]].forEach(([l, v, c, tm]) => {
       const sg = FS.el('div', 'sg ' + c); sg.style.flexGrow = String(Math.max(v, 14));
-      sg.append(FS.el('b', '', '%' + v), FS.el('span', '', l));
+      const tp = FS.el('span', 'tp'); if (tm) tp.append(FS.badgeEl(tm)); tp.append(FS.el('b', '', '%' + v));
+      sg.append(tp, FS.el('span', '', l));
       bar.append(sg);
     });
     kz.append(bar);
@@ -2482,8 +2483,8 @@ FS.favoriSec = (r) => {
   // Bir kategoride: %85'i geçmeyen en yüksek olasılık (aşırı kolay tahminleri ele), en az %55
   const best = (cat, ico, opts) => { const ok = opts.filter((o) => o.p != null && o.p <= 85 && o.p >= 55).sort((x, y) => y.p - x.p); if (ok.length) out.push({ cat, ico, ...ok[0] }); };
   if (r.pH != null) {
-    const o = [{ t: `${r.home} kazanır`, p: r.pH, chk: (m) => m.hg > m.ag }, { t: `${r.away} kazanır`, p: r.pA, chk: (m) => m.ag > m.hg }];
-    if (Math.max(r.pH, r.pA) < 55) o.push({ t: `${r.home} kaybetmez (kazanır ya da berabere)`, p: r.pH + r.pD, chk: (m) => m.hg >= m.ag }, { t: `${r.away} kaybetmez (kazanır ya da berabere)`, p: r.pA + r.pD, chk: (m) => m.ag >= m.hg });
+    const o = [{ t: `${r.home} kazanır`, team: r.home, p: r.pH, chk: (m) => m.hg > m.ag }, { t: `${r.away} kazanır`, team: r.away, p: r.pA, chk: (m) => m.ag > m.hg }];
+    if (Math.max(r.pH, r.pA) < 55) o.push({ t: `${r.home} kaybetmez (kazanır ya da berabere)`, team: r.home, p: r.pH + r.pD, chk: (m) => m.hg >= m.ag }, { t: `${r.away} kaybetmez (kazanır ya da berabere)`, team: r.away, p: r.pA + r.pD, chk: (m) => m.ag >= m.hg });
     best('Maçın sonucu', '🏆', o);
   }
   if (has(r.xgT)) {
@@ -2519,7 +2520,8 @@ FS.favoriBox = (r) => {
   const w = FS.el('div', 'fs-fav1'), top = L[0];
   w.append(FS.el('div', 'q', '⭐ Bu maçta bizim favorimiz'));
   const hero = FS.el('div', 'hero');
-  hero.append(FS.el('span', 'i', top.ico), FS.el('b', '', top.t), FS.el('span', 'pc', '%' + top.p));
+  const ico = (x) => (x.team ? FS.badgeEl(x.team) : FS.el('span', 'i', x.ico));
+  hero.append(ico(top), FS.el('b', '', top.t), FS.el('span', 'pc', '%' + top.p));
   // Biten maçta: tuttu mu?
   const has = (v) => v !== '' && v != null && isFinite(+v), bitti = r.state === 'post' && has(r.hg);
   const res = bitti ? { hg: +r.hg, ag: +r.ag, c: has(r.hcor) && has(r.acor) ? +r.hcor + +r.acor : null, k: has(r.hyc) && has(r.ayc) ? +r.hyc + +r.ayc + (+r.hrc || 0) + (+r.arc || 0) : null } : null;
@@ -2533,7 +2535,7 @@ FS.favoriBox = (r) => {
       const it = FS.el('div', 'it');
       const t = FS.el('div', 't'); t.append(FS.el('small', '', x.cat), FS.el('b', '', x.t));
       const m = FS.el('span', 'm'); const f = FS.el('i'); f.style.width = x.p + '%'; m.append(f, FS.el('em', '', '%' + x.p));
-      it.append(FS.el('span', 'i', x.ico), t, m); const tk = tik(x); if (tk) it.append(tk); w.append(it);
+      it.append(ico(x), t, m); const tk = tik(x); if (tk) it.append(tk); w.append(it);
     });
   }
   const yok = ['Maçın sonucu', 'Goller', 'Kornerler', 'Kartlar'].filter((c) => !L.some((x) => x.cat === c));
@@ -2577,7 +2579,7 @@ dash.draw('favkarne-view', (box) => {
   const fmt = (x) => x.slice(8) + '.' + x.slice(5, 7);
   R.slice(0, 12).forEach((r) => {
     const it = FS.el('div', 'it r');
-    const t = FS.el('div', 't'); t.append(FS.el('small', '', `${r.flag} ${fmt(r.date)} · ${r.home} ${r.score} ${r.away}${r.cat === 'Kornerler' && r.c != null ? ` · ${r.c} korner` : r.cat === 'Kartlar' && r.k != null ? ` · ${r.k} kart` : ''}`), FS.el('b', '', `${r.pick} (%${r.p})`));
+    const t = FS.el('div', 't'), sm = FS.el('small', ''), tm = FS.el('span', 'tm'); tm.append(FS.badgeEl(r.home), FS.badgeEl(r.away)); sm.append(tm, `${r.flag} ${fmt(r.date)} · ${r.home} ${r.score} ${r.away}${r.cat === 'Kornerler' && r.c != null ? ` · ${r.c} korner` : r.cat === 'Kartlar' && r.k != null ? ` · ${r.k} kart` : ''}`); t.append(sm, FS.el('b', '', `${r.pick} (%${r.p})`));
     it.append(FS.el('span', 'i', r.ok ? '✅' : '❌'), t); w.append(it);
   });
   box.append(w);

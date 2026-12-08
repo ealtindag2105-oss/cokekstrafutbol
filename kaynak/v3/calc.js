@@ -871,7 +871,7 @@ dash.calc('favkarne', {
       if (FS.CUPS.has(name)) return;
       const T = {}, tt = (n) => T[n] || (T[n] = { n: 0, gf: 0, ga: 0, o25: 0, bt: 0, cn: 0, cf: 0, ca: 0, c10: 0, kn: 0, kf: 0, ka: 0, k5: 0 });
       FS.rows(matches, name).forEach((m) => {
-        const H = tt(m.home), A = tt(m.away), hasC = fin(m.hc) && fin(m.ac), hasK = fin(m.hy) && fin(m.ay);
+        const H = tt(m.home), A = tt(m.away), hasC = fin(m.hc) && fin(m.ac) && +m.hc + +m.ac > 0, hasK = hasC || +m.hy + +m.ay + +m.hr + +m.ar > 0;
         const cT = hasC ? +m.hc + +m.ac : null, kH = hasK ? +m.hy + (+m.hr || 0) : 0, kA = hasK ? +m.ay + (+m.ar || 0) : 0, kT = hasK ? kH + kA : null;
         if (H.n >= 3 && A.n >= 3) {
           const oh = +m.oh, od = +m.od, oa = +m.oa, ov = +m.o25, un = +m.u25, has = oh > 0 && od > 0 && oa > 0, s3 = has ? 1 / oh + 1 / od + 1 / oa : 1;
