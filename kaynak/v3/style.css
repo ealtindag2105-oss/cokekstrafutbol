@@ -1076,3 +1076,14 @@ body.night .fs-toast { background: #fff; color: #000; }
 .fs-tah .it .m i { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--gold) 70%, transparent); }
 .fs-tah .it .m em { position: relative; display: block; text-align: center; font-style: normal; font-size: 12px; font-weight: 800; line-height: 20px; }
 @container (max-width: 480px) { .fs-tah .it { grid-template-columns: 30px minmax(0, 1fr); } .fs-tah .it .m { grid-column: 2; } .fs-tah .sg span { white-space: normal; } }
+
+/* Canlı yorum */
+.fs-cnl > .q { font-size: 14px; color: var(--color-fg); }
+.fs-cnl .sg small { font-size: 11px; opacity: .85; }
+.fs-cnl .ck { display: grid; gap: 4px; padding: 12px; border-radius: 12px; background: var(--color-bg); border: 1px solid var(--color-border-line); }
+.fs-cnl .cr { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 4px; font-size: 14px; }
+.fs-cnl .cr + .cr { border-top: 1px solid var(--color-border-line); }
+.fs-cnl .cr .mk { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; color: #fff; }
+.fs-cnl .cr.ok .mk { background: var(--win); color: var(--ink); } .fs-cnl .cr.no .mk { background: var(--loss); }
+.fs-cnl .cr small { font-size: 12px; font-weight: 700; color: var(--color-fg-muted); }
+.fs-lc .side.more[open] { display: grid; gap: 10px; }

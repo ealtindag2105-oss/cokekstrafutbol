@@ -1031,7 +1031,7 @@ dash.draw('canli-liste', (box) => {
     const body = FS.el('div', 'body');
     const lb = FS.liveBox(r);
     const side = FS.el('details', 'side more');
-    side.append(FS.el('summary', '', '🔮 Tahmin ve oranlar'), FS.liveOdds(r), FS.preIdeas(r), FS.ideas(r), FS.preNow(r));
+    side.append(FS.el('summary', '', '💡 Maç nasıl gidiyor? Canlı yorum ve tahminler'), FS.canliBox(r));
     const left = FS.el('div', 'left');
     const ms = FS.sahaBox(r, { pitch: 1, mini: 1 });
     if (ms) { ms.title = 'Şutların sahadaki yeri · ayrıntı için maç penceresini aç'; ms.onclick = () => FS.detay(r); left.append(ms); }
@@ -1128,7 +1128,7 @@ dash.draw('mac-detay', (box) => {
     body.append(FS.kadroBox(r));
   } else {
     if (!live) body.append(FS.el('p', 'fs-note', 'Maç henüz başlamadı. Başlayınca canlı saha, istatistik ve oyuncu puanları burada görünür.'));
-    if (r.state === 'in') body.append(FS.liveOdds(r), FS.ideas(r));
+    if (r.state === 'in') body.append(FS.canliBox(r));
     if (r.state === 'post') { const v = FS.verdictEl(r, 'res'); if (v) body.append(v); }
     const pre = FS.el('div', 'pre');
     pre.append(FS.el('div', 'hd', '🔮 Maç öncesi tahmin'));
@@ -2162,5 +2162,70 @@ FS.tahminBox = (r) => {
   const rec = (x) => { const [g, b, m] = String(x || '').split('-'); return g == null || m == null ? '—' : `${g} galibiyet, ${b} beraberlik, ${m} mağlubiyet`; };
   if (r.homeRec && r.homeRec !== '—') q('🏠', 'Bu sezon evinde ve deplasmanda', `${r.home} evinde: ${rec(r.homeRec)}`, `${r.away} deplasmanda: ${rec(r.awayRec)}`);
   w.append(ls);
+  return w;
+};
+
+// Canlı yorum: soru-cevap, sade (maç penceresi ve canlı kartlar)
+FS.canliBox = (r) => {
+  const w = FS.el('div', 'fs-tah fs-cnl'), D = FS.dec, n = (v) => (FS.has(v) ? +v : 0);
+  const m = Math.max(1, +r.dk || FS.dk(r.clock) || 1), left = Math.max(0, 90 - m), hg = +r.hg || 0, ag = +r.ag || 0, g = hg + ag;
+  const gidis = (v, e) => v + left * (e ? 0.5 * (v / m) + 0.5 * (e / 90) : v / m);
+  const sh = [n(r.hsh), n(r.ash)], sot = [n(r.hsot), n(r.asot)], cor = [n(r.hcor), n(r.acor)], nm = [r.home, r.away];
+  w.append(FS.el('div', 'q', `📡 Şu an maç nasıl gidiyor? (${r.clock || m + "'"})`));
+  // 1) Şu an kim kazanır?
+  const kz = FS.el('div', 'kz');
+  kz.append(FS.el('div', 'q', '🏆 Şu an kim kazanır?'));
+  if (r.lpH != null) {
+    const bar = FS.el('div', 'bar');
+    [[r.home + ' kazanır', r.lpH, r.pH, 'h'], ['Beraberlik', r.lpD, r.pD, 'd'], [r.away + ' kazanır', r.lpA, r.pA, 'a']].forEach(([l, v, v0, c]) => {
+      const sg = FS.el('div', 'sg ' + c); sg.style.flexGrow = String(Math.max(v, 14));
+      sg.append(FS.el('b', '', '%' + v), FS.el('span', '', l));
+      if (v0 != null) sg.append(FS.el('small', '', `${v > v0 ? '▲' : v < v0 ? '▼' : '='} maç önce %${v0}`));
+      bar.append(sg);
+    });
+    kz.append(bar);
+    const mx = Math.max(r.lpH, r.lpD, r.lpA), who = mx === r.lpH ? r.home : mx === r.lpA ? r.away : null;
+    kz.append(FS.el('p', 'an', who ? (mx >= 75 ? `${who} kazanmaya çok yakın.` : mx >= 55 ? `${who} kazanmaya daha yakın.` : `${who} biraz önde ama maç açık.`) : 'Şu an en olası sonuç beraberlik.'));
+  } else kz.append(FS.el('p', 'an', 'Bahis oranları şu an kapalı (gol, tehlikeli atak ya da VAR anında kısa süre kapanır). Birazdan tekrar görünür.'));
+  w.append(kz);
+  const ls = FS.el('div', 'ls');
+  const q = (ico, soru, cevap, alt, pct) => {
+    const it = FS.el('div', 'it'); it.append(FS.el('span', 'i', ico));
+    const t = FS.el('div', 't'); t.append(FS.el('span', 'q', soru), FS.el('b', '', cevap)); if (alt) t.append(FS.el('small', '', alt)); it.append(t);
+    if (pct != null) { const mm = FS.el('span', 'm'); const f = FS.el('i'); f.style.width = Math.min(100, pct) + '%'; mm.append(f, FS.el('em', '', '%' + pct)); it.append(mm); }
+    ls.append(it);
+  };
+  if (n(r.hrc) !== n(r.arc)) { const e = n(r.hrc) > n(r.arc) ? 0 : 1; q('🟥', 'Kırmızı kart var', `${nm[e]} bir kişi eksik oynuyor`, `${nm[1 - e]} sayıca üstün; gol ihtimali onun lehine.`); }
+  // 2) Oyunu kim yönetiyor?
+  const dom = sh[0] - sh[1] + 2 * (sot[0] - sot[1]) + 0.5 * (cor[0] - cor[1]);
+  const istat = `Şut ${sh[0]}-${sh[1]} · isabetli ${sot[0]}-${sot[1]} · korner ${cor[0]}-${cor[1]}${FS.has(r.hpos) ? ` · topla oynama %${Math.round(+r.hpos)}-%${Math.round(+r.apos)}` : ''}`;
+  if (m < 12) q('💪', 'Oyunu kim yönetiyor?', 'Henüz erken; birkaç dakika sonra belli olur', istat);
+  else if (Math.abs(dom) >= 5) { const wi = dom > 0 ? 0 : 1, lead = hg > ag ? 0 : ag > hg ? 1 : -1; q('💪', 'Oyunu kim yönetiyor?', `${nm[wi]} daha baskılı`, (lead === 1 - wi ? 'Geride ama daha çok pozisyona giriyor; gol yakın olabilir. ' : lead === -1 ? 'Golü bulan taraf o olabilir. ' : 'Önde ve oyunu da kontrol ediyor. ') + istat); }
+  else q('⚖️', 'Oyunu kim yönetiyor?', 'Oyun dengeli, iki takım da benzer', istat);
+  // 3) Başka gol gelir mi?
+  const shT = sh[0] + sh[1], sotT = sot[0] + sot[1], pShots = (shT / m) * 90;
+  let gc = 'Olabilir: tempo normal';
+  if (m >= 15 && pShots >= 26 && sotT >= m / 12) gc = 'Büyük ihtimalle evet: maç çok hareketli';
+  else if (m >= 30 && sotT <= 1) gc = 'Pek sanmıyoruz: net pozisyon çok az';
+  else if (m < 12) gc = 'Henüz erken';
+  const ln = +r.lline, need = ln > 0 ? Math.floor(ln) + 1 : null;
+  q('⚽', 'Başka gol gelir mi?', gc, r.lpO != null && need ? `Maçta toplam ${need} veya daha fazla gol olma ihtimali %${r.lpO} (şu an ${g} gol)` : `Şu an ${g} gol; bu gidişle maç ~${D(FS.r1(gidis(g, r.xgT)))} golle biter`, r.lpO != null && need ? r.lpO : null);
+  // 4) Korner ve kart
+  const c = cor[0] + cor[1], cp = Math.round(gidis(c, r.xcT));
+  q('🚩', 'Kaç korner olur?', `Şu an ${c}, maç sonunda yaklaşık ${cp} korner`, c >= 10 ? '10+ korner zaten oldu ✓' : cp >= 11 ? '10+ korner büyük ihtimalle olur' : cp <= 8 ? '10+ korner pek olası değil' : '10+ korner yarı yarıya');
+  const k = n(r.hyc) + n(r.ayc) + n(r.hrc) + n(r.arc), kp = Math.round(gidis(k, r.xkT));
+  q('🟨', 'Kaç kart çıkar?', `Şu an ${k}, maç sonunda yaklaşık ${kp} kart`, k >= 5 ? '5+ kart zaten oldu ✓' : kp >= 5 ? 'Sert bir maç; 5+ kart muhtemel' : kp <= 3 ? 'Sakin bir maç; kart az çıkıyor' : 'Normal sertlikte bir maç');
+  w.append(ls);
+  // 5) Maç öncesi tahminler tutuyor mu?
+  const ck = FS.el('div', 'ck');
+  ck.append(FS.el('div', 'q', '🔮 Maç öncesi tahminler şu an tutuyor mu?'));
+  const row = (t, ok, note) => { const d = FS.el('div', 'cr ' + (ok ? 'ok' : 'no')); d.append(FS.el('span', 'mk', ok ? '✓' : '✗'), FS.el('span', 't', t), FS.el('small', '', note || (ok ? 'tutuyor' : 'tutmuyor'))); ck.append(d); };
+  const t = FS.tahmin(r), cur = hg > ag ? '1' : hg < ag ? '2' : 'X';
+  row(`${t.k === 'X' ? 'Beraberlik' : FS.tahminAd(r, t.k)}${t.p != null ? ` (%${t.p})` : ''}`, t.k === cur);
+  const po = r.pO25 ?? r.o25;
+  if (po != null) { const up = po >= 50; row(up ? '3 veya daha fazla gol olur' : 'En fazla 2 gol olur', up ? g > 2 : g <= 2, up ? (g > 2 ? 'oldu' : `${3 - g} gol daha lazım`) : g > 2 ? 'tutmadı' : 'şimdilik tutuyor'); }
+  if (r.btts != null) { const up = r.btts >= 55, both = hg > 0 && ag > 0; row(up ? 'İki takım da gol atar' : 'Bir takım gol atamaz', up ? both : !both, up && both ? 'oldu' : null); }
+  w.append(ck);
+  w.append(FS.el('p', 'fs-note sm', 'Canlı istatistik ve bahis oranlarından otomatik çıkarılır; kesin sonuç değildir.'));
   return w;
 };
