@@ -652,19 +652,37 @@ dash.draw('bugun-kartlar', (box) => {
   if (d.status !== 'ok') { if (d.status === 'error') FS.msg(box, 'fs-err', 'Bugünün maçları yüklenemedi.'); return; }
   if (!d.data.length) { FS.msg(box, 'fs-note', (FS.tum() ? 'Önümüzdeki 3 günde' : FS.GUNLER[FS.gun()] + ' için') + ' takip edilen liglerde maç görünmüyor.'); return; }
   const now = Date.now(), pc = (v) => (v == null ? '—' : '%' + v);
+  let rows = d.data;
   const gor = dash.params().gorunum === 'kart' ? 'kart' : 'liste';
   const tg = FS.el('div', 'fs-gorunum fs-seg');
   tg.setAttribute('role', 'group'); tg.setAttribute('aria-label', 'Görünüm');
   [['liste', '☰ Liste'], ['kart', '▦ Kartlar']].forEach(([k, l]) => { const b = FS.el('button', '', l); b.type = 'button'; b.setAttribute('aria-pressed', String(k === gor)); b.onclick = () => dash.setParams({ gorunum: k }); tg.append(b); });
   box.append(tg);
-  if (gor === 'liste') { box.append(FS.macListe(d.data, now)); return; }
+  const ml = dash.params().maclig || '';
+  if (ml) {
+    const L = FS.LEAGUES.find(([n]) => n === ml) || [ml, '⚽', ml];
+    const fb = FS.el('div', 'fs-filt');
+    fb.append(FS.el('span', '', `${L[1]} Yalnızca ${L[2]} maçları`));
+    const x = FS.el('button', 'fs-btn', 'Tüm ligleri göster ✕'); x.type = 'button'; x.onclick = () => dash.setParams({ maclig: '' });
+    fb.append(x);
+    box.append(fb);
+    rows = rows.filter((r) => r.league === ml);
+    if (!rows.length) {
+      const e = FS.el('div', 'fs-note fs-filt0');
+      e.append(document.createTextNode(`${L[2]} için bu günlerde maç yok. `));
+      if (!FS.CUPS.has(ml)) { const t = FS.el('button', 'fs-btn', 'Puan durumunu aç'); t.type = 'button'; t.onclick = () => { dash.setParams({ league: ml, maclig: '' }); FS.go('tablo'); }; e.append(t); }
+      box.append(e);
+      return;
+    }
+  }
+  if (gor === 'liste') { box.append(FS.macListe(rows, now)); return; }
   const grp = FS.tum() && (dash.params().bugunsira || 'saat') === 'saat';
   let lastDay = null;
-  box.append(...d.data.flatMap((r) => {
+  box.append(...rows.flatMap((r) => {
     const hd = [];
     if (grp && r.day !== lastDay) {
       lastDay = r.day;
-      const n = d.data.filter((x) => x.day === r.day).length;
+      const n = rows.filter((x) => x.day === r.day).length;
       const h = FS.el('h3', 'fs-gunhd');
       h.append(FS.el('span', 'g', FS.gunAd(r.day)), FS.el('span', 'd', FS.dayLbl(r.day)), FS.el('span', 'n', n + ' maç'));
       hd.push(h);
@@ -1141,7 +1159,7 @@ FS.go = (v, scroll) => {
   document.querySelectorAll('[data-v]').forEach((el) => el.classList.toggle('on', el.dataset.v.split(' ').includes(v)));
   document.querySelectorAll('.fs-nav [data-view], .fs-sub [data-view]').forEach((b) => b.setAttribute('aria-current', (b.dataset.grp ? b.dataset.grp.split(' ').includes(v) : b.dataset.view === v) ? 'page' : 'false'));
   try { if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v); } catch {}
-  ['mac-grafik', 'kars-grafik', 'gidisat-grafik', 'ikili-grafik', 'fx-grafik', 'ligler-grafik'].forEach((n) => dash.draw(n));
+  ['mac-grafik', 'kars-grafik', 'gidisat-grafik', 'ikili-grafik', 'fx-grafik', 'ligler-grafik', 'yan-ligler'].forEach((n) => dash.draw(n));
   if (scroll !== false) document.querySelectorAll('.fs').forEach((n) => { const t = n.getBoundingClientRect().top + window.scrollY; if (window.scrollY > t) window.scrollTo({ top: t, behavior: 'smooth' }); });
 };
 document.querySelectorAll('.fs-nav [data-view], .fs-sub [data-view]').forEach((b) => b.addEventListener('click', () => FS.go(b.dataset.view)));
@@ -1518,7 +1536,7 @@ dash.draw('kupon', (box) => {
 dash.draw('turk-blok', (box) => {
   box.replaceChildren();
   const d = dash.data('bugun');
-  if (d.status !== 'ok') { box.hidden = true; return; }
+  if (d.status !== 'ok' || dash.params().maclig) { box.hidden = true; return; }
   const TR = 'Süper Lig (Türkiye)', isTR = (r) => r.league === TR || (r.cup && (r.hlg === TR || r.alg === TR));
   let rows = d.data.filter(isTR), head = '🇹🇷 Türk futbolu · ' + (FS.tum() ? 'önümüzdeki 3 gün' : FS.GUNLER[FS.gun()]);
   if (!rows.length) {
@@ -1978,3 +1996,40 @@ FS.macListe = (rows, now) => {
   });
   return w;
 };
+
+// Sol menüdeki ligler: tıklanınca Maçlar yalnızca o ligi gösterir
+FS.YANGRP = [
+  ['Popüler ligler', ['Süper Lig (Türkiye)', 'Premier League (İngiltere)', 'La Liga (İspanya)', 'Serie A (İtalya)', 'Bundesliga (Almanya)', 'Ligue 1 (Fransa)']],
+  ['Avrupa kupaları', ['Şampiyonlar Ligi', 'Avrupa Ligi', 'Konferans Ligi']],
+  ['Diğer Avrupa ligleri', ['Eredivisie (Hollanda)', 'Liga Portugal (Portekiz)', 'Pro League (Belçika)', 'Premiership (İskoçya)', 'Super League (Yunanistan)']],
+  ['Avrupa 2. ligleri', ['Championship (İngiltere 2)', 'La Liga 2 (İspanya 2)', 'Serie B (İtalya 2)', '2. Bundesliga (Almanya 2)', 'Ligue 2 (Fransa 2)', 'Championship (İskoçya 2)']],
+  ['Diğer ülkeler', ['Série A (Brezilya)', 'MLS (ABD)']],
+];
+FS.ligSay = () => { const d = dash.data('bugun'), c = {}; (d.status === 'ok' ? d.data : []).forEach((r) => { c[r.league] = (c[r.league] || 0) + 1; }); return c; };
+FS.ligSec = (n) => { dash.setParams({ maclig: n }); FS.go('bugun'); };
+dash.draw('yan-ligler', (box) => {
+  const c = FS.ligSay(), cur = FS.view === 'bugun' ? dash.params().maclig || '' : null, tot = Object.values(c).reduce((a, b) => a + b, 0);
+  box.replaceChildren();
+  const it = (lbl, ico, n, val, sub) => {
+    const b = FS.el('button', 'li' + (n ? '' : ' z'));
+    b.type = 'button'; b.title = val || 'Tüm maçlar';
+    b.setAttribute('aria-pressed', String(cur === val));
+    b.append(FS.el('span', 'f', ico), FS.el('span', 'n', lbl), FS.el('span', 'c', n ? String(n) : ''));
+    if (sub) b.append(FS.el('span', 's', sub));
+    b.onclick = () => FS.ligSec(val);
+    return b;
+  };
+  box.append(it('Tüm maçlar', '⚽', tot, ''));
+  FS.YANGRP.forEach(([g, L]) => {
+    box.append(FS.el('div', 'gh', g));
+    L.forEach((n) => { const x = FS.LEAGUES.find(([k]) => k === n); if (x) box.append(it(x[2], x[1], c[n] || 0, n, FS.CUPS.has(n) ? '' : (n.match(/\((.*)\)$/) || [])[1])); });
+  });
+});
+dash.draw('lig-mobil', (sel) => {
+  const c = FS.ligSay(), cur = dash.params().maclig || '';
+  sel.replaceChildren();
+  const o = (v, t) => { const e = document.createElement('option'); e.value = v; e.textContent = t; e.selected = v === cur; return e; };
+  sel.append(o('', '⚽ Tüm ligler'));
+  FS.YANGRP.forEach(([g, L]) => { const og = document.createElement('optgroup'); og.label = g; L.forEach((n) => { const x = FS.LEAGUES.find(([k]) => k === n); if (x) og.append(o(n, `${x[1]} ${x[2]}${c[n] ? ' (' + c[n] + ')' : ''}`)); }); sel.append(og); });
+  sel.onchange = () => dash.setParams({ maclig: sel.value });
+});

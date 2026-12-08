@@ -10,8 +10,10 @@
     <button type="button" data-view="favori">Favoriler</button>
     <button type="button" data-view="tablo" data-grp="takim kars fikstur liderler karne tablo ligler">Ligler</button>
     <button type="button" data-view="basket">🏀 Basketbol</button>
+    <div class="fs-yan" data-draw="yan-ligler" data-source="bugun" aria-label="Ligler"></div>
   </nav>
 
+  <div class="fs-main">
   <section id="ligler" data-v="takim kars fikstur liderler karne tablo ligler">
     <div class="fs-sub" role="group" aria-label="Lig bölümleri"><button type="button" data-view="tablo">Puan durumu</button><button type="button" data-view="fikstur">Fikstür</button><button type="button" data-view="takim">Takım</button><button type="button" data-view="kars">Karşılaştır</button><button type="button" data-view="liderler">Liderler</button><button type="button" data-view="karne">Tahmin karnesi</button><button type="button" data-view="ligler">Tüm ligler</button></div>
     <div class="fs-chips" data-draw="lig-sec" data-source="matches" role="group" aria-label="Lig"></div>
@@ -34,10 +36,18 @@
 
   <section class="fs-card fs-anim" id="bugun" data-v="bugun">
     <div class="fs-news" id="haberler" data-draw="haber-serit" data-source="haberler" aria-label="Güncel futbol haberleri"></div>
-    <h2><span class="fs-ico">📅</span>Maçlar <span class="fs-day" data-draw="bugun-gun" data-source="bugun" data-field="day" data-row="0">—</span><span class="fs-spacer"></span>
-      <span class="fs-seg" role="group" aria-label="Sıralama"><button type="button" data-bsira="saat">Saat</button><button type="button" data-bsira="onem">Önem</button><button type="button" data-bsira="ust">2.5 gol üst</button><button type="button" data-bsira="fav">Favori</button></span>
-    </h2>
-    <div class="fs-seg fs-gun" role="group" aria-label="Gün" data-draw="gun-sec" data-source="bugun"></div>
+    <h2><span class="fs-ico">📅</span>Maçlar <span class="fs-day" data-draw="bugun-gun" data-source="bugun" data-field="day" data-row="0">—</span></h2>
+    <div class="fs-bar">
+      <div class="fs-seg fs-gun" role="group" aria-label="Gün" data-draw="gun-sec" data-source="bugun"></div>
+      <select class="fs-ligsel" data-draw="lig-mobil" data-source="bugun" aria-label="Lig"></select>
+    </div>
+    <div class="fs-sira" role="group" aria-label="Maçları sırala">
+      <span class="lb">Sırala</span>
+      <button type="button" data-bsira="saat"><i aria-hidden="true">🕐</i><b>Saate göre</b><small>İlk başlayan maç en üstte</small></button>
+      <button type="button" data-bsira="onem"><i aria-hidden="true">⭐</i><b>Büyük maçlar önce</b><small>Derbi, zirve ve kupa maçları</small></button>
+      <button type="button" data-bsira="ust"><i aria-hidden="true">🔥</i><b>Bol gollü olabilecekler</b><small>3 ve üstü gol ihtimali yüksek</small></button>
+      <button type="button" data-bsira="fav"><i aria-hidden="true">💪</i><b>Kazananı belli olanlar</b><small>Favorisi en güçlü maçlar</small></button>
+    </div>
     <div class="fs-trblok" data-draw="turk-blok" data-source="bugun" aria-label="Türk futbolu" hidden></div>
     <details class="fs-help"><summary>ⓘ Nasıl okunur?</summary><p class="fs-note">Tüm liglerden bugünün, yarının ve 2 gün sonrasının maçları, Türkiye saatiyle. Renkli çubuk bahis oranlarından hesaplanan 1 / X / 2 olasılığıdır; "2.5 gol üst" büyük yazı yine oranlardan, "sezonda" ise iki takımın bu sezonki maçlarında 2.5 gol üst bitenlerin ortalamasıdır. Bir maça tıklayınca o maçın penceresi açılır: oynanıyorsa ya da bittiyse istatistikleri ve golleri, her zaman da maç öncesi tahmini. "🩹 eksik" şeridi sakat, cezalı ya da ilk 11'de olmayan oyuncuları gösterir. İstatistiktir, kesin sonuç değildir.</p></details>
     <div class="fs-hls" data-draw="bugun-ozet" data-source="bugun"></div>
@@ -192,6 +202,8 @@
     <summary>Veri ve tanımlar</summary>
     <p class="fs-note">Maç sonuçları, istatistikler ve fikstür football-data.co.uk'nın 2026-27 sezonu dosyalarından alınır ve her gün otomatik yenilenir. Kapsam: Süper Lig; İngiltere, İspanya, İtalya, Almanya, Fransa ve İskoçya'nın 1. ve 2. ligleri; Hollanda, Portekiz, Belçika ve Yunanistan'ın 1. ligleri. Brezilya Série A ve MLS (ABD) ise takvim yılına göre oynandığı için 2026 sezonudur; bu iki ligin sonuçları ve istatistikleri ESPN'den gelir. MLS'te puan durumu iki konferansı tek tabloda gösterir ve yalnızca normal sezon maçlarını sayar; play-off maçları Maçlar bölümünde görünür. Maçlar bölümündeki haber şeridi Türk spor sitelerinin RSS beslemelerinden gelir; başlığa tıklayınca haber kendi sitesinde açılır. Puan durumu sonuçlardan hesaplanır: galibiyet 3, beraberlik 1 puan; eşitlikte averaj, sonra atılan gol. Puan silme gibi cezaları bilmez. Şampiyonlar Ligi bu kaynakta olmadığı için panoda yok. Kaynak yalnızca bu haftanın fikstürünü yayımladığı için "sıradaki rakip" tek maça bakar; "rakiplerin ortalama sırası" oynanan maçlardaki rakiplerin bugünkü sırasıdır. Favori takım ve gece teması yalnızca senin için kaydedilir. "Günün maçları" bölümündeki olasılıklar football-data.co.uk'nın yayımladığı ortalama bahis oranlarından, bahis payı çıkarılarak hesaplanır; maç saatleri İngiltere saatinden Türkiye saatine çevrilir. Gol ve asist krallığı, aralarındaki son maçlar (ESPN en fazla son 5 karşılaşmayı verir) ve takımların kalan fikstürü ESPN'den gelir. Hakem bilgisi football-data.co.uk'dan yalnızca İngiltere ve İskoçya liglerinde vardır; hakemin bu sezon en az 3 maçı varsa kart beklentisi takım ortalaması ile hakemin maç başı kart ortalamasının ortası alınır. Kupon yalnızca hesaplamadır: toplam oran seçilen oranların çarpımı, tutma olasılığı olasılıkların çarpımıdır ve kupon bu tarayıcıda saklanır. Takım logoları ESPN'in herkese açık görsellerinden gelir; logosu bulunamayan takımda adından üretilen renkli baş harf rozeti gösterilir.</p>
   </details>
+
+  </div>
 
   <div class="fs-kupon" data-draw="kupon" hidden></div>
   <div class="fs-modal" data-draw="mac-detay" data-source="detay" hidden></div>

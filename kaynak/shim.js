@@ -5,7 +5,7 @@
   const store = { get: (k) => { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch {} } };
   const base = { matches: csv('d-matches'), fixtures: csv('d-fixtures'), skorlar: csv('d-skorlar'), nba: document.getElementById('d-nba') ? csv('d-nba') : [], eksik: document.getElementById('d-eksik') ? csv('d-eksik') : [], haberler: document.getElementById('d-haberler') ? csv('d-haberler') : [] };
   ['golcu', 'h2h', 'takvim'].forEach((k) => { base[k] = document.getElementById('d-' + k) ? csv('d-' + k) : []; });
-  let params = Object.assign({ league: 'Süper Lig (Türkiye)', team: '', mac: '', tablo: 'genel', rakip: '', ligmetrik: 'gpm', bugunsira: 'saat', gun: 't', gorunum: 'liste', favtur: 'kazan', hafta: '0', bgun: '0' }, store.get('params') || {}, { detay: '', gun: 't' });
+  let params = Object.assign({ league: 'Süper Lig (Türkiye)', team: '', mac: '', tablo: 'genel', rakip: '', ligmetrik: 'gpm', bugunsira: 'saat', gun: 't', gorunum: 'liste', maclig: '', favtur: 'kazan', hafta: '0', bgun: '0' }, store.get('params') || {}, { detay: '', gun: 't', maclig: '' });
   const calcs = {}, draws = {}, onData = [];
   let cache = {};
   const favRows = () => { const f = store.get('fav'); return f ? [f] : []; };
