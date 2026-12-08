@@ -675,6 +675,18 @@ details.fs-card summary { cursor: pointer; font-family: var(--disp); font-size: 
 .fs-bkinj .hd { font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--color-fg-muted); }
 .fs-bkinj p { margin: 0; }
 
+/* Sade görünüm */
+.fs-sub { display: flex; gap: 4px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 0 12px; padding: 4px; border-radius: 12px; background: rgba(127,127,127,.1); }
+.fs-sub::-webkit-scrollbar { display: none; }
+.fs-sub button { font: inherit; font-size: 14px; font-weight: 600; color: var(--color-fg-muted); background: transparent; border: 0; padding: 8px 12px; border-radius: 9px; cursor: pointer; white-space: nowrap; min-height: 38px; }
+.fs-sub button:hover { color: var(--color-fg); }
+.fs-sub button[aria-current="page"] { background: var(--gold); color: var(--ink); }
+.fs-help { margin: 0 0 12px; }
+.fs-help > summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--color-fg-muted); list-style: none; display: inline-block; padding: 4px 0; }
+.fs-help > summary::-webkit-details-marker { display: none; }
+.fs-help[open] > summary { margin-bottom: 6px; }
+.fs-help > .fs-note { margin: 0; }
+
 
 :root { --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 16px; --cds-gap-xl: 22px; --cds-pad-sm: 6px; --cds-pad-md: 10px; --cds-pad-lg: 18px;
   --cds-font-size-caption: 13px; --cds-font-size-body: 15px; --cds-font-size-heading: 22px; --cds-font-weight-medium: 600; --cds-chart-reference: #8a948e;
@@ -691,25 +703,20 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
 
 </style>
 </head>
-<body data-stamp="08.12.2026 03:53">
+<body data-stamp="08.12.2026 05:12">
 
 <div class="fs">
-  <p class="fs-snap">📦 Bu, panonun 08.12.2026 03:53 anındaki kopyasıdır; skorlar ve tablolar kendiliğinden güncellenmez. Güncel hali için yeni dosya iste.</p>
+  <p class="fs-snap">📦 Bu, panonun 08.12.2026 05:12 anındaki kopyasıdır; skorlar ve tablolar kendiliğinden güncellenmez. Güncel hali için yeni dosya iste.</p>
   <nav class="fs-nav" aria-label="Bölümler">
     <span class="brand"><svg class="fs-logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="fsLg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4ff3a"/><stop offset="1" stop-color="#22c55e"/></linearGradient><radialGradient id="fsLb" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#e8f2ea"/><stop offset="1" stop-color="#b9cdbf"/></radialGradient><clipPath id="fsLc"><circle cx="34" cy="32" r="17"/></clipPath></defs><path d="M32 3 56 11v19c0 15-10 26-24 31C18 56 8 45 8 30V11z" fill="#0b2a17" stroke="url(#fsLg)" stroke-width="3" stroke-linejoin="round"/><g stroke="url(#fsLg)" stroke-width="2.6" stroke-linecap="round" opacity=".9"><path d="M11 25h8"/><path d="M9 32h9"/><path d="M11 39h8"/></g><circle cx="34" cy="32" r="17" fill="url(#fsLb)"/><g clip-path="url(#fsLc)" fill="#0b2a17"><path d="m34 25 6.7 4.9-2.6 7.9h-8.2l-2.6-7.9z"/><path d="m34 13 5 3.4-1.4 5.4h-7.2L29 16.4zM51 26l-1 6-5.3 2.6-3.3-6.6 3.6-4.6zM45 46l-5.6 1.7-3.2-4.6 2.5-5.4 6.3.2zM23 46l-1.7-6.3 6.3-.2 2.5 5.4-3.2 4.6zM17 26l6-2.6 3.6 4.6-3.3 6.6L18 32z"/></g><circle cx="34" cy="32" r="17" fill="none" stroke="#0b2a17" stroke-width="1.6"/><path d="m50 7 1.5 3.2 3.5.4-2.6 2.4.7 3.4-3.1-1.8-3.1 1.8.7-3.4-2.6-2.4 3.5-.4z" fill="#d4ff3a"/></svg><span>Çok Ekstra Futbol</span></span>
     <button type="button" data-view="bugun">Maçlar</button>
     <button type="button" data-view="canli"><span class="fs-ldot" aria-hidden="true"></span>Canlı <span class="fs-cnt" data-draw="canli-say" data-source="canli" hidden></span></button>
     <button type="button" data-view="favori">Favoriler</button>
-    <button type="button" data-view="takim">Takım</button>
-    <button type="button" data-view="kars">Karşılaştır</button>
-    <button type="button" data-view="fikstur">Fikstür</button>
-    <button type="button" data-view="liderler">Liderler</button>
-    <button type="button" data-view="tablo">Puan durumu</button>
-    <button type="button" data-view="ligler">Ligler</button>
+    <button type="button" data-view="tablo" data-grp="takim kars fikstur liderler tablo ligler">Ligler</button>
     <button type="button" data-view="basket">🏀 Basketbol</button>
   </nav>
 
-  <header class="fs-hero fs-anim" id="baslik">
+  <header class="fs-hero fs-anim" id="baslik" data-v="takim kars fikstur liderler tablo ligler">
     <div class="hero-l">
     <div class="fs-row"><p class="fs-kicker"><span class="brandtag">Çok Ekstra Futbol</span> 2026-27 sezonu · 17 lig + 3 Avrupa kupası</p><span class="fs-spacer"></span><button type="button" class="fs-btn" data-draw="tema-btn">—</button></div>
     <h1>Avrupa Futbol İstatistikleri</h1>
@@ -719,7 +726,7 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
       <div class="fs-pill"><p class="k">⚽ Gol / maç</p><p class="v" data-draw="mbg" data-source="ligort" data-field="gpm" data-row="0">—</p></div>
       <div class="fs-pill"><p class="k">📅 Oynanan maç</p><p class="v" data-draw="p-mac" data-source="ligort" data-field="matches" data-row="0">—</p></div>
     </div>
-    <p class="fs-fresh"><span class="fs-dot"></span>Bu kopyadaki veriler 08.12.2026 03:53 (TR saati) itibarıyla · son maç: <span data-draw="son-mac" data-source="guncel" data-field="last" data-row="0">—</span></p>
+    <p class="fs-fresh"><span class="fs-dot"></span>Bu kopyadaki veriler 08.12.2026 05:12 (TR saati) itibarıyla · son maç: <span data-draw="son-mac" data-source="guncel" data-field="last" data-row="0">—</span></p>
     </div>
     <aside class="hero-r" data-draw="hero-canli" data-source="canli" aria-label="Canlı skorlar"></aside>
   </header>
@@ -729,14 +736,14 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
       <span class="fs-seg" role="group" aria-label="Sıralama"><button type="button" data-bsira="saat">Saat</button><button type="button" data-bsira="onem">Önem</button><button type="button" data-bsira="ust">2.5 gol üst</button><button type="button" data-bsira="fav">Favori</button></span>
     </h2>
     <div class="fs-seg fs-gun" role="group" aria-label="Gün" data-draw="gun-sec" data-source="bugun"></div>
-    <p class="fs-note">Tüm liglerden bugünün, yarının ve 2 gün sonrasının maçları, Türkiye saatiyle. Renkli çubuk bahis oranlarından hesaplanan 1 / X / 2 olasılığıdır; "2.5 gol üst" büyük yazı yine oranlardan, "sezonda" ise iki takımın bu sezonki maçlarında 2.5 gol üst bitenlerin ortalamasıdır. Bir maça tıklayınca o maçın penceresi açılır: oynanıyorsa ya da bittiyse istatistikleri ve golleri, her zaman da maç öncesi tahmini. İstatistiktir, kesin sonuç değildir; sakatlık ve kadro bilgisini içermez.</p>
+    <details class="fs-help"><summary>ⓘ Nasıl okunur?</summary><p class="fs-note">Tüm liglerden bugünün, yarının ve 2 gün sonrasının maçları, Türkiye saatiyle. Renkli çubuk bahis oranlarından hesaplanan 1 / X / 2 olasılığıdır; "2.5 gol üst" büyük yazı yine oranlardan, "sezonda" ise iki takımın bu sezonki maçlarında 2.5 gol üst bitenlerin ortalamasıdır. Bir maça tıklayınca o maçın penceresi açılır: oynanıyorsa ya da bittiyse istatistikleri ve golleri, her zaman da maç öncesi tahmini. "🩹 eksik" şeridi sakat, cezalı ya da ilk 11'de olmayan oyuncuları gösterir. İstatistiktir, kesin sonuç değildir.</p></details>
     <div class="fs-hls" data-draw="bugun-ozet" data-source="bugun"></div>
     <div class="fs-todaygrid" data-draw="bugun-kartlar" data-source="bugun"></div>
   </section>
 
   <section class="fs-card fs-anim" id="canli" data-v="canli">
     <h2><span class="fs-ico"><span class="fs-ldot big" data-draw="canli-dot" data-source="canli" aria-hidden="true"></span></span>Canlı maçlar</h2>
-    <p class="fs-note">Şu an oynanan maçlar: skor ve dakika, topla oynama, şut, korner, kart, goller; o anki bahis oranları ve bunlardan hesaplanan olasılık (yanında maç öncesi olasılık); istatistiklere göre o anki fikirler. Bir maçın üst kısmına tıklayınca maç penceresi açılır. Fikirler otomatik çıkarılır; kesin sonuç değildir.</p>
+    <details class="fs-help"><summary>ⓘ Nasıl okunur?</summary><p class="fs-note">Şu an oynanan maçlar: skor ve dakika, topla oynama, şut, korner, kart, goller; o anki bahis oranları ve bunlardan hesaplanan olasılık (yanında maç öncesi olasılık); istatistiklere göre o anki fikirler. Bir maçın üst kısmına tıklayınca maç penceresi açılır. Fikirler otomatik çıkarılır; kesin sonuç değildir.</p></details>
     <div data-draw="canli-liste" data-source="canli"></div>
   </section>
 
@@ -744,7 +751,7 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
     <h2><span class="fs-ico">🏀</span>Basketbol · NBA</h2>
     <div class="fs-seg fs-gun" role="group" aria-label="Gün" data-draw="basket-gun" data-source="basket"></div>
     <div class="fs-pills fs-bkpills" data-draw="basket-ozet" data-source="basket"></div>
-    <p class="fs-note">NBA maçları Türkiye saatiyle. Her maçta oranlardan hesaplanan kazanma olasılığı, handikap (beklenen sayı farkı) ve toplam sayı barajı var; iki takımın sezon sayı ortalamaları toplamı baraja göre üst / alt eğilimini gösterir. Oynanan maçta skor, çeyrekler, istatistikler ve "bu gidişle" toplam sayı; biten maçta tahminlerin tutup tutmadığı yazar. Veriler ESPN'den; EuroLeague ve Türkiye Basketbol Süper Ligi için ücretsiz veri olmadığından şimdilik yalnızca NBA var.</p>
+    <details class="fs-help"><summary>ⓘ Nasıl okunur?</summary><p class="fs-note">NBA maçları Türkiye saatiyle. Her maçta oranlardan hesaplanan kazanma olasılığı, handikap (beklenen sayı farkı) ve toplam sayı barajı var; iki takımın sezon sayı ortalamaları toplamı baraja göre üst / alt eğilimini gösterir. Oynanan maçta skor, çeyrekler, istatistikler ve "bu gidişle" toplam sayı; biten maçta tahminlerin tutup tutmadığı yazar. Veriler ESPN'den; EuroLeague ve Türkiye Basketbol Süper Ligi için ücretsiz veri olmadığından şimdilik yalnızca NBA var.</p></details>
     <div class="fs-bkgrid" data-draw="basket-liste" data-source="basket"></div>
     <div hidden data-draw="ek-yukle" data-source="eksik"></div>
   </section>
@@ -752,12 +759,13 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
   <section class="fs-card fs-anim" id="favoriler" data-v="favori">
     <h2><span class="fs-ico">⭐</span>Favoriler <span class="fs-day">bugün · yarın · 2 gün sonra</span></h2>
     <div class="fs-seg fs-gun fs-tur" role="group" aria-label="Favori türü" data-draw="favori-tur" data-source="favoriler"></div>
-    <p class="fs-note"><b>Kazanır:</b> bahis oranlarına göre kazanma şansı en az %50 olan takımlar. <b>Gol:</b> 2.5 gol üst olasılığı en az %55 olan maçlar. <b>Korner</b> ve <b>Kart:</b> iki takımın bu sezonki maç başı ortalamalarından en çok korner ve kart beklenen maçlar (her gün ilk 6); koyu yazılan takım o başlıkta öne çıkan taraftır. Biten maçlarda tahminin tutup tutmadığı yazar. Bir satıra tıklayınca o maçın istatistik penceresi açılır. İstatistiktir, kesin sonuç değildir.</p>
+    <details class="fs-help"><summary>ⓘ Nasıl okunur?</summary><p class="fs-note"><b>Kazanır:</b> bahis oranlarına göre kazanma şansı en az %50 olan takımlar. <b>Gol:</b> 2.5 gol üst olasılığı en az %55 olan maçlar. <b>Korner</b> ve <b>Kart:</b> iki takımın bu sezonki maç başı ortalamalarından en çok korner ve kart beklenen maçlar (her gün ilk 6); koyu yazılan takım o başlıkta öne çıkan taraftır. Biten maçlarda tahminin tutup tutmadığı yazar. Bir satıra tıklayınca o maçın istatistik penceresi açılır. İstatistiktir, kesin sonuç değildir.</p></details>
     <div class="fs-hls" data-draw="favori-ozet" data-source="favoriler"></div>
     <div class="fs-favlist" data-draw="favori-liste" data-source="favoriler"></div>
   </section>
 
-  <section id="ligler" data-v="takim kars fikstur liderler tablo">
+  <section id="ligler" data-v="takim kars fikstur liderler tablo ligler">
+    <div class="fs-sub" role="group" aria-label="Lig bölümleri"><button type="button" data-view="tablo">Puan durumu</button><button type="button" data-view="fikstur">Fikstür</button><button type="button" data-view="takim">Takım</button><button type="button" data-view="kars">Karşılaştır</button><button type="button" data-view="liderler">Liderler</button><button type="button" data-view="ligler">Tüm ligler</button></div>
     <div class="fs-chips" data-draw="lig-sec" data-source="matches" role="group" aria-label="Lig"></div>
   </section>
 
@@ -814,7 +822,7 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
   <section class="fs-card" id="fikstur" data-v="fikstur">
     <h2><span class="fs-ico">🗓️</span>Haftanın maçları ve tahminler</h2>
     <div class="fs-seg fs-gun" role="group" aria-label="Hafta" data-draw="hafta-sec" data-source="fikstur"></div>
-    <p class="fs-note">Seçili ligin geçen, bu ya da gelecek haftaki maçları (hafta salıdan pazartesiye). Her kartta bahis oranları, oranlardan çıkan 1 / X / 2 olasılığı ve maç tahmini var; biten maçlarda tahminlerin tutup tutmadığı yazar. Bir maça tıklayınca iki takım aşağıda yan yana karşılaştırılır. Eğilim tahmin değil, basit bir kuraldır: iki takımın bu sezonki maç başına puanı karşılaştırılır, ev sahibine 0,3 puan avantaj verilir; fark 0,4'ten büyükse o takım öne çıkar.</p>
+    <details class="fs-help"><summary>ⓘ Nasıl okunur?</summary><p class="fs-note">Seçili ligin geçen, bu ya da gelecek haftaki maçları (hafta salıdan pazartesiye). Her kartta bahis oranları, oranlardan çıkan 1 / X / 2 olasılığı ve maç tahmini var; biten maçlarda tahminlerin tutup tutmadığı yazar. Bir maça tıklayınca iki takım aşağıda yan yana karşılaştırılır. Eğilim tahmin değil, basit bir kuraldır: iki takımın bu sezonki maç başına puanı karşılaştırılır, ev sahibine 0,3 puan avantaj verilir; fark 0,4'ten büyükse o takım öne çıkar.</p></details>
     <div class="fs-fxgrid" data-draw="fx-kartlar" data-source="fikstur"></div>
     <div class="fs-h2h" id="fikstur-detay">
       <div class="fs-vs">
@@ -846,7 +854,7 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
     <h2><span class="fs-ico">🏆</span>Puan durumu<span class="fs-spacer"></span>
       <span class="fs-seg" role="group" aria-label="Tablo görünümü"><button type="button" data-mode="genel">Genel</button><button type="button" data-mode="ev">İç saha</button><button type="button" data-mode="dep">Deplasman</button><button type="button" data-mode="son5">Son 5</button><button type="button" data-mode="son10">Son 10</button></span>
     </h2>
-    <p class="fs-note">"Son 5" ve "Son 10" her takımın yalnızca son maçlarını sayar: kimin formda olduğunu gösterir. Bir satıra tıklayınca o takımın sayfası açılır.</p>
+    <details class="fs-help"><summary>ⓘ Nasıl okunur?</summary><p class="fs-note">"Son 5" ve "Son 10" her takımın yalnızca son maçlarını sayar: kimin formda olduğunu gösterir. Bir satıra tıklayınca o takımın sayfası açılır.</p></details>
     <div class="fs-tablewrap">
       <table class="fs-table" data-source="tablo" data-row-key="team">
         <thead><tr><th data-field="rank">#</th><th data-field="team">Takım</th><th data-field="p">O</th><th data-field="w">G</th><th data-field="d">B</th><th data-field="l">M</th><th data-field="gf">AG</th><th data-field="ga">YG</th><th data-field="gd">Av</th><th data-field="pts">P</th><th data-field="form">Form</th></tr></thead>
@@ -860,13 +868,13 @@ body { padding: max(10px, env(safe-area-inset-left)) ; overflow-x: clip; }
     <h2><span class="fs-ico">🌍</span>Ligleri karşılaştır<span class="fs-spacer"></span>
       <select class="dash-select" id="lig-metrik" aria-label="Ölçüt"><option value="gpm">Gol / maç</option><option value="cardpm">Kart / maç</option><option value="corpm">Korner / maç</option><option value="shpm">Şut / maç</option><option value="homewin">Ev sahibi galibiyeti %</option><option value="draws">Beraberlik %</option></select>
     </h2>
-    <p class="fs-note">17 ligin bu sezonki maç başına ortalamaları. Seçili lig yeşil gösterilir. Bir lige tıklayınca o ligin bu haftaki maçları tek tek tahminleriyle açılır.</p>
+    <details class="fs-help"><summary>ⓘ Nasıl okunur?</summary><p class="fs-note">17 ligin bu sezonki maç başına ortalamaları. Seçili lig yeşil gösterilir. Bir lige tıklayınca o ligin bu haftaki maçları tek tek tahminleriyle açılır.</p></details>
     <div class="fs-chart" data-draw="ligler-grafik" data-source="ligler"></div>
   </section>
 
   <details class="fs-card" id="notlar" data-v="ligler">
     <summary>Veri ve tanımlar</summary>
-    <p class="fs-note">Maç sonuçları, istatistikler ve fikstür football-data.co.uk'nın 2026-27 sezonu dosyalarından alınır ve her gün otomatik yenilenir. Kapsam: Süper Lig; İngiltere, İspanya, İtalya, Almanya, Fransa ve İskoçya'nın 1. ve 2. ligleri; Hollanda, Portekiz, Belçika ve Yunanistan'ın 1. ligleri. Puan durumu sonuçlardan hesaplanır: galibiyet 3, beraberlik 1 puan; eşitlikte averaj, sonra atılan gol. Puan silme gibi cezaları bilmez. Şampiyonlar Ligi bu kaynakta olmadığı için panoda yok. Kaynak yalnızca bu haftanın fikstürünü yayımladığı için "sıradaki rakip" tek maça bakar; "rakiplerin ortalama sırası" oynanan maçlardaki rakiplerin bugünkü sırasıdır. Favori takım ve gece teması yalnızca senin için kaydedilir. "Günün maçları" bölümündeki olasılıklar football-data.co.uk'nın yayımladığı ortalama bahis oranlarından, bahis payı çıkarılarak hesaplanır; maç saatleri İngiltere saatinden Türkiye saatine çevrilir. Takım logoları ESPN'in herkese açık görsellerinden gelir; logosu bulunamayan takımda adından üretilen renkli baş harf rozeti gösterilir.</p>
+    <details class="fs-help"><summary>ⓘ Nasıl okunur?</summary><p class="fs-note">Maç sonuçları, istatistikler ve fikstür football-data.co.uk'nın 2026-27 sezonu dosyalarından alınır ve her gün otomatik yenilenir. Kapsam: Süper Lig; İngiltere, İspanya, İtalya, Almanya, Fransa ve İskoçya'nın 1. ve 2. ligleri; Hollanda, Portekiz, Belçika ve Yunanistan'ın 1. ligleri. Puan durumu sonuçlardan hesaplanır: galibiyet 3, beraberlik 1 puan; eşitlikte averaj, sonra atılan gol. Puan silme gibi cezaları bilmez. Şampiyonlar Ligi bu kaynakta olmadığı için panoda yok. Kaynak yalnızca bu haftanın fikstürünü yayımladığı için "sıradaki rakip" tek maça bakar; "rakiplerin ortalama sırası" oynanan maçlardaki rakiplerin bugünkü sırasıdır. Favori takım ve gece teması yalnızca senin için kaydedilir. "Günün maçları" bölümündeki olasılıklar football-data.co.uk'nın yayımladığı ortalama bahis oranlarından, bahis payı çıkarılarak hesaplanır; maç saatleri İngiltere saatinden Türkiye saatine çevrilir. Takım logoları ESPN'in herkese açık görsellerinden gelir; logosu bulunamayan takımda adından üretilen renkli baş harf rozeti gösterilir.</p></details>
   </details>
 
   <div class="fs-modal" data-draw="mac-detay" data-source="detay" hidden></div>
@@ -4891,7 +4899,7 @@ FS.dayRows = (fx, matches, sm, day) => {
       if (has && Math.max(pH, pA) >= 55) { tags.push('Net favori: ' + (pH > pA ? f.home : f.away)); score += 2; }
       if ((pO25 != null && pO25 >= 58) || (pO25 == null && o25 >= 65 && xgT >= 3)) { tags.push('2.5 gol üst adayı (3+ gol)'); score += 2; }
       if (pO25 != null && pO25 <= 45 && o25 != null && o25 <= 50) { tags.push('2.5 gol alt adayı (en çok 2 gol)'); score += 1; }
-      if (cup) tags.push(f.hlg && f.alg ? 'Kupa maçı: istatistikler takımların kendi liginden' : 'Kupa maçı: bir takımın ligi takip edilmiyor, onun için ortalama değer kullanıldı');
+      if (cup) tags.push(f.hlg && f.alg ? 'Kupa maçı' : 'Kupa maçı · bir takım için ortalama veri');
       if (btts != null && btts >= 65) tags.push('KG var eğilimi (iki takım da gol atar)');
       if (!cup && hr && ar && hr.rank <= 6 && ar.rank <= 6) { tags.push('Üst sıra maçı'); score += 3; }
       if (!cup && hr && ar && st.length - Math.max(hr.rank, ar.rank) < 3 && Math.min(hr.rank, ar.rank) > st.length - 6) { tags.push('Düşme hattı'); score += 1; }
@@ -5565,7 +5573,7 @@ dash.draw('fx-kartlar', (box) => {
     if (r.pH != null) pr.append(odds);
     pr.append(FS.el('p', 'tp', `🔮 ${FS.tahminAd(r, t.k)}` + (t.p != null ? ` (%${t.p})` : ' (form eğilimi, oran yok)')));
     const po = r.pO25 ?? r.o25;
-    pr.append(FS.el('p', 'mx', `⚽ Gol beklentisi ${FS.dec(r.xgH)}–${FS.dec(r.xgA)} · 🚩 korner ${FS.dec(r.xcT)} · 🟨 kart ${FS.dec(r.xkT)}`), FS.oranSerit(r));
+    pr.append(FS.el('p', 'mx', `⚽ Gol beklentisi ${FS.dec(r.xgH)}–${FS.dec(r.xgA)} · 🚩 korner ${FS.dec(r.xcT)} · 🟨 kart ${FS.dec(r.xkT)}`));
     b.append(pr);
     { const ec = FS.ekChip(r); if (ec) b.append(ec); }
     const v = FS.verdictEl(r, 'sm');
@@ -5804,7 +5812,7 @@ dash.draw('bugun-kartlar', (box) => {
       top.append(FS.badgeEl(name), FS.el('span', 'n', name), FS.el('span', 'rk', rank ? rank + '.' : ''));
       if (g != null) top.append(FS.el('span', 'sc' + (r.state === 'post' && g < og ? ' lose' : ''), String(g)));
       const sub = FS.el('div', 'sub');
-      sub.append(FS.chips(form, true), FS.el('span', 'rec', `${recLbl} ${rec}`));
+      sub.append(FS.chips(form, true));
       s.append(top, sub);
       return s;
     };
@@ -5831,7 +5839,7 @@ dash.draw('bugun-kartlar', (box) => {
       stat('2.5 gol üst', pc(r.pO25), `sezonda ${pc(r.o25)}`, r.pO25 ?? r.o25),
       stat('KG var', pc(r.btts), 'sezonda', r.btts),
     );
-    b.append(when, teams, prob, stats, FS.oranSerit(r));
+    b.append(when, teams, prob, stats);
     { const ec = FS.ekChip(r); if (ec) b.append(ec); }
     const lb = FS.liveBox(r);
     if (lb) b.append(lb);
@@ -6225,12 +6233,12 @@ FS.go = (v, scroll) => {
   FS.view = v;
   document.querySelectorAll('.fs').forEach((r) => r.classList.add('tabs'));
   document.querySelectorAll('[data-v]').forEach((el) => el.classList.toggle('on', el.dataset.v.split(' ').includes(v)));
-  document.querySelectorAll('.fs-nav [data-view]').forEach((b) => b.setAttribute('aria-current', b.dataset.view === v ? 'page' : 'false'));
+  document.querySelectorAll('.fs-nav [data-view], .fs-sub [data-view]').forEach((b) => b.setAttribute('aria-current', (b.dataset.grp ? b.dataset.grp.split(' ').includes(v) : b.dataset.view === v) ? 'page' : 'false'));
   try { if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v); } catch {}
   ['mac-grafik', 'kars-grafik', 'gidisat-grafik', 'ikili-grafik', 'fx-grafik', 'ligler-grafik'].forEach((n) => dash.draw(n));
   if (scroll !== false) document.querySelectorAll('.fs-nav').forEach((n) => { if (n.getBoundingClientRect().top < 0 || window.scrollY > n.offsetTop) window.scrollTo({ top: n.offsetTop, behavior: 'smooth' }); });
 };
-document.querySelectorAll('.fs-nav [data-view]').forEach((b) => b.addEventListener('click', () => FS.go(b.dataset.view)));
+document.querySelectorAll('.fs-nav [data-view], .fs-sub [data-view]').forEach((b) => b.addEventListener('click', () => FS.go(b.dataset.view)));
 window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (FS.VIEWS.includes(v) && v !== FS.view) FS.go(v, false); });
 FS.go(location.hash.slice(1), false);
 
