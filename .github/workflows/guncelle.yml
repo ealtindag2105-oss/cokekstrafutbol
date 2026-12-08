@@ -21,9 +21,6 @@ jobs:
   kur:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment:
-      name: github-pages
-      url: ${{ steps.yayin.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -81,6 +78,13 @@ jobs:
         with:
           path: _site
 
+  yayinla:
+    needs: kur
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.yayin.outputs.page_url }}
+    steps:
       - name: Yayınla
         id: yayin
         uses: actions/deploy-pages@v4
