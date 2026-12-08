@@ -1,4 +1,4 @@
-import re, html, datetime, sys
+import re, html, datetime, sys, os
 SRC=sys.argv[1].rstrip('/')+'/'; V=SRC+'v3/'; O=sys.argv[2].rstrip('/')+'/'
 idx=open(V+'index.html').read(); css=open(V+'style.css').read()
 calc=open(V+'calc.js').read(); draw=open(V+'draw.js').read(); shim=open(SRC+'shim.js').read()+'\n'+open(SRC+'live.js').read(); d3js=open(SRC+'d3.min.js').read().replace('</script','<\\/script')
@@ -27,13 +27,24 @@ body { padding: 0; overflow-x: clip; }
 .fs-snap.on { background: #0e2b20; color: #e9f5ec; }
 .fs-snap { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--gold); color: var(--ink); font-weight: 600; font-size: 14px; }
 '''
+PWA=len(sys.argv)>4 and sys.argv[4]=='pwa'
+FONT_RE=re.compile(r"@import url\('(https://fonts\.googleapis\.com/[^']+)'\);\n?")
+if PWA:
+    # Yazı tipi sayfayı bekletmesin: @import yerine sonradan yüklenen bağlantı
+    fm=FONT_RE.search(css)
+    if fm:
+        css=FONT_RE.sub('',css)
+        font_link=f'<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="preconnect" href="https://a.espncdn.com">\n<link rel="stylesheet" href="{fm.group(1)}" media="print" onload="this.media=\'all\'">\n'
+    else: font_link=''
+else: font_link=''
+pwa_head=('<link rel="manifest" href="manifest.webmanifest">\n<meta name="theme-color" content="#16181d">\n<link rel="apple-touch-icon" href="apple-touch-icon.png">\n<link rel="icon" type="image/png" href="ikon-192.png">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Ekstra Futbol">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<script>if(\'serviceWorker\' in navigator)addEventListener(\'load\',()=>navigator.serviceWorker.register(\'sw.js\').catch(()=>{}));</script>\n') if PWA else ''
 out=f'''<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Çok Ekstra Futbol</title>
-<meta name="claude:search" content="Avrupa futbol ligleri ve Süper Lig için istatistik panosu. Günün maçları skor kartlarıyla, bahis oranlarından kazanma ve 2.5 üst olasılıkları, canlı ve biten skorlar, puan durumu, takım karşılaştırmaları ve grafikler. Gece mavisi ve turuncu, stadyum ve TV skorbordu görünümünde.">
+{pwa_head}{font_link}<meta name="claude:search" content="Avrupa futbol ligleri ve Süper Lig için istatistik panosu. Günün maçları skor kartlarıyla, bahis oranlarından kazanma ve 2.5 üst olasılıkları, canlı ve biten skorlar, puan durumu, takım karşılaştırmaları ve grafikler. Gece mavisi ve turuncu, stadyum ve TV skorbordu görünümünde.">
 <style>
 {css}
 {extra_css}
@@ -58,4 +69,8 @@ out=f'''<!DOCTYPE html>
 </html>
 '''
 open(sys.argv[3],'w',encoding='utf-8').write(out)
+if PWA:
+    import shutil
+    for f in os.listdir(SRC+'pwa'):
+        shutil.copy(SRC+'pwa/'+f, os.path.join(os.path.dirname(os.path.abspath(sys.argv[3])), f))
 print(len(out))

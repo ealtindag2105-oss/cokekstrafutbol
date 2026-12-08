@@ -2,7 +2,7 @@
 (function () {
   const ESPN = { 'Süper Lig (Türkiye)': 'tur.1', 'Premier League (İngiltere)': 'eng.1', 'Championship (İngiltere 2)': 'eng.2', 'La Liga (İspanya)': 'esp.1', 'La Liga 2 (İspanya 2)': 'esp.2',
     'Serie A (İtalya)': 'ita.1', 'Serie B (İtalya 2)': 'ita.2', 'Bundesliga (Almanya)': 'ger.1', '2. Bundesliga (Almanya 2)': 'ger.2', 'Ligue 1 (Fransa)': 'fra.1', 'Ligue 2 (Fransa 2)': 'fra.2',
-    'Eredivisie (Hollanda)': 'ned.1', 'Liga Portugal (Portekiz)': 'por.1', 'Pro League (Belçika)': 'bel.1', 'Premiership (İskoçya)': 'sco.1', 'Championship (İskoçya 2)': 'sco.2', 'Super League (Yunanistan)': 'gre.1', 'Série A (Brezilya)': 'bra.1', 'MLS (ABD)': 'usa.1',
+    'Eredivisie (Hollanda)': 'ned.1', 'Liga Portugal (Portekiz)': 'por.1', 'Pro League (Belçika)': 'bel.1', 'Premiership (İskoçya)': 'sco.1', 'Championship (İskoçya 2)': 'sco.2', 'Super League (Yunanistan)': 'gre.1', 'Série A (Brezilya)': 'bra.1', 'MLS (ABD)': 'usa.1', 'Bundesliga (Avusturya)': 'aut.1', 'Superliga (Danimarka)': 'den.1', 'Saudi Pro League (Suudi Arabistan)': 'ksa.1',
     'Şampiyonlar Ligi': 'uefa.champions', 'Avrupa Ligi': 'uefa.europa', 'Konferans Ligi': 'uefa.europa.conf' };
   const CUPS = new Set(['Şampiyonlar Ligi', 'Avrupa Ligi', 'Konferans Ligi']);
   const ALIAS = { 'istanbul basaksehir': 'Buyuksehyr', 'basaksehir': 'Buyuksehyr', 'fc cologne': 'FC Koln', 'cologne': 'FC Koln', 'sporting cp': 'Sp Lisbon', 'heart of midlothian': 'Hearts', 'racing santander': 'Santander', 'deportivo': 'La Coruna', 'deportivo la coruna': 'La Coruna', 'queens park rangers': 'QPR', 'wolverhampton wanderers': 'Wolves', 'athletic': 'Ath Bilbao', 'athletic bilbao': 'Ath Bilbao', 'atletico madrid': 'Ath Madrid', 'stade rennais': 'Rennes',
@@ -73,7 +73,11 @@
   L.start = function (base, refresh, stamp) {
     if (location.protocol !== 'file:' && !/github\.io$/.test(location.hostname)) { // claude.ai sayfası dışarıdan veri çekemez; görev saatlik yeniler
       const b = document.querySelector('.fs-snap');
-      if (b) { b.classList.add('on'); b.textContent = `🕐 Bu sayfa gün içinde her saat kendiliğinden yenilenir · son güncelleme ${stamp} (TR saati). Skorları görmek için sayfayı arada yenile.`; }
+      if (b) {
+        b.classList.add('on', 'tam');
+        b.textContent = `🕐 Bu kopya saatte bir yenilenir (son: ${stamp}, TR saati). Canlı skor, arama, kadrolar ve canlı saha yalnızca sitenin tam halinde çalışır: `;
+        const a = document.createElement('a'); a.href = 'https://ealtindag2105-oss.github.io/cokekstrafutbol/'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'tam siteyi aç ↗'; b.append(a);
+      }
       return;
     }
     // ESPN takım numarası -> sayfadaki takım adı ve kupada yerli ligi (skor dosyasından)
@@ -87,7 +91,7 @@
     let first = true, lastFull = 0;
     async function pull(pairs) {
       const res = await Promise.allSettled(pairs.map(([lg, d]) => fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${ESPN[lg]}/scoreboard?dates=${d}`).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((j) => [lg, j])));
-      let ok = 0, changed = false; const goals = [];
+      let ok = 0, changed = false; const goals = [], golEv = [];
       res.forEach((r) => {
         if (r.status !== 'fulfilled') return; ok++;
         const [lg, j] = r.value;
@@ -103,8 +107,8 @@
           const old = events.get(e.id);
           if (!old || old.hg !== row.hg || old.ag !== row.ag || old.state !== row.state || old.clock !== row.clock || old.olay !== row.olay || old.hcor !== row.hcor || old.acor !== row.acor || old.hsh !== row.hsh || old.ash !== row.ash || old.lh !== row.lh || old.lline !== row.lline || old.lov !== row.lov) {
             changed = true;
-            if (old && !first && state === 'in' && (+row.hg + +row.ag) > (+old.hg + +old.ag)) goals.push(`⚽ GOL! ${h} ${row.hg}-${row.ag} ${a} (${row.clock})`);
-            if (old && !first && state === 'post' && old.state === 'in') goals.push(`🏁 Maç bitti: ${h} ${row.hg}-${row.ag} ${a}`);
+            if (old && !first && state === 'in' && (+row.hg + +row.ag) > (+old.hg + +old.ag)) { goals.push(`⚽ GOL! ${h} ${row.hg}-${row.ag} ${a} (${row.clock})`); golEv.push({ kind: 'gol', home: h, away: a, hg: row.hg, ag: row.ag, clock: row.clock, scorer: +row.hg > +old.hg ? h : a }); }
+            if (old && !first && state === 'post' && old.state === 'in') { goals.push(`🏁 Maç bitti: ${h} ${row.hg}-${row.ag} ${a}`); golEv.push({ kind: 'son', home: h, away: a, hg: row.hg, ag: row.ag }); }
           }
           events.set(e.id, row);
           const fx = base.fixtures.find((f) => f.league === lg && f.home === h && f.away === a);
@@ -119,6 +123,7 @@
         refresh();
       }
       if (goals.length) say(goals.join('\n'));
+      if (golEv.length && typeof window.FSGOL === 'function') { try { window.FSGOL(golEv); } catch (e) { /* bildirim hatası sayfayı bozmasın */ } }
       if (banner) {
         banner.classList.toggle('on', ok > 0);
         banner.textContent = ok > 0

@@ -1087,3 +1087,16 @@ body.night .fs-toast { background: #fff; color: #000; }
 .fs-cnl .cr.ok .mk { background: var(--win); color: var(--ink); } .fs-cnl .cr.no .mk { background: var(--loss); }
 .fs-cnl .cr small { font-size: 12px; font-weight: 700; color: var(--color-fg-muted); }
 .fs-lc .side.more[open] { display: grid; gap: 10px; }
+.fs-dot { background: var(--gold); box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 25%, transparent); }
+.fs > .fs-snap.on.tam { display: block !important; grid-column: 1 / -1; margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 600; }
+.fs > .fs-snap.on.tam a { color: var(--gold); font-weight: 800; margin-left: 4px; }
+#takim-durum .fs-tah .ls, #puan-durumu .fs-tah .ls, #ikili .fs-tah .ls { background: var(--color-panel); }
+#puan-durumu > [data-draw="lig-durum"] { margin-bottom: 12px; }
+#ikili > [data-draw="kars-ozet"] { margin: 12px 0; }
+.fs-tleg { margin-top: 8px; }
+.fs-bk .fs-tah { margin: 4px 0; }
+.fs-bkmore { border: 1px solid var(--color-border-line); border-radius: 10px; padding: 8px 12px; }
+.fs-bkmore > summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--color-fg-muted); }
+.fs-bkmore[open] { display: grid; gap: 10px; }
+.fs-mliste .mr.fav { box-shadow: inset 3px 0 0 #f5b301; background: color-mix(in srgb, #f5b301 9%, transparent); }
+.fs-zil { margin-top: 4px; }

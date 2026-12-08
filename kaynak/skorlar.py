@@ -6,7 +6,7 @@ OUT = sys.argv[1]
 ESPN = {
     'T1': 'tur.1', 'E0': 'eng.1', 'E1': 'eng.2', 'SP1': 'esp.1', 'SP2': 'esp.2', 'I1': 'ita.1', 'I2': 'ita.2',
     'D1': 'ger.1', 'D2': 'ger.2', 'F1': 'fra.1', 'F2': 'fra.2', 'N1': 'ned.1', 'P1': 'por.1', 'B1': 'bel.1',
-    'SC0': 'sco.1', 'SC1': 'sco.2', 'G1': 'gre.1', 'BRA': 'bra.1', 'USA': 'usa.1',
+    'SC0': 'sco.1', 'SC1': 'sco.2', 'G1': 'gre.1', 'BRA': 'bra.1', 'USA': 'usa.1', 'AUT': 'aut.1', 'DEN': 'den.1', 'KSA': 'ksa.1',
 }
 NAMES = {
     'T1': 'Süper Lig (Türkiye)', 'E0': 'Premier League (İngiltere)', 'E1': 'Championship (İngiltere 2)',
@@ -14,7 +14,7 @@ NAMES = {
     'D1': 'Bundesliga (Almanya)', 'D2': '2. Bundesliga (Almanya 2)', 'F1': 'Ligue 1 (Fransa)', 'F2': 'Ligue 2 (Fransa 2)',
     'N1': 'Eredivisie (Hollanda)', 'P1': 'Liga Portugal (Portekiz)', 'B1': 'Pro League (Belçika)',
     'SC0': 'Premiership (İskoçya)', 'SC1': 'Championship (İskoçya 2)', 'G1': 'Super League (Yunanistan)',
-    'BRA': 'Série A (Brezilya)', 'USA': 'MLS (ABD)',
+    'BRA': 'Série A (Brezilya)', 'USA': 'MLS (ABD)', 'AUT': 'Bundesliga (Avusturya)', 'DEN': 'Superliga (Danimarka)', 'KSA': 'Saudi Pro League (Suudi Arabistan)',
 }
 DROP = {'fc', 'cf', 'ac', 'as', 'sc', 'afc', 'cd', 'ud', 'rc', 'sd', 'ss', 'us', 'fk', 'sk', 'sv', 'vfb', 'vfl', 'tsg', 'bsc', 'ssc', 'kv', 'krc', 'rsc', 'fsv', 'club', 'de', 'calcio', 'the'}
 

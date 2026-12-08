@@ -11,6 +11,7 @@
     <button type="button" data-view="tablo" data-grp="takim kars fikstur liderler karne tablo ligler">Ligler</button>
     <button type="button" data-view="basket">🏀 Basketbol</button>
     <button type="button" class="fs-tema" data-draw="tema-nav">🌙 Gece modu</button>
+    <button type="button" class="fs-tema fs-zil" data-draw="zil-nav" data-source="favori" hidden>🔕 Gol bildirimi</button>
     <div class="fs-yan" data-draw="yan-ligler" data-source="bugun" aria-label="Ligler"></div>
   </nav>
 
@@ -22,7 +23,7 @@
 
   <header class="fs-hero fs-anim" id="baslik" data-v="takim kars fikstur liderler karne tablo ligler">
     <div class="hero-l">
-    <div class="fs-row"><p class="fs-kicker"><span class="brandtag">Çok Ekstra Futbol</span> 2026-27 sezonu · 19 lig + 3 Avrupa kupası</p><span class="fs-spacer"></span><button type="button" class="fs-btn" data-draw="tema-btn">—</button></div>
+    <div class="fs-row"><p class="fs-kicker"><span class="brandtag">Çok Ekstra Futbol</span> 2026-27 sezonu · 22 lig + 3 Avrupa kupası</p><span class="fs-spacer"></span><button type="button" class="fs-btn" data-draw="tema-btn">—</button></div>
     <h1>Avrupa Futbol İstatistikleri</h1>
     <p class="fs-lede" id="ozet"><b data-draw="lig-adi">—</b> liderinde <b data-draw="lider" data-source="ozet" data-field="leader" data-row="0">—</b> <b data-draw="lider-puan" data-source="ozet" data-field="leaderPts" data-row="0">—</b> puanla duruyor; en yakın takipçisi <b data-draw="ikinci" data-source="ozet" data-field="second" data-row="0">—</b> <b data-draw="fark" data-source="ozet" data-field="gap" data-row="0">—</b> puan geride.</p>
     <div class="fs-pills">
@@ -100,6 +101,11 @@
     </div>
   </section>
 
+  <section class="fs-card" id="takim-durum" data-v="takim">
+    <h2><span class="fs-ico">🛡️</span>Bu takım nasıl gidiyor?</h2>
+    <div data-draw="takim-durum" data-source="team standings ligort"></div>
+  </section>
+
   <div class="fs-grid2" data-v="takim">
     <section class="fs-card" id="mac-mac">
       <h2><span class="fs-ico">📈</span>Maç maç goller</h2>
@@ -131,6 +137,7 @@
       <div class="x">VS</div>
       <div class="tm"><span class="fs-badge lg" data-draw="ik-b2"></span><span class="nm" data-draw="ik-b" data-source="ikili" data-field="bTeam" data-row="0">—</span><span class="rec"><span data-draw="ik-br" data-source="ikili" data-field="bRank" data-row="0">—</span>. sıra</span></div>
     </div>
+    <div data-draw="kars-ozet" data-source="ikili"></div>
     <div class="fs-chart" data-draw="ikili-grafik" data-source="ikili"></div>
   </section>
 
@@ -181,13 +188,15 @@
     <h2><span class="fs-ico">🏆</span>Puan durumu<span class="fs-spacer"></span>
       <span class="fs-seg" role="group" aria-label="Tablo görünümü"><button type="button" data-mode="genel">Genel</button><button type="button" data-mode="ev">İç saha</button><button type="button" data-mode="dep">Deplasman</button><button type="button" data-mode="son5">Son 5</button><button type="button" data-mode="son10">Son 10</button></span>
     </h2>
+    <div data-draw="lig-durum" data-source="standings"></div>
     <details class="fs-help"><summary>ⓘ Nasıl okunur?</summary><p class="fs-note">Biten maçlar ve oynanan maçlar canlı skorla anında sayılır: ● işaretli takım şu an oynuyor (skor kendi açısından, yeşil önde, kırmızı geride), ▲▼ oku o anki skorlar yüzünden sıranın kaç basamak değiştiğini gösterir. "Son 5" ve "Son 10" her takımın yalnızca son maçlarını sayar: kimin formda olduğunu gösterir. Bir satıra tıklayınca o takımın sayfası açılır.</p></details>
     <div class="fs-tablewrap">
       <table class="fs-table" data-source="tablo" data-row-key="team">
-        <thead><tr><th data-field="rank">#</th><th data-field="team">Takım</th><th data-field="p">O</th><th data-field="w">G</th><th data-field="d">B</th><th data-field="l">M</th><th data-field="gf">AG</th><th data-field="ga">YG</th><th data-field="gd">Av</th><th data-field="pts">P</th><th data-field="form">Form</th></tr></thead>
+        <thead><tr><th data-field="rank">#</th><th data-field="team">Takım</th><th data-field="p" title="Oynanan maç">Maç</th><th data-field="w" title="Galibiyet">G</th><th data-field="d" title="Beraberlik">B</th><th data-field="l" title="Mağlubiyet">M</th><th data-field="gf" title="Attığı gol">Attı</th><th data-field="ga" title="Yediği gol">Yedi</th><th data-field="gd" title="Averaj: attığı eksi yediği gol">Av</th><th data-field="pts" title="Puan">Puan</th><th data-field="form" title="Son 5 maç">Son 5</th></tr></thead>
         <tbody data-draw="tablo"></tbody>
       </table>
     </div>
+    <p class="fs-note sm fs-tleg">G: galibiyet · B: beraberlik · M: mağlubiyet · Av: averaj (attığı gol eksi yediği gol) · Son 5: son beş maçın sonucu, en sağdaki en yenisi.</p>
     <p class="fs-zones"><span><i style="background: var(--win)"></i>İlk 4</span><span><i style="background: var(--loss)"></i>Son 3</span></p>
   </section>
 
@@ -201,7 +210,7 @@
 
   <details class="fs-card" id="notlar" data-v="ligler">
     <summary>Veri ve tanımlar</summary>
-    <p class="fs-note">Maç sonuçları, istatistikler ve fikstür football-data.co.uk'nın 2026-27 sezonu dosyalarından alınır ve her gün otomatik yenilenir. Kapsam: Süper Lig; İngiltere, İspanya, İtalya, Almanya, Fransa ve İskoçya'nın 1. ve 2. ligleri; Hollanda, Portekiz, Belçika ve Yunanistan'ın 1. ligleri. Brezilya Série A ve MLS (ABD) ise takvim yılına göre oynandığı için 2026 sezonudur; bu iki ligin sonuçları ve istatistikleri ESPN'den gelir. MLS'te puan durumu iki konferansı tek tabloda gösterir ve yalnızca normal sezon maçlarını sayar; play-off maçları Maçlar bölümünde görünür. Maçlar bölümündeki haber şeridi Türk spor sitelerinin RSS beslemelerinden gelir; başlığa tıklayınca haber kendi sitesinde açılır. Puan durumu sonuçlardan hesaplanır: galibiyet 3, beraberlik 1 puan; eşitlikte averaj, sonra atılan gol. Puan silme gibi cezaları bilmez. Şampiyonlar Ligi bu kaynakta olmadığı için panoda yok. Kaynak yalnızca bu haftanın fikstürünü yayımladığı için "sıradaki rakip" tek maça bakar; "rakiplerin ortalama sırası" oynanan maçlardaki rakiplerin bugünkü sırasıdır. Favori takım ve gece teması yalnızca senin için kaydedilir. "Günün maçları" bölümündeki olasılıklar football-data.co.uk'nın yayımladığı ortalama bahis oranlarından, bahis payı çıkarılarak hesaplanır; maç saatleri İngiltere saatinden Türkiye saatine çevrilir. Gol ve asist krallığı, aralarındaki son maçlar (ESPN en fazla son 5 karşılaşmayı verir) ve takımların kalan fikstürü ESPN'den gelir. Hakem bilgisi football-data.co.uk'dan yalnızca İngiltere ve İskoçya liglerinde vardır; hakemin bu sezon en az 3 maçı varsa kart beklentisi takım ortalaması ile hakemin maç başı kart ortalamasının ortası alınır. Kupon yalnızca hesaplamadır: toplam oran seçilen oranların çarpımı, tutma olasılığı olasılıkların çarpımıdır ve kupon bu tarayıcıda saklanır. Takım logoları ESPN'in herkese açık görsellerinden gelir; logosu bulunamayan takımda adından üretilen renkli baş harf rozeti gösterilir.</p>
+    <p class="fs-note">Maç sonuçları, istatistikler ve fikstür football-data.co.uk'nın 2026-27 sezonu dosyalarından alınır ve her gün otomatik yenilenir. Kapsam: Süper Lig; İngiltere, İspanya, İtalya, Almanya, Fransa ve İskoçya'nın 1. ve 2. ligleri; Hollanda, Portekiz, Belçika ve Yunanistan'ın 1. ligleri. Brezilya Série A ve MLS (ABD) ise takvim yılına göre oynandığı için 2026 sezonudur; bu iki ligin sonuçları ve istatistikleri ESPN'den gelir. Avusturya Bundesliga, Danimarka Superliga ve Suudi Arabistan Pro League de ESPN'den gelir; bu liglerde bahis oranı ve hakem bilgisi olmayabilir. MLS'te puan durumu iki konferansı tek tabloda gösterir ve yalnızca normal sezon maçlarını sayar; play-off maçları Maçlar bölümünde görünür. Maçlar bölümündeki haber şeridi Türk spor sitelerinin RSS beslemelerinden gelir; başlığa tıklayınca haber kendi sitesinde açılır. Puan durumu sonuçlardan hesaplanır: galibiyet 3, beraberlik 1 puan; eşitlikte averaj, sonra atılan gol. Puan silme gibi cezaları bilmez. Şampiyonlar Ligi bu kaynakta olmadığı için panoda yok. Kaynak yalnızca bu haftanın fikstürünü yayımladığı için "sıradaki rakip" tek maça bakar; "rakiplerin ortalama sırası" oynanan maçlardaki rakiplerin bugünkü sırasıdır. Favori takım ve gece teması yalnızca senin için kaydedilir. "Günün maçları" bölümündeki olasılıklar football-data.co.uk'nın yayımladığı ortalama bahis oranlarından, bahis payı çıkarılarak hesaplanır; maç saatleri İngiltere saatinden Türkiye saatine çevrilir. Gol ve asist krallığı, aralarındaki son maçlar (ESPN en fazla son 5 karşılaşmayı verir) ve takımların kalan fikstürü ESPN'den gelir. Hakem bilgisi football-data.co.uk'dan yalnızca İngiltere ve İskoçya liglerinde vardır; hakemin bu sezon en az 3 maçı varsa kart beklentisi takım ortalaması ile hakemin maç başı kart ortalamasının ortası alınır. Kupon yalnızca hesaplamadır: toplam oran seçilen oranların çarpımı, tutma olasılığı olasılıkların çarpımıdır ve kupon bu tarayıcıda saklanır. Takım logoları ESPN'in herkese açık görsellerinden gelir; logosu bulunamayan takımda adından üretilen renkli baş harf rozeti gösterilir.</p>
   </details>
 
   </div>

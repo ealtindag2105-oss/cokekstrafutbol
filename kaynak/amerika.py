@@ -14,6 +14,9 @@ CACHE = os.path.join(HERE, 'amerika-cache.json')
 LEAGUES = {
     'bra.1': ('Série A (Brezilya)', date(2026, 1, 1), -3),
     'usa.1': ('MLS (ABD)', date(2026, 2, 1), -5),
+    'aut.1': ('Bundesliga (Avusturya)', date(2026, 7, 1), 1),
+    'den.1': ('Superliga (Danimarka)', date(2026, 7, 1), 1),
+    'ksa.1': ('Saudi Pro League (Suudi Arabistan)', date(2026, 8, 1), 3),
 }
 
 

@@ -10,13 +10,14 @@ window.FS = {
     ['Pro League (Belçika)', '🇧🇪', 'Pro League'],
     ['Premiership (İskoçya)', '🏴󠁧󠁢󠁳󠁣󠁴󠁿', 'Premiership'], ['Championship (İskoçya 2)', '🏴󠁧󠁢󠁳󠁣󠁴󠁿', 'Championship', 2],
     ['Super League (Yunanistan)', '🇬🇷', 'Super League'],
+    ['Bundesliga (Avusturya)', '🇦🇹', 'Bundesliga'], ['Superliga (Danimarka)', '🇩🇰', 'Superliga'], ['Saudi Pro League (Suudi Arabistan)', '🇸🇦', 'Saudi Pro League'],
     ['Série A (Brezilya)', '🇧🇷', 'Brasileirão'], ['MLS (ABD)', '🇺🇸', 'MLS'],
     ['Şampiyonlar Ligi', '🏆', 'Şampiyonlar Ligi', 'cup'], ['Avrupa Ligi', '🟠', 'Avrupa Ligi', 'cup'], ['Konferans Ligi', '🟢', 'Konferans Ligi', 'cup'],
   ],
   CUPS: new Set(['Şampiyonlar Ligi', 'Avrupa Ligi', 'Konferans Ligi']),
   league: () => dash.params().league || 'Süper Lig (Türkiye)',
   r1: (v) => Math.round(v * 10) / 10,
-  hue(name) { let h = 0; for (const c of String(name)) h = (h * 31 + c.codePointAt(0)) % 360; return h; },
+  hue(name) { let h = 0; for (const c of String(name)) h = (h * 31 + c.codePointAt(0)) % 360; return h >= 75 && h <= 175 ? h + 130 : h; }, // yeşil tonları atlanır
   color(name) { return `hsl(${FS.hue(name)} 62% 45%)`; },
   initials(name) { const w = String(name).replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/); return (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 3)).toUpperCase(); },
   badge(el, name) {
@@ -33,9 +34,11 @@ window.FS = {
     const img = new Image();
     img.alt = '';
     img.decoding = 'async';
+    img.loading = 'lazy';
     img.referrerPolicy = 'no-referrer';
-    img.onerror = () => { img.remove(); plain(); };
-    img.src = `https://a.espncdn.com/i/teamlogos/soccer/500/${id}.png`;
+    img.onerror = () => { if (!img.dataset.big) { img.dataset.big = '1'; img.src = `https://a.espncdn.com/i/teamlogos/soccer/500/${id}.png`; return; } img.remove(); plain(); };
+    // Küçük boyutlu logo (500 piksellik asıl dosya ~150 KB, bu ~8 KB)
+    img.src = `https://a.espncdn.com/combiner/i?img=/i/teamlogos/soccer/500/${id}.png&w=80&h=80`;
     el.append(img);
   },
   // ESPN takım kimlikleri, skorlar verisinden (takım adı → kimlik)
@@ -500,7 +503,9 @@ FS.dayRows = (fx, matches, sm, day) => {
       const dflt = (o) => (o.p ? o : { ...o, ppg: 1.4, gfpg: 1.35, gapg: 1.35, homeRec: '—', awayRec: '—' });
       const H = dflt(FS.side(DH.ms, f.home)), A = dflt(FS.side(DA.ms, f.away)), PH = DH.P[f.home] || [], PA = DA.P[f.away] || [];
       const xH = FS.r1((H.gfpg + A.gapg) / 2), xA = FS.r1((A.gfpg + H.gapg) / 2);
-      const oh = +f.oh, od = +f.od, oa = +f.oa, ov = +f.o25, un = +f.u25;
+      // Fikstürde oran yoksa (ör. dün biten maç) sezon dosyasındaki maç öncesi ortalama oranlar kullanılır
+      const t00 = Date.parse(f.day + 'T12:00:00Z'), mo = !(+f.oh > 0) && !cup ? ms.find((x) => x.home === f.home && x.away === f.away && +x.oh > 0 && Math.abs(Date.parse(x.date + 'T12:00:00Z') - t00) <= 2 * 864e5) : null;
+      const OD = mo || f, oh = +OD.oh, od = +OD.od, oa = +OD.oa, ov = +OD.o25, un = +OD.u25;
       const has = oh > 0 && od > 0 && oa > 0, s = has ? 1 / oh + 1 / od + 1 / oa : 1;
       const hasO = ov > 0 && un > 0, so = hasO ? 1 / ov + 1 / un : 1;
       const pH = has ? Math.round(100 / oh / s) : null, pA = has ? Math.round(100 / oa / s) : null, pD = has ? 100 - pH - pA : null;
@@ -721,7 +726,7 @@ FS.oranlar = (r) => {
 // Eksik oyuncular ve etkisi: eksik.csv (Premier League sakat/cezalı listesi, düzenli oyuncular, açıklanan ilk 11) + sayfanın canlı ilk 11 kontrolü
 FS.SLUG = { 'Süper Lig (Türkiye)': 'tur.1', 'Premier League (İngiltere)': 'eng.1', 'Championship (İngiltere 2)': 'eng.2', 'La Liga (İspanya)': 'esp.1', 'La Liga 2 (İspanya 2)': 'esp.2',
   'Serie A (İtalya)': 'ita.1', 'Serie B (İtalya 2)': 'ita.2', 'Bundesliga (Almanya)': 'ger.1', '2. Bundesliga (Almanya 2)': 'ger.2', 'Ligue 1 (Fransa)': 'fra.1', 'Ligue 2 (Fransa 2)': 'fra.2',
-  'Eredivisie (Hollanda)': 'ned.1', 'Liga Portugal (Portekiz)': 'por.1', 'Pro League (Belçika)': 'bel.1', 'Premiership (İskoçya)': 'sco.1', 'Championship (İskoçya 2)': 'sco.2', 'Super League (Yunanistan)': 'gre.1', 'Série A (Brezilya)': 'bra.1', 'MLS (ABD)': 'usa.1',
+  'Eredivisie (Hollanda)': 'ned.1', 'Liga Portugal (Portekiz)': 'por.1', 'Pro League (Belçika)': 'bel.1', 'Premiership (İskoçya)': 'sco.1', 'Championship (İskoçya 2)': 'sco.2', 'Super League (Yunanistan)': 'gre.1', 'Série A (Brezilya)': 'bra.1', 'MLS (ABD)': 'usa.1', 'Bundesliga (Avusturya)': 'aut.1', 'Superliga (Danimarka)': 'den.1', 'Saudi Pro League (Suudi Arabistan)': 'ksa.1',
   'Şampiyonlar Ligi': 'uefa.champions', 'Avrupa Ligi': 'uefa.europa', 'Konferans Ligi': 'uefa.europa.conf' };
 FS.ekLU = {};
 FS.ekDec = (s) => String(s || '').split('|').filter(Boolean).map((x) => x.split('~'));

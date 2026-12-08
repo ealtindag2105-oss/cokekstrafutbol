@@ -15,10 +15,10 @@ SLUG = {
     'Bundesliga (Almanya)': 'ger.1', '2. Bundesliga (Almanya 2)': 'ger.2', 'Ligue 1 (Fransa)': 'fra.1', 'Ligue 2 (Fransa 2)': 'fra.2',
     'Eredivisie (Hollanda)': 'ned.1', 'Liga Portugal (Portekiz)': 'por.1', 'Pro League (Belçika)': 'bel.1',
     'Premiership (İskoçya)': 'sco.1', 'Championship (İskoçya 2)': 'sco.2', 'Super League (Yunanistan)': 'gre.1',
-    'Série A (Brezilya)': 'bra.1', 'MLS (ABD)': 'usa.1',
+    'Série A (Brezilya)': 'bra.1', 'MLS (ABD)': 'usa.1', 'Bundesliga (Avusturya)': 'aut.1', 'Superliga (Danimarka)': 'den.1', 'Saudi Pro League (Suudi Arabistan)': 'ksa.1',
 }
 # Sarı kart cezası: bu sayıya ulaşınca 1 maç ceza (Fransa'da kural farklı: atlanır). Bir eksiği "sınırda" sayılır.
-YLIM = {'tur.1': [4], 'fra.1': [], 'fra.2': [], 'bra.1': [3, 6, 9, 12], 'usa.1': [], 'cup': []}  # kupada sarı kart sayısı lig istatistiğinden ayrı tutulur; bilinmediği için risk yazılmaz
+YLIM = {'tur.1': [4], 'fra.1': [], 'fra.2': [], 'bra.1': [3, 6, 9, 12], 'usa.1': [], 'aut.1': [], 'den.1': [], 'ksa.1': [], 'cup': []}  # kupada sarı kart sayısı lig istatistiğinden ayrı tutulur; bilinmediği için risk yazılmaz
 CUPS = {'Şampiyonlar Ligi': 'uefa.champions', 'Avrupa Ligi': 'uefa.europa', 'Konferans Ligi': 'uefa.europa.conf'}
 
 

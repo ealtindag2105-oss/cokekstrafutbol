@@ -71,7 +71,7 @@ jobs:
       - name: Sayfayı kur
         run: |
           mkdir -p _site
-          python3 -I kaynak/tek.py kaynak out _site/index.html
+          python3 -I kaynak/tek.py kaynak out _site/index.html pwa
           touch _site/.nojekyll
 
       - uses: actions/upload-pages-artifact@v3
