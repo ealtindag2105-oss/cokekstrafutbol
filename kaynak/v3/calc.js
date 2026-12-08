@@ -858,6 +858,49 @@ dash.calc('karne', {
   },
 });
 
+// "Bizim favorimiz" geriye dönük karnesi: bu sezon biten her maçta, yalnızca o maça kadarki verilerle
+// (takımların o güne kadarki gol / korner / kart ortalamaları + maç öncesi bahis oranları) seçilecek favoriyi bulur ve tuttu mu bakar.
+dash.calc('favkarne', {
+  inputs: ['matches'],
+  title: 'Bizim favorimiz: tutma karnesi',
+  description: 'Her biten lig maçı için maç öncesi verilerle seçilen "bizim favorimiz" tahmini (en olası sonuç, gol, korner ya da kart tahmini) ve tutup tutmadığı. Takımın en az 3 maçı olmalı.',
+  fn: (matches) => {
+    if (typeof FS.favoriSec !== 'function') return [];
+    const out = [], fin = (v) => v !== '' && v != null && isFinite(+v);
+    FS.LEAGUES.forEach(([name, flag, short]) => {
+      if (FS.CUPS.has(name)) return;
+      const T = {}, tt = (n) => T[n] || (T[n] = { n: 0, gf: 0, ga: 0, o25: 0, bt: 0, cn: 0, cf: 0, ca: 0, c10: 0, kn: 0, kf: 0, ka: 0, k5: 0 });
+      FS.rows(matches, name).forEach((m) => {
+        const H = tt(m.home), A = tt(m.away), hasC = fin(m.hc) && fin(m.ac), hasK = fin(m.hy) && fin(m.ay);
+        const cT = hasC ? +m.hc + +m.ac : null, kH = hasK ? +m.hy + (+m.hr || 0) : 0, kA = hasK ? +m.ay + (+m.ar || 0) : 0, kT = hasK ? kH + kA : null;
+        if (H.n >= 3 && A.n >= 3) {
+          const oh = +m.oh, od = +m.od, oa = +m.oa, ov = +m.o25, un = +m.u25, has = oh > 0 && od > 0 && oa > 0, s3 = has ? 1 / oh + 1 / od + 1 / oa : 1;
+          const pH = has ? Math.round(100 / oh / s3) : null, pA = has ? Math.round(100 / oa / s3) : null;
+          const r = { home: m.home, away: m.away, pH, pA, pD: has ? 100 - pH - pA : null, pO25: ov > 0 && un > 0 ? Math.round(100 / ov / (1 / ov + 1 / un)) : null,
+            o25: Math.round((100 * (H.o25 / H.n + A.o25 / A.n)) / 2), btts: Math.round((100 * (H.bt / H.n + A.bt / A.n)) / 2),
+            xgT: (H.gf / H.n + A.ga / A.n) / 2 + (A.gf / A.n + H.ga / H.n) / 2,
+            xcT: H.cn >= 3 && A.cn >= 3 ? (H.cf / H.cn + A.ca / A.cn) / 2 + (A.cf / A.cn + H.ca / H.cn) / 2 : null, c95: H.cn >= 3 && A.cn >= 3 ? Math.round((100 * (H.c10 / H.cn + A.c10 / A.cn)) / 2) : null,
+            xkT: H.kn >= 3 && A.kn >= 3 ? (H.kf / H.kn + A.ka / A.kn) / 2 + (A.kf / A.kn + H.ka / H.kn) / 2 : null, k45: H.kn >= 3 && A.kn >= 3 ? Math.round((100 * (H.k5 / H.kn + A.k5 / A.kn)) / 2) : null };
+          const L = FS.favoriSec(r), res = { hg: m.hg, ag: m.ag, c: cT, k: kT };
+          const ev = L.map((x) => ({ cat: x.cat, t: x.t, p: x.p, ok: x.chk ? x.chk(res) : null })).filter((x) => x.ok != null);
+          if (ev.length) {
+            const top = ev[0];
+            out.push({ league: name, flag, short, date: m.date, home: m.home, away: m.away, score: `${m.hg}-${m.ag}`, c: cT, k: kT, cat: top.cat, pick: top.t, p: top.p, ok: top.ok,
+              cats: ev.map((x) => `${x.cat}~${x.ok ? 1 : 0}~${x.p}`).join('|') });
+          }
+        }
+        // maçtan sonra takım istatistiklerini güncelle
+        [[H, m.hg, m.ag, m.hc, m.ac, kH, kA], [A, m.ag, m.hg, m.ac, m.hc, kA, kH]].forEach(([o, f, g, cf, ca, kf, ka]) => {
+          o.n++; o.gf += f; o.ga += g; if (f + g > 2) o.o25++; if (f > 0 && g > 0) o.bt++;
+          if (hasC) { o.cn++; o.cf += +cf; o.ca += +ca; if (cT >= 10) o.c10++; }
+          if (hasK) { o.kn++; o.kf += kf; o.ka += ka; if (kT >= 5) o.k5++; }
+        });
+      });
+    });
+    return out.sort((x, y) => (x.date < y.date ? 1 : x.date > y.date ? -1 : 0));
+  },
+});
+
 // Kupon: seçimler bu tarayıcıda saklanır; toplam oran oranların çarpımı, tutma olasılığı olasılıkların çarpımı (maçlar bağımsız sayılır)
 FS.KUPON = 'cef-kupon';
 FS.kupon = () => { let L = null; try { L = JSON.parse(localStorage.getItem(FS.KUPON)); } catch {} return (L || FS._kup || []).filter((x) => !(x.ts && x.ts < Date.now() - 3 * 3600e3)); };

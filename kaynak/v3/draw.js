@@ -2482,14 +2482,15 @@ FS.favoriSec = (r) => {
   // Bir kategoride: %85'i geçmeyen en yüksek olasılık (aşırı kolay tahminleri ele), en az %55
   const best = (cat, ico, opts) => { const ok = opts.filter((o) => o.p != null && o.p <= 85 && o.p >= 55).sort((x, y) => y.p - x.p); if (ok.length) out.push({ cat, ico, ...ok[0] }); };
   if (r.pH != null) {
-    const o = [{ t: `${r.home} kazanır`, p: r.pH }, { t: `${r.away} kazanır`, p: r.pA }];
-    if (Math.max(r.pH, r.pA) < 55) o.push({ t: `${r.home} kaybetmez (kazanır ya da berabere)`, p: r.pH + r.pD }, { t: `${r.away} kaybetmez (kazanır ya da berabere)`, p: r.pA + r.pD });
+    const o = [{ t: `${r.home} kazanır`, p: r.pH, chk: (m) => m.hg > m.ag }, { t: `${r.away} kazanır`, p: r.pA, chk: (m) => m.ag > m.hg }];
+    if (Math.max(r.pH, r.pA) < 55) o.push({ t: `${r.home} kaybetmez (kazanır ya da berabere)`, p: r.pH + r.pD, chk: (m) => m.hg >= m.ag }, { t: `${r.away} kaybetmez (kazanır ya da berabere)`, p: r.pA + r.pD, chk: (m) => m.ag >= m.hg });
     best('Maçın sonucu', '🏆', o);
   }
   if (has(r.xgT)) {
     const lam = +r.xgT, o3 = r.pO25 ?? r.o25, ov25 = o3 != null ? o3 : P(1 - FS.poisAlt(lam, 2));
-    const o = [{ t: 'En az 2 gol olur', p: P(1 - FS.poisAlt(lam, 1)) }, { t: 'En az 3 gol olur', p: ov25 }, { t: 'En fazla 2 gol olur', p: 100 - ov25 }, { t: 'En fazla 3 gol olur', p: P(FS.poisAlt(lam, 3)) }];
-    if (r.btts != null) o.push({ t: 'İki takım da gol atar', p: r.btts }, { t: 'En az bir takım gol atamaz', p: 100 - r.btts });
+    const G = (m) => m.hg + m.ag;
+    const o = [{ t: 'En az 2 gol olur', p: P(1 - FS.poisAlt(lam, 1)), chk: (m) => G(m) >= 2 }, { t: 'En az 3 gol olur', p: ov25, chk: (m) => G(m) >= 3 }, { t: 'En fazla 2 gol olur', p: 100 - ov25, chk: (m) => G(m) <= 2 }, { t: 'En fazla 3 gol olur', p: P(FS.poisAlt(lam, 3)), chk: (m) => G(m) <= 3 }];
+    if (r.btts != null) o.push({ t: 'İki takım da gol atar', p: Math.round(r.btts), chk: (m) => m.hg > 0 && m.ag > 0 }, { t: 'En az bir takım gol atamaz', p: 100 - Math.round(r.btts), chk: (m) => !(m.hg > 0 && m.ag > 0) });
     best('Goller', '⚽', o);
   }
   if (has(r.xcT)) {
@@ -2497,7 +2498,7 @@ FS.favoriSec = (r) => {
     for (const k of [9, 10, 11]) { // yaygın baraj: 8.5 / 9.5 / 10.5
       let up = 1 - FS.poisAlt(lam, k - 1); // k veya daha fazla
       if (k === 10 && r.c95 != null) up = (up + r.c95 / 100) / 2;
-      o.push({ t: `En az ${k} korner olur`, p: P(up) }, { t: `En fazla ${k - 1} korner olur`, p: 100 - P(up) });
+      o.push({ t: `En az ${k} korner olur`, p: P(up), chk: (m) => (m.c == null ? null : m.c >= k) }, { t: `En fazla ${k - 1} korner olur`, p: 100 - P(up), chk: (m) => (m.c == null ? null : m.c <= k - 1) });
     }
     best('Kornerler', '🚩', o);
   }
@@ -2506,7 +2507,7 @@ FS.favoriSec = (r) => {
     for (const k of [4, 5, 6]) { // yaygın baraj: 3.5 / 4.5 / 5.5
       let up = 1 - FS.poisAlt(lam, k - 1);
       if (k === 5 && r.k45 != null) up = (up + r.k45 / 100) / 2;
-      o.push({ t: `En az ${k} kart çıkar`, p: P(up) }, { t: `En fazla ${k - 1} kart çıkar`, p: 100 - P(up) });
+      o.push({ t: `En az ${k} kart çıkar`, p: P(up), chk: (m) => (m.k == null ? null : m.k >= k) }, { t: `En fazla ${k - 1} kart çıkar`, p: 100 - P(up), chk: (m) => (m.k == null ? null : m.k <= k - 1) });
     }
     best('Kartlar', '🟨', o);
   }
@@ -2519,17 +2520,65 @@ FS.favoriBox = (r) => {
   w.append(FS.el('div', 'q', '⭐ Bu maçta bizim favorimiz'));
   const hero = FS.el('div', 'hero');
   hero.append(FS.el('span', 'i', top.ico), FS.el('b', '', top.t), FS.el('span', 'pc', '%' + top.p));
-  w.append(hero, FS.el('p', 'an', `Bu maç için baktığımız tahminler arasında tutma ihtimali en yüksek olanı bu (${top.cat.toLowerCase()}).`));
+  // Biten maçta: tuttu mu?
+  const has = (v) => v !== '' && v != null && isFinite(+v), bitti = r.state === 'post' && has(r.hg);
+  const res = bitti ? { hg: +r.hg, ag: +r.ag, c: has(r.hcor) && has(r.acor) ? +r.hcor + +r.acor : null, k: has(r.hyc) && has(r.ayc) ? +r.hyc + +r.ayc + (+r.hrc || 0) + (+r.arc || 0) : null } : null;
+  const tik = (x) => { if (!res || !x.chk) return null; const ok = x.chk(res); return ok == null ? null : FS.el('span', 'tk ' + (ok ? 'ok' : 'no'), ok ? '✓ Tuttu' : '✗ Tutmadı'); };
+  const t0 = tik(top); if (t0) hero.append(t0);
+  const S = FS.fkStat();
+  w.append(hero, FS.el('p', 'an', `Bu maç için baktığımız tahminler arasında tutma ihtimali en yüksek olanı bu (${top.cat.toLowerCase()}).` + (S.n ? ` Bu sezon "bizim favorimiz" ${S.n} maçın ${S.ok} tanesinde tuttu (%${S.pc})${S.cat[top.cat] && S.cat[top.cat].n >= 10 ? `; ${top.cat.toLowerCase()} tahminlerinde %${S.cat[top.cat].pc}` : ''}.` : '')));
   if (L.length > 1) {
     w.append(FS.el('div', 'sh', 'Diğer konularda en olası olanlar'));
     L.slice(1).forEach((x) => {
       const it = FS.el('div', 'it');
       const t = FS.el('div', 't'); t.append(FS.el('small', '', x.cat), FS.el('b', '', x.t));
       const m = FS.el('span', 'm'); const f = FS.el('i'); f.style.width = x.p + '%'; m.append(f, FS.el('em', '', '%' + x.p));
-      it.append(FS.el('span', 'i', x.ico), t, m); w.append(it);
+      it.append(FS.el('span', 'i', x.ico), t, m); const tk = tik(x); if (tk) it.append(tk); w.append(it);
     });
   }
   const yok = ['Maçın sonucu', 'Goller', 'Kornerler', 'Kartlar'].filter((c) => !L.some((x) => x.cat === c));
   w.append(FS.el('p', 'fs-note sm', (yok.length ? `${yok.join(', ')}: net bir tahmin yok, iki taraf da yakın. ` : '') + 'Yüzdeler bahis oranlarından ve iki takımın bu sezonki maç ortalamalarından hesaplanır; kesin sonuç değildir.'));
   return w;
 };
+
+// "Bizim favorimiz" karnesi: özet sayılar (maç penceresi ve Tahminler sayfası)
+FS.fkStat = () => {
+  const d = dash.data('favkarne'), R = d.status === 'ok' ? d.data : [];
+  if (FS._fkSrc === R) return FS._fk;
+  const pc = (a, n) => (n ? Math.round((100 * a) / n) : null), S = { n: R.length, ok: R.filter((r) => r.ok).length, cat: {}, top: {}, band: {} };
+  S.pc = pc(S.ok, S.n);
+  R.forEach((r) => {
+    const tc = S.top[r.cat] || (S.top[r.cat] = { n: 0, ok: 0 }); tc.n++; if (r.ok) tc.ok++;
+    const b = r.p >= 75 ? '75+' : r.p >= 65 ? '65-74' : '55-64', bb = S.band[b] || (S.band[b] = { n: 0, ok: 0, p: 0 }); bb.n++; bb.p += r.p; if (r.ok) bb.ok++;
+    String(r.cats || '').split('|').filter(Boolean).forEach((x) => { const [c, ok] = x.split('~'), o = S.cat[c] || (S.cat[c] = { n: 0, ok: 0 }); o.n++; if (ok === '1') o.ok++; });
+  });
+  [S.cat, S.top, S.band].forEach((g) => Object.values(g).forEach((o) => { o.pc = pc(o.ok, o.n); }));
+  const wk = Date.now() - 7 * 864e5, W = R.filter((r) => Date.parse(r.date + 'T12:00:00Z') >= wk);
+  S.wn = W.length; S.wok = W.filter((r) => r.ok).length; S.wpc = pc(S.wok, S.wn);
+  FS._fkSrc = R; FS._fk = S;
+  return S;
+};
+dash.draw('favkarne-view', (box) => {
+  box.replaceChildren();
+  const d = dash.data('favkarne'); if (d.status !== 'ok' || !d.data.length) return;
+  const R = d.data, S = FS.fkStat(), w = FS.el('div', 'fs-fav1 fs-fk1');
+  w.append(FS.el('div', 'q', '⭐ "Bizim favorimiz" tahminleri ne kadar tuttu?'));
+  const hero = FS.el('div', 'hero');
+  hero.append(FS.el('span', 'i', '🎯'), FS.el('b', '', `Bu sezon ${S.n} maçın ${S.ok} tanesinde tuttu`), FS.el('span', 'pc', '%' + S.pc));
+  w.append(hero, FS.el('p', 'an', 'Her biten maç için, sanki maçtan önceymiş gibi yalnızca o güne kadarki verilerle "bizim favorimiz" seçildi ve sonuçla karşılaştırıldı.'));
+  const ls = FS.qList();
+  if (S.wn) ls.q('📅', 'Son 7 günde?', `${S.wn} maçın ${S.wok} tanesinde tuttu (%${S.wpc})`, S.wpc > S.pc + 3 ? 'Sezon ortalamasından iyi.' : S.wpc < S.pc - 3 ? 'Sezon ortalamasının biraz altında.' : 'Sezon ortalamasıyla aynı çizgide.');
+  const CAT = [['Maçın sonucu', '🏆'], ['Goller', '⚽'], ['Kornerler', '🚩'], ['Kartlar', '🟨']].filter(([c]) => S.cat[c] && S.cat[c].n >= 10);
+  if (CAT.length) ls.q('📊', 'Hangi konuda daha iyiyiz?', CAT.map(([c, i]) => `${i} %${S.cat[c].pc}`).join(' · '), CAT.map(([c]) => `${c}: ${S.cat[c].n} tahminin ${S.cat[c].ok} tanesi`).join(' · '));
+  const B = [['75+', '%75 ve üstü'], ['65-74', '%65–74'], ['55-64', '%55–64']].filter(([k]) => S.band[k] && S.band[k].n >= 10);
+  if (B.length) ls.q('🎚️', 'Söylediğimiz yüzdeler doğru mu?', B.map(([k]) => `ortalama %${Math.round(S.band[k].p / S.band[k].n)} dediklerimiz %${S.band[k].pc} tuttu`).join(' · '), 'Söylediğimiz yüzdeyle gerçekleşen oran birbirine yakınsa tahminler dürüst demektir.');
+  const lw = FS.el('div', 'fs-tah'); lw.append(ls); w.append(lw);
+  w.append(FS.el('div', 'sh', 'Son maçlardaki favorilerimiz'));
+  const fmt = (x) => x.slice(8) + '.' + x.slice(5, 7);
+  R.slice(0, 12).forEach((r) => {
+    const it = FS.el('div', 'it r');
+    const t = FS.el('div', 't'); t.append(FS.el('small', '', `${r.flag} ${fmt(r.date)} · ${r.home} ${r.score} ${r.away}${r.cat === 'Kornerler' && r.c != null ? ` · ${r.c} korner` : r.cat === 'Kartlar' && r.k != null ? ` · ${r.k} kart` : ''}`), FS.el('b', '', `${r.pick} (%${r.p})`));
+    it.append(FS.el('span', 'i', r.ok ? '✅' : '❌'), t); w.append(it);
+  });
+  box.append(w);
+});

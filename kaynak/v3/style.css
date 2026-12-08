@@ -1133,3 +1133,10 @@ body.night .fs-toast { background: #fff; color: #000; }
 .fs-fav1 .it .m { position: relative; height: 18px; border-radius: 9px; background: color-mix(in srgb, var(--color-fg-muted) 18%, transparent); overflow: hidden; }
 .fs-fav1 .it .m i { position: absolute; inset: 0 auto 0 0; background: #f5b301; border-radius: 9px; }
 .fs-fav1 .it .m em { position: relative; display: block; text-align: center; font-style: normal; font-weight: 800; font-size: 12px; line-height: 18px; }
+.fs-fav1 .tk { font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.fs-fav1 .tk.ok { background: #1f9d55; color: #fff; }
+.fs-fav1 .tk.no { background: #e2504c; color: #fff; }
+.fs-fav1 .it:has(.tk) { grid-template-columns: 26px 1fr 110px auto; }
+.fs-fav1 .it.r { grid-template-columns: 26px 1fr; }
+.fs-fk1 { margin-bottom: 14px; }
+.fs-fk1 .fs-tah, .fs-fk1 .ls { margin: 0; }
