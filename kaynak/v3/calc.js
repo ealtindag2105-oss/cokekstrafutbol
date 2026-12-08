@@ -118,18 +118,40 @@ window.FS = {
   },
 };
 
+// Sezon sonuçlarına, kaynağa henüz düşmemiş biten maçlar ve (canli ise) oynanan maçlar anlık skorla eklenir
+FS.liveRows = (matches, skorlar, league, canli) => {
+  const ms = FS.rows(matches, league), have = {};
+  ms.forEach((m) => { (have[m.home + '|' + m.away] || (have[m.home + '|' + m.away] = [])).push(Date.parse(m.date + 'T12:00:00Z')); });
+  const n = (v) => (v === '' || v == null ? 0 : +v || 0), add = [];
+  (skorlar || []).forEach((r) => {
+    if (r.league !== league || r.hg === '' || r.hg == null || !(r.state === 'post' || (canli && r.state === 'in'))) return;
+    const t = Date.parse(r.day + 'T12:00:00Z');
+    if ((have[r.home + '|' + r.away] || []).some((x) => Math.abs(x - t) <= 3 * 864e5)) return;
+    add.push({ league, date: r.day, home: r.home, away: r.away, hg: n(r.hg), ag: n(r.ag), hs: n(r.hsh), as: n(r.ash), hst: n(r.hsot), ast: n(r.asot), hc: n(r.hcor), ac: n(r.acor), hy: n(r.hyc), ay: n(r.ayc), hr: n(r.hrc), ar: n(r.arc), live: r.state === 'in', clock: r.clock || '' });
+  });
+  return add.length ? ms.concat(add).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)) : ms;
+};
+
 dash.calc('standings', {
-  inputs: ['matches'],
+  inputs: ['matches', 'skorlar'],
   title: 'Puan durumu (genel)',
-  description: 'Seçili ligin tüm maç sonuçlarından hesaplanan puan tablosu: galibiyet 3, beraberlik 1 puan; eşitlikte averaj, sonra atılan gol.',
-  fn: (matches) => FS.table(FS.rows(matches, FS.league()), 'genel'),
+  description: 'Seçili ligin tüm maç sonuçlarından hesaplanan puan tablosu: galibiyet 3, beraberlik 1 puan; eşitlikte averaj, sonra atılan gol. Biten ve oynanan maçlar canlı skorla anında sayılır.',
+  fn: (matches, skorlar) => FS.table(FS.liveRows(matches, skorlar, FS.league(), true), 'genel'),
 });
 
 dash.calc('tablo', {
-  inputs: ['matches'],
+  inputs: ['matches', 'skorlar'],
   title: 'Puan durumu (seçili görünüm)',
-  description: 'Seçili görünüme göre puan tablosu: genel, yalnız iç saha maçları, yalnız deplasman maçları, ya da her takımın son 5 / son 10 maçı.',
-  fn: (matches) => FS.table(FS.rows(matches, FS.league()), dash.params().tablo || 'genel'),
+  description: 'Seçili görünüme göre puan tablosu: genel, yalnız iç saha maçları, yalnız deplasman maçları, ya da her takımın son 5 / son 10 maçı. Oynanan maçlar anlık skorla sayılır; live = takımın şu anki maçı (skor kendi açısından, dakika), move = canlı skorlar yüzünden sıradaki değişim (+ yükseldi).',
+  fn: (matches, skorlar) => {
+    const lg = FS.league(), mode = dash.params().tablo || 'genel';
+    const rows = FS.liveRows(matches, skorlar, lg, true), now = FS.table(rows, mode);
+    const lv = rows.filter((m) => m.live);
+    if (!lv.length) return now;
+    const before = Object.fromEntries(FS.table(rows.filter((m) => !m.live), mode).map((r) => [r.team, r.rank])), L = {};
+    lv.forEach((m) => { L[m.home] = { gf: m.hg, ga: m.ag, opp: m.away, clock: m.clock }; L[m.away] = { gf: m.ag, ga: m.hg, opp: m.home, clock: m.clock }; });
+    return now.map((r) => ({ ...r, live: L[r.team] ? `${L[r.team].gf}-${L[r.team].ga}|${L[r.team].clock}|${L[r.team].opp}` : '', move: before[r.team] ? before[r.team] - r.rank : 0 }));
+  },
 });
 
 dash.calc('guncel', {
@@ -147,15 +169,15 @@ dash.calc('ozet', {
 });
 
 dash.calc('team', {
-  inputs: ['matches', 'standings', 'fixtures'],
+  inputs: ['matches', 'standings', 'fixtures', 'skorlar'],
   title: 'Seçili takımın özeti',
   description: 'Seçili takımın puanı, sırası, golleri, maç başına şut, isabetli şut, korner ve sarı kart ortalamaları; karşılaştığı rakiplerin bugünkü ortalama sırası ve sıradaki rakibi.',
-  fn: (matches, standings, fixtures) => {
+  fn: (matches, standings, fixtures, skorlar) => {
     const team = FS.pick(standings);
     if (!team) return [];
     const s = standings.find((r) => r.team === team);
     const rk = Object.fromEntries(standings.map((r) => [r.team, r.rank]));
-    const L = FS.persp(FS.rows(matches, FS.league()))[team] || [];
+    const L = FS.persp(FS.liveRows(matches, skorlar, FS.league(), true))[team] || [];
     const n = L.length || 1, sum = (f) => L.reduce((a, g) => a + f(g), 0);
     const nx = fixtures.filter((f) => f.league === FS.league() && (f.home === team || f.away === team))
       .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];

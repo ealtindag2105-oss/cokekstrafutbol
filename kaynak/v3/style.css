@@ -788,3 +788,11 @@ details.fs-card summary { cursor: pointer; font-family: var(--disp); font-size: 
 .fs-ktab td.b { min-width: 0; white-space: nowrap; }
 .fs-ktab td.b .bar { width: 48px; }
 @media (max-width: 560px) { .fs-ktab td.b .bar { display: none; } .fs-ktab td.nm { white-space: normal; } }
+
+/* Canlı puan durumu */
+.fs-mv { font-style: normal; font-size: 10px; font-weight: 800; margin-left: 4px; vertical-align: middle; }
+.fs-mv.up { color: var(--win); } .fs-mv.dn { color: var(--loss); }
+.fs-tlive { font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 999px; color: #fff; white-space: nowrap; animation: fs-tl 1.6s ease-in-out infinite; }
+.fs-tlive.w { background: var(--win); } .fs-tlive.d { background: var(--draw); } .fs-tlive.l { background: var(--loss); }
+@keyframes fs-tl { 50% { opacity: .65; } }
+@media (prefers-reduced-motion: reduce) { .fs-tlive { animation: none; } }

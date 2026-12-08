@@ -519,9 +519,17 @@ dash.draw('tablo', (tb) => {
     tr.dataset.key = r.team;
     tr.className = [r.team === sel ? 'sel' : '', r.rank <= 4 ? 'z-top' : r.rank > n - 3 ? 'z-bot' : ''].join(' ').trim();
     const td = (v, cls) => { const c = FS.el('td', cls); if (v instanceof Node) c.append(v); else c.textContent = v; tr.append(c); };
-    td(r.rank, 'rk');
-    const nm = FS.el('span'); nm.style.cssText = 'display:inline-flex;align-items:center;gap:8px';
+    const rk = FS.el('span', '', String(r.rank));
+    if (r.move) { const mv = FS.el('i', 'fs-mv ' + (r.move > 0 ? 'up' : 'dn'), (r.move > 0 ? '▲' : '▼') + Math.abs(r.move)); mv.title = `Canlı skorlarla ${Math.abs(r.move)} sıra ${r.move > 0 ? 'yükseldi' : 'düştü'}`; rk.append(mv); }
+    td(rk, 'rk');
+    const nm = FS.el('span'); nm.style.cssText = 'display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap';
     nm.append(FS.badgeEl(r.team), FS.el('span', '', r.team));
+    if (r.live) {
+      const [sc, clock, opp] = r.live.split('|'), [a, b] = sc.split('-').map(Number);
+      const lv = FS.el('span', 'fs-tlive ' + (a > b ? 'w' : a < b ? 'l' : 'd'), `● ${sc}${clock ? ' · ' + clock : ''}`);
+      lv.title = `Şu an oynuyor: ${r.team} ${a} - ${b} ${opp}`;
+      nm.append(lv);
+    }
     td(nm);
     td(r.p); td(r.w); td(r.d); td(r.l); td(r.gf); td(r.ga); td(r.gd); td(r.pts, 'pts'); td(FS.chips(r.form, true));
     tr.onclick = () => { dash.setParams({ team: r.team, mac: null }); FS.go('takim'); };
