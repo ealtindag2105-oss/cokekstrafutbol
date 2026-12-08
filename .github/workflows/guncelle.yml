@@ -1,0 +1,86 @@
+name: Verileri güncelle
+
+on:
+  schedule:
+    - cron: '17 * * * *'   # her saat (UTC)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['kaynak/**', '.github/workflows/guncelle.yml']
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: guncelle
+  cancel-in-progress: false
+
+jobs:
+  kur:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.yayin.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Brezilya/MLS günleri ve ESPN ek verileri her çalışmada baştan çekilmesin
+      - name: Önbelleği geri yükle
+        uses: actions/cache@v4
+        with:
+          path: |
+            kaynak/amerika-cache.json
+            kaynak/ekstra-cache.json
+          key: onbellek-${{ github.run_id }}
+          restore-keys: onbellek-
+
+      - name: Maç sonuçları ve fikstür (football-data.co.uk)
+        run: python3 -I kaynak/build.py out
+
+      - name: Brezilya ve MLS
+        continue-on-error: true
+        run: python3 -I kaynak/amerika.py out
+
+      - name: Skorlar ve oranlar
+        id: skor
+        continue-on-error: true
+        run: python3 -I kaynak/skorlar.py out
+
+      - name: NBA
+        continue-on-error: true
+        run: python3 -I kaynak/basket.py out
+
+      - name: Eksik oyuncular
+        if: steps.skor.outcome == 'success'
+        continue-on-error: true
+        run: python3 -I kaynak/eksik.py out
+
+      - name: Haberler
+        continue-on-error: true
+        run: python3 -I kaynak/haber.py out
+
+      - name: Gol krallığı, son maçlar, kalan fikstür
+        if: steps.skor.outcome == 'success'
+        continue-on-error: true
+        run: python3 -I kaynak/ekstra.py out
+
+      - name: Sayfayı kur
+        run: |
+          mkdir -p _site
+          python3 -I kaynak/tek.py kaynak out _site/index.html
+          touch _site/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Yayınla
+        id: yayin
+        uses: actions/deploy-pages@v4
