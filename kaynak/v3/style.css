@@ -796,3 +796,37 @@ details.fs-card summary { cursor: pointer; font-family: var(--disp); font-size: 
 .fs-tlive.w { background: var(--win); } .fs-tlive.d { background: var(--draw); } .fs-tlive.l { background: var(--loss); }
 @keyframes fs-tl { 50% { opacity: .65; } }
 @media (prefers-reduced-motion: reduce) { .fs-tlive { animation: none; } }
+
+/* Canlı saha */
+.fs-saha { display: grid; gap: 10px; padding: 12px; border-radius: 14px; border: 1px solid var(--color-border-line); }
+.fs-saha .hd { font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--color-fg-muted); }
+.fs-saha .pitch { width: 100%; height: auto; display: block; border-radius: 10px; }
+.fs-saha .pitch .grass { fill: #1f7a3f; }
+.fs-saha .pitch .lb { font-size: 2.6px; font-weight: 700; fill: rgba(255,255,255,.85); }
+.fs-saha .pitch .gl { font-size: 2.6px; }
+.fs-saha .pitch .mk.last { animation: fs-pulse 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes fs-pulse { 50% { transform: scale(1.6); opacity: .6; } }
+.fs-saha .lgd { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--color-fg-muted); }
+.fs-saha .lgd .tm { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: var(--color-fg); }
+.fs-saha .lgd i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.fs-saha .momw .sub { font-size: 12px; color: var(--color-fg-muted); margin-bottom: 4px; }
+.fs-saha .mom { width: 100%; height: auto; display: block; color: var(--color-fg); }
+.fs-saha .mom .now { stroke: var(--loss); stroke-width: 1.5; stroke-dasharray: 3 2; }
+.fs-saha .mom .ax { font-size: 8px; fill: var(--color-fg-muted); }
+.fs-saha .mom .gl2 { font-size: 9px; }
+.fs-saha .tlw { display: grid; gap: 2px; }
+.fs-saha .tln { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--color-fg-muted); }
+.fs-saha .tl { position: relative; height: 64px; margin: 0 6px; }
+.fs-saha .tl .axis { position: absolute; left: 0; right: 0; top: 31px; height: 2px; background: var(--color-border-line); border-radius: 2px; }
+.fs-saha .tl .prog { position: absolute; left: 0; top: 31px; height: 2px; background: var(--loss); border-radius: 2px; }
+.fs-saha .tl .tk { position: absolute; top: 36px; transform: translateX(-50%); font-size: 10px; color: var(--color-fg-muted); }
+.fs-saha .tl .ev { position: absolute; transform: translateX(-50%); font-size: 15px; line-height: 1; cursor: default; }
+.fs-saha .tl .ev.up { top: 6px; } .fs-saha .tl .ev.dn { top: 42px; }
+.fs-saha .rec { display: grid; gap: 4px; }
+.fs-saha .rec .it { display: grid; grid-template-columns: 48px 10px minmax(0,1fr) auto; gap: 8px; align-items: center; font-size: 13px; padding: 4px 6px; border-radius: 8px; }
+.fs-saha .rec .it.new { background: color-mix(in srgb, var(--gold) 14%, transparent); }
+.fs-saha .rec .it b { font-variant-numeric: tabular-nums; }
+.fs-saha .rec .it i { width: 10px; height: 10px; border-radius: 50%; }
+.fs-saha .rec .it span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fs-saha .rec .it small { color: var(--color-fg-muted); font-size: 11px; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .fs-saha .pitch .mk.last { animation: none; } }
