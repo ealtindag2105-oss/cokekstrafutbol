@@ -602,11 +602,12 @@ FS.liveBox = (r, compact) => {
     ['Topla oynama', n(r.hpos), n(r.apos), pct],
     ['Şut', n(r.hsh), n(r.ash)],
     ['İsabetli şut', n(r.hsot), n(r.asot)],
+    ['Direkten dönen', n(r.hwd), n(r.awd)],
     ['Korner', n(r.hcor), n(r.acor)],
     ['Sarı kart', n(r.hyc), n(r.ayc)],
     ['Kırmızı kart', n(r.hrc), n(r.arc)],
     ['Faul', n(r.hfl), n(r.afl)],
-  ].filter(([k, a, b]) => !['Kırmızı kart', 'Topla oynama', 'Faul'].includes(k) || a + b > 0);
+  ].filter(([k, a, b]) => !['Kırmızı kart', 'Topla oynama', 'Faul', 'Direkten dönen'].includes(k) || a + b > 0);
   const fmt = (f, v) => (f ? f(v) : String(v));
   if (compact) {
     box.append(FS.el('div', 'ln', rows.filter(([k]) => k !== 'Faul').map(([k, a, b, f]) => `${k} ${fmt(f, a)}-${fmt(f, b)}`).join(' · ')));
@@ -978,11 +979,12 @@ dash.draw('canli-liste', (box) => {
     head.append(top, sb);
     const body = FS.el('div', 'body');
     const lb = FS.liveBox(r);
-    const side = FS.el('div', 'side');
-    side.append(FS.liveOdds(r), FS.preIdeas(r), FS.ideas(r));
+    const side = FS.el('details', 'side more');
+    side.append(FS.el('summary', '', '🔮 Tahmin ve oranlar'), FS.liveOdds(r), FS.preIdeas(r), FS.ideas(r), FS.preNow(r));
     const left = FS.el('div', 'left');
-    if (lb) left.append(lb);
-    left.append(FS.preNow(r));
+    const ms = FS.sahaBox(r, { pitch: 1, mini: 1 });
+    if (ms) { ms.title = 'Şutların sahadaki yeri · ayrıntı için maç penceresini aç'; ms.onclick = () => FS.detay(r); left.append(ms); }
+    if (lb) left.append(FS.liveBox({ ...r, ...FS.woodOf(r) }));
     body.append(left, side);
     c.append(head, body);
     grid.append(c);
@@ -1038,44 +1040,68 @@ dash.draw('mac-detay', (box) => {
   };
   sb.append(team(r.home, r.hRank, r.hForm), FS.el('div', 'sc' + (r.hg == null ? ' pre' : ''), r.hg != null ? `${r.hg} - ${r.ag}` : r.time), team(r.away, r.aRank, r.aForm));
   p.append(top, sb);
-  const sh = FS.sahaBox(r);
-  if (sh) p.append(sh);
-  const lb = FS.liveBox(r);
-  if (lb) p.append(lb);
-  else p.append(FS.el('p', 'fs-note', 'Maç henüz başlamadı. Başlayınca topla oynama, şut, korner, kart ve goller burada canlı görünür.'));
-  if (r.state === 'in') p.append(FS.liveOdds(r), FS.ideas(r));
-  if (r.state === 'post') {
-    const v = FS.verdictEl(r, 'res');
-    if (v) p.append(v);
+  const live = r.state === 'in' || r.state === 'post', mk = r.league + '|' + r.key;
+  const TABS = live ? [['ozet', 'Özet'], ['ist', 'İstatistik'], ['kadro', 'Kadrolar'], ['tahmin', 'Tahmin']] : [['tahmin', 'Tahmin'], ['kadro', 'Kadrolar']];
+  if (FS.detayKey !== mk) { FS.detayKey = mk; FS.detayTab = TABS[0][0]; FS.oyuncu = null; }
+  const tab = TABS.some((t) => t[0] === FS.detayTab) ? FS.detayTab : TABS[0][0];
+  const tb = FS.el('div', 'tabs');
+  tb.setAttribute('role', 'tablist');
+  TABS.forEach(([k, l]) => { const b = btn('tb' + (k === tab ? ' on' : ''), l, () => { FS.detayTab = k; FS.detayScroll0 = true; dash.draw('mac-detay'); }); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(k === tab)); tb.append(b); });
+  p.append(tb);
+  const body = FS.el('div', 'tbody');
+  p.append(body);
+  const W = FS.woodOf(r), R2 = { ...r, ...W };
+  if (tab === 'ozet') {
+    const sh = FS.sahaBox(r, { pitch: 1, rec: 1 });
+    body.append(FS.ozetStats(R2));
+    if (sh) body.append(sh);
+    else { const lb = FS.liveBox(R2); if (lb) body.append(lb); }
+  } else if (tab === 'ist') {
+    const lb = FS.liveBox(R2);
+    if (lb) body.append(lb);
+    const fl = FS.sahaBox(r, { mom: 1, tl: 1 });
+    if (fl) body.append(fl);
+    if (!lb && !fl) body.append(FS.el('p', 'fs-note', 'Bu maç için istatistik yok.'));
+  } else if (tab === 'kadro') {
+    body.append(FS.kadroBox(r));
+  } else {
+    if (!live) body.append(FS.el('p', 'fs-note', 'Maç henüz başlamadı. Başlayınca canlı saha, istatistik ve oyuncu puanları burada görünür.'));
+    if (r.state === 'in') body.append(FS.liveOdds(r), FS.ideas(r));
+    if (r.state === 'post') { const v = FS.verdictEl(r, 'res'); if (v) body.append(v); }
+    const pre = FS.el('div', 'pre');
+    pre.append(FS.el('div', 'hd', '🔮 Maç öncesi tahmin'));
+    const prob = FS.el('div', 'prob');
+    if (r.pH != null) [['1', r.pH, 'h'], ['X', r.pD, 'd'], ['2', r.pA, 'a']].forEach(([l, v, c]) => { const s2 = FS.el('span', 'seg ' + c, `${l} %${v}`); s2.style.flexGrow = String(Math.max(v, 12)); prob.append(s2); });
+    else prob.append(FS.el('span', 'seg none', 'Oran yok'));
+    const g = FS.el('div', 'g');
+    const cell = (k, v, s2) => { const c = FS.el('div', 'c'); c.append(FS.el('span', 'k', k), FS.el('b', '', v), FS.el('span', 's', s2)); return c; };
+    g.append(
+      cell('⚽ Gol beklentisi', `${D(r.xgH)} – ${D(r.xgA)}`, `toplam ${D(r.xgT)}`),
+      cell('🔥 2.5 gol üst', pc(r.pO25 ?? r.o25), `sezonda ${pc(r.o25)}`),
+      cell('🤝 KG var', pc(r.btts), 'iki takımın sezonu'),
+      cell('🚩 Korner', `${D(r.xcH)} – ${D(r.xcA)}`, `toplam ${D(r.xcT)}`),
+      cell('🟨 Kart', `${D(r.xkH)} – ${D(r.xkA)}`, `toplam ${D(r.xkT)}`),
+      cell('🏠 İç / dış saha', `${r.homeRec} · ${r.awayRec}`, 'G-B-M'),
+    );
+    const EK = FS.eksik(r), RA = EK && EK.adj ? { ...r, xgH: EK.adj.xgH, xgA: EK.adj.xgA, xgT: EK.adj.xgT } : r;
+    pre.append(prob, g);
+    const rl = FS.refLine(r), kb = FS.kuponBox(r, FS.oranlar(RA)), hh = FS.h2hBox(r);
+    if (hh) pre.append(hh);
+    if (rl) pre.append(rl);
+    if (kb) pre.append(kb);
+    const more = FS.el('details', 'more');
+    more.append(FS.el('summary', '', 'Daha fazla: eksik oyuncular ve tüm oranlar'), FS.eksikBox(r, EK), FS.oranTablo(RA));
+    if (r.tags) { const tg = FS.el('div', 'tags'); r.tags.split('|').forEach((t) => tg.append(FS.el('span', 'tag', t))); more.append(tg); }
+    more.open = !!FS.detayMore;
+    more.ontoggle = () => { FS.detayMore = more.open; };
+    pre.append(more);
+    body.append(pre);
   }
-  const pre = FS.el('div', 'pre');
-  pre.append(FS.el('div', 'hd', '🔮 Maç öncesi tahmin'));
-  const prob = FS.el('div', 'prob');
-  if (r.pH != null) [['1', r.pH, 'h'], ['X', r.pD, 'd'], ['2', r.pA, 'a']].forEach(([l, v, c]) => { const s = FS.el('span', 'seg ' + c, `${l} %${v}`); s.style.flexGrow = String(Math.max(v, 12)); prob.append(s); });
-  else prob.append(FS.el('span', 'seg none', 'Oran yok'));
-  const g = FS.el('div', 'g');
-  const cell = (k, v, s) => { const c = FS.el('div', 'c'); c.append(FS.el('span', 'k', k), FS.el('b', '', v), FS.el('span', 's', s)); return c; };
-  g.append(
-    cell('⚽ Gol beklentisi', `${D(r.xgH)} – ${D(r.xgA)}`, `toplam ${D(r.xgT)}`),
-    cell('🔥 2.5 gol üst', pc(r.pO25 ?? r.o25), `sezonda ${pc(r.o25)}`),
-    cell('🤝 KG var', pc(r.btts), 'iki takımın sezonu'),
-    cell('🚩 Korner', `${D(r.xcH)} – ${D(r.xcA)}`, `toplam ${D(r.xcT)} · 10+ ${pc(r.c95)}`),
-    cell('🟨 Kart', `${D(r.xkH)} – ${D(r.xkA)}`, `toplam ${D(r.xkT)} · 5+ ${pc(r.k45)}`),
-    cell('🏠 İç / dış saha', `${r.homeRec} · ${r.awayRec}`, 'galibiyet-beraberlik-mağlubiyet'),
-  );
-  const EK = FS.eksik(r), RA = EK && EK.adj ? { ...r, xgH: EK.adj.xgH, xgA: EK.adj.xgA, xgT: EK.adj.xgT } : r;
-  pre.append(prob, g);
-  const rl = FS.refLine(r), kb = FS.kuponBox(r, FS.oranlar(RA)), hh = FS.h2hBox(r);
-  if (rl) pre.append(rl);
-  if (kb) pre.append(kb);
-  pre.append(FS.eksikBox(r, EK), FS.oranTablo(RA));
-  if (hh) pre.append(hh);
-  if (r.tags) { const tg = FS.el('div', 'tags'); r.tags.split('|').forEach((t) => tg.append(FS.el('span', 'tag', t))); pre.append(tg); }
-  p.append(pre);
   const act = FS.el('div', 'act');
   act.append(btn('fs-btn', '📊 Sezon karşılaştırması', () => { FS.detayOpen = false; dash.setParams({ league: r.league, team: r.home, mac: r.key, rakip: null, detay: '' }); FS.go('fikstur'); }), btn('fs-btn', 'Kapat', close));
   p.append(act);
-  p.scrollTop = keep;
+  p.scrollTop = FS.detayScroll0 ? 0 : keep;
+  FS.detayScroll0 = false;
 });
 
 // Menü: sayfa bölümlere ayrılır, aynı anda bir bölüm görünür
@@ -1543,32 +1569,44 @@ FS.akisFetch = (r, eid) => {
     (j.commentary || []).forEach((c2) => take(c2.play));
     (j.keyEvents || []).forEach(take);
     plays.sort((a, b) => a.min - b.min || a.per - b.per);
-    FS.akis[eid] = { at: Date.now(), plays, ok: true };
+    const ros = {};
+    (j.rosters || []).forEach((t) => {
+      const sd = t.homeAway === 'home' ? 'h' : 'a';
+      ros[sd] = { form: t.formation || '', pl: (t.roster || []).map((x) => {
+        const st = {}, a = x.athlete || {};
+        (x.stats || []).forEach((y) => { st[y.name] = +y.value || 0; });
+        return { id: a.id, name: a.displayName || '', short: a.shortName || a.displayName || '', no: x.jersey || '', pos: (x.position || {}).abbreviation || '', st0: !!x.starter, subIn: !!x.subbedIn, subOut: !!x.subbedOut, fp: +x.formationPlace || 0, st };
+      }) };
+    });
+    FS.akis[eid] = { at: Date.now(), plays, ros, ok: true };
     if (FS.detayOpen) dash.draw('mac-detay');
+    if (FS.view === 'canli') dash.draw('canli-liste');
   }).catch(() => { FS.akis[eid] = { at: Date.now(), plays: [], ok: false }; });
 };
-FS.AKT = [[/own goal/i, 'Kendi kalesine gol', 'og'], [/^goal|penalty - scored/i, 'Gol', 'goal'], [/on target|saved/i, 'İsabetli şut', 'on'], [/off target|woodwork|post|missed/i, 'İsabetsiz şut', 'off'],
+FS.AKT = [[/own goal/i, 'Kendi kalesine gol', 'og'], [/^goal|penalty - scored/i, 'Gol', 'goal'], [/on target|saved/i, 'İsabetli şut', 'on'], [/woodwork|hit the (post|bar)/i, 'Direkten döndü', 'wood'], [/off target|missed/i, 'İsabetsiz şut', 'off'],
   [/blocked/i, 'Engellenen şut', 'blk'], [/corner/i, 'Korner', 'cor'], [/red card/i, 'Kırmızı kart', 'red'], [/yellow card/i, 'Sarı kart', 'yel'], [/substitution/i, 'Oyuncu değişikliği', 'sub'],
   [/offside/i, 'Ofsayt', 'ofs'], [/foul|handball/i, 'Faul', 'foul'], [/penalty/i, 'Penaltı', 'pen'], [/var/i, 'VAR', 'var']];
 FS.akT = (t) => { for (const [re, tr, k] of FS.AKT) if (re.test(t)) return { tr, k }; return { tr: t, k: '' }; };
 FS.SVG = 'http://www.w3.org/2000/svg';
 FS.sv = (tag, at, txt) => { const e = document.createElementNS(FS.SVG, tag); Object.entries(at || {}).forEach(([k, v]) => e.setAttribute(k, v)); if (txt != null) e.textContent = txt; return e; };
-FS.sahaBox = (r) => {
+FS.sahaBox = (r, o) => {
+  o = o || { pitch: 1, mom: 1, tl: 1, rec: 1 };
   if (r.state !== 'in' && r.state !== 'post') return null;
   const eid = FS.eidOf(r);
   if (!eid || !FS.SLUG[r.league]) return null;
   FS.akisFetch(r, eid);
   const A = FS.akis[eid];
-  const w = FS.el('div', 'fs-saha');
-  w.append(FS.el('div', 'hd', r.state === 'in' ? `📺 Canlı saha · ${r.clock || ''}` : '📺 Maçın akışı'));
-  if (!A || (!A.ok && A.busy)) { w.append(FS.el('p', 'fs-note', 'Maç akışı yükleniyor…')); return w; }
+  const w = FS.el('div', 'fs-saha' + (o.mini ? ' mini' : ''));
+  if (!o.mini && o.pitch) w.append(FS.el('div', 'hd', r.state === 'in' ? `📺 Canlı saha · ${r.clock || ''}` : '📺 Maçın sahası'));
+  if (!A || (!A.ok && A.busy)) { if (o.mini) return null; w.append(FS.el('p', 'fs-note', 'Maç akışı yükleniyor…')); return w; }
   if (!A.ok) return null;
   const P = A.plays.map((p) => ({ ...p, ...FS.akT(p.type) }));
   const nowMin = r.state === 'in' ? Math.max(1, FS.dk(r.clock)) : Math.max(90, ...P.map((p) => p.min));
   const HC = 'var(--blue)', AC = 'var(--gold)', col = (s) => (s === 'h' ? HC : AC);
-  const shots = P.filter((p) => ['goal', 'on', 'off', 'blk', 'cor'].includes(p.k) && p.x != null && p.y != null && p.s);
+  const shots = P.filter((p) => ['goal', 'on', 'off', 'wood', 'blk', 'cor'].includes(p.k) && p.x != null && p.y != null && p.s);
+  if (o.mini && !shots.length) return null;
   // 1) Saha: ev sahibi sağa, deplasman sola hücum eder
-  if (shots.length) {
+  if (o.pitch && shots.length) {
     const svg = FS.sv('svg', { viewBox: '-2 -2 109 72', class: 'pitch', role: 'img', 'aria-label': 'Şutların sahadaki yerleri' });
     const ln = { fill: 'none', stroke: 'rgba(255,255,255,.75)', 'stroke-width': '.35' };
     svg.append(FS.sv('rect', { x: -2, y: -2, width: 109, height: 72, class: 'grass' }));
@@ -1586,6 +1624,7 @@ FS.sahaBox = (r) => {
       const g = FS.sv('g', { class: 'mk ' + p.k + (p === last && r.state === 'in' ? ' last' : '') });
       if (p.k === 'goal') g.append(FS.sv('circle', { cx, cy, r: 2.3, fill: col(p.s), stroke: '#fff', 'stroke-width': '.6' }), FS.sv('text', { x: cx, y: cy + 1.1, 'text-anchor': 'middle', class: 'gl' }, '⚽'));
       else if (p.k === 'on') g.append(FS.sv('circle', { cx, cy, r: 1.5, fill: col(p.s), stroke: '#fff', 'stroke-width': '.3' }));
+      else if (p.k === 'wood') g.append(FS.sv('path', { d: `M${cx} ${cy - 2}L${cx + 2} ${cy}L${cx} ${cy + 2}L${cx - 2} ${cy}Z`, fill: col(p.s), stroke: '#fff', 'stroke-width': '.5' }));
       else if (p.k === 'off') g.append(FS.sv('circle', { cx, cy, r: 1.4, fill: 'none', stroke: col(p.s), 'stroke-width': '.6' }));
       else if (p.k === 'blk') g.append(FS.sv('rect', { x: cx - 1, y: cy - 1, width: 2, height: 2, fill: col(p.s), opacity: .8 }));
       else g.append(FS.sv('path', { d: `M${cx - 1.2} ${cy + 1}L${cx} ${cy - 1.2}L${cx + 1.2} ${cy + 1}Z`, fill: col(p.s), opacity: .85 }));
@@ -1593,15 +1632,19 @@ FS.sahaBox = (r) => {
       svg.append(g);
     });
     w.append(svg);
+    if (o.mini) {
+      const lp = P.filter((p) => p.k && !['foul', 'ofs'].includes(p.k) && p.s).pop();
+      if (lp) w.append(FS.el('div', 'mln', `${lp.clk || lp.min + "'"} ${lp.tr}${lp.who ? ' · ' + lp.who : ''} (${lp.s === 'h' ? r.home : r.away})`));
+      return w;
+    }
     const lg = FS.el('div', 'lgd');
-    lg.innerHTML = '';
     [['h', r.home], ['a', r.away]].forEach(([s, n]) => { const t = FS.el('span', 'tm'); const d = FS.el('i'); d.style.background = col(s); t.append(d, document.createTextNode(n)); lg.append(t); });
-    lg.append(FS.el('span', '', '● isabetli · ○ isabetsiz · ■ engellenen · ▲ korner · ⚽ gol'));
+    lg.append(FS.el('span', '', '⚽ gol · ● isabetli · ◆ direkten döndü · ○ isabetsiz · ■ engellenen · ▲ korner'));
     w.append(lg);
   }
   // 2) Baskı grafiği: 5 dakikalık dilimlerde şut ve kornerler (üst ev sahibi, alt deplasman)
-  const WT = { goal: 5, on: 3, off: 2, blk: 1.5, cor: 1 }, att = P.filter((p) => WT[p.k] && p.s);
-  if (att.length >= 6) {
+  const WT = { goal: 5, on: 3, wood: 3, off: 2, blk: 1.5, cor: 1 }, att = P.filter((p) => WT[p.k] && p.s);
+  if (o.mom && att.length >= 6) {
     const N = Math.ceil(Math.max(90, nowMin) / 5), B = Array.from({ length: N }, () => [0, 0]);
     att.forEach((p) => { const i = Math.min(N - 1, Math.floor((p.min - 1) / 5)); B[i][p.s === 'h' ? 0 : 1] += WT[p.k]; });
     const mx = Math.max(4, ...B.flat()), W = 300, H = 74, bw = W / N;
@@ -1619,13 +1662,13 @@ FS.sahaBox = (r) => {
     w.append(box);
   }
   // 3) Zaman çizelgesi: goller, kartlar, değişiklikler
-  const ev = P.filter((p) => ['goal', 'og', 'yel', 'red', 'sub', 'pen', 'var'].includes(p.k) && p.s);
-  if (ev.length) {
+  const ev = P.filter((p) => ['goal', 'og', 'wood', 'yel', 'red', 'sub', 'pen', 'var'].includes(p.k) && p.s);
+  if (o.tl && ev.length) {
     const tl = FS.el('div', 'tl'), span = Math.max(90, nowMin);
     tl.append(FS.el('span', 'axis'));
     const prog = FS.el('span', 'prog'); prog.style.width = Math.min(100, (nowMin / span) * 100) + '%'; tl.append(prog);
     [0, 45, 90].forEach((m) => { const t = FS.el('span', 'tk', m + "'"); t.style.left = (m / span) * 100 + '%'; tl.append(t); });
-    const IC = { goal: '⚽', og: '⚽', yel: '🟨', red: '🟥', sub: '🔁', pen: '🎯', var: '📺' };
+    const IC = { goal: '⚽', og: '⚽', wood: '🥅', yel: '🟨', red: '🟥', sub: '🔁', pen: '🎯', var: '📺' };
     ev.forEach((p) => {
       const top = p.k === 'og' ? p.s !== 'h' : p.s === 'h';
       const e = FS.el('span', 'ev ' + (top ? 'up' : 'dn') + ' ' + p.k, IC[p.k]);
@@ -1640,7 +1683,9 @@ FS.sahaBox = (r) => {
   }
   // 4) Son olaylar
   const rec = P.filter((p) => p.k && p.k !== 'foul' && p.s).slice(-5).reverse();
-  if (rec.length) {
+  if (o.rec && rec.length) {
+    const ul0 = FS.el('div', 'sub', r.state === 'in' ? 'Son olaylar' : 'Maçın son olayları');
+    w.append(ul0);
     const ul = FS.el('div', 'rec');
     rec.forEach((p, i) => {
       const d = FS.el('div', 'it' + (i === 0 && r.state === 'in' ? ' new' : ''));
@@ -1650,7 +1695,208 @@ FS.sahaBox = (r) => {
     });
     w.append(ul);
   }
+  if (!w.querySelector('svg, .rec, .tl')) { if (!o.pitch) return null; }
   if (!shots.length && !ev.length && !rec.length) w.append(FS.el('p', 'fs-note', r.state === 'in' ? 'Henüz önemli bir olay yok.' : 'Bu maç için akış bilgisi yok.'));
-  else if (!shots.length) w.append(FS.el('p', 'fs-note', 'Bu ligde ESPN şutların sahadaki yerini vermiyor; goller, kartlar ve değişiklikler gösteriliyor.'));
+  else if (!shots.length && o.pitch) w.append(FS.el('p', 'fs-note', 'Bu ligde ESPN şutların sahadaki yerini vermiyor; goller, kartlar ve değişiklikler gösteriliyor.'));
   return w;
+};
+
+// Direkten dönen şutlar (ESPN anlatımından): { hwd, awd }
+FS.woodOf = (r) => {
+  const A = FS.akis[FS.eidOf(r)];
+  if (!A || !A.ok) return {};
+  const P = A.plays.filter((p) => FS.akT(p.type).k === 'wood');
+  return { hwd: P.filter((p) => p.s === 'h').length, awd: P.filter((p) => p.s === 'a').length };
+};
+
+// Özet sekmesi: en önemli 4-5 sayı, büyük ve sade
+FS.ozetStats = (r) => {
+  const n = (v) => (FS.has(v) ? +v : 0);
+  const w = FS.el('div', 'fs-oz');
+  const it = [['Topla oynama', n(r.hpos), n(r.apos), '%'], ['Şut', n(r.hsh), n(r.ash)], ['İsabetli', n(r.hsot), n(r.asot)], ['Korner', n(r.hcor), n(r.acor)]];
+  if (n(r.hwd) + n(r.awd)) it.push(['Direkten', n(r.hwd), n(r.awd)]);
+  if (n(r.hrc) + n(r.arc)) it.push(['Kırmızı', n(r.hrc), n(r.arc)]);
+  if (it.slice(0, 4).every(([, a, b]) => a + b === 0)) return FS.el('p', 'fs-note', r.state === 'in' ? 'İstatistikler maç ilerledikçe gelecek.' : 'Bu maç için istatistik yok.');
+  it.forEach(([k, a, b, u]) => {
+    const c = FS.el('div', 'c');
+    c.append(FS.el('b', a > b ? 'up' : '', (u || '') + a), FS.el('span', 'k', k), FS.el('b', b > a ? 'up' : '', (u || '') + b));
+    w.append(c);
+  });
+  return w;
+};
+
+// Oyuncu puanı: bizim hesabımız (ESPN'in maç istatistiklerinden), 3-10 arası
+FS.lineOf = (pos) => (/^G/.test(pos) ? 0 : /^DM/.test(pos) ? 2 : /^(CD|CB|LB|RB|LWB|RWB|SW|D)/.test(pos) ? 1 : /^(AM|LW|RW)/.test(pos) ? 4 : /^(F|CF|ST|S$)/.test(pos) ? 5 : 3);
+FS.puan = (pl, mins, gf, ga, wood) => {
+  if (!mins) return null;
+  const s = pl.st, g = s.totalGoals || 0, sh = s.totalShots || 0, sot = s.shotsOnTarget || 0, gc = s.goalsConceded || 0;
+  const L = pl.posL, gk = L === 0, df = L === 1;
+  let v = 6 + (gk || df ? 1.2 : 1) * g + 0.7 * (s.goalAssists || 0) + 0.2 * sot + 0.05 * Math.max(0, sh - sot) + 0.15 * wood + 0.08 * (s.foulsSuffered || 0)
+    - 0.08 * (s.foulsCommitted || 0) - 0.4 * (s.yellowCards || 0) - 1.5 * (s.redCards || 0) - 1 * (s.ownGoals || 0) - 0.1 * (s.offsides || 0);
+  if (gk) v += 0.25 * (s.saves || 0) - 0.35 * gc + (gc === 0 && mins >= 60 ? 0.6 : 0);
+  else if (df) v += -0.2 * gc + (gc === 0 && mins >= 60 ? 0.4 : 0);
+  v += gf > ga ? 0.3 : gf < ga ? -0.2 : 0;
+  v = 6 + (v - 6) * Math.min(1, Math.max(0.35, mins / 60));
+  return Math.max(3, Math.min(10, Math.round(v * 10) / 10));
+};
+FS.pCls = (v) => (v == null ? '' : v >= 8 ? 'p8' : v >= 7 ? 'p7' : v >= 6.3 ? 'p6' : 'p5');
+
+// Kadrolar: dizilişe göre saha, ilk 11 ve yedekler, puanlar; oyuncuya tıklayınca ayrıntı
+FS.kadroBox = (r) => {
+  const eid = FS.eidOf(r), w = FS.el('div', 'fs-kadro');
+  if (!eid || !FS.SLUG[r.league]) { w.append(FS.el('p', 'fs-note', 'Bu lig için kadro bilgisi yok.')); return w; }
+  FS.akisFetch(r, eid);
+  const A = FS.akis[eid];
+  if (!A || (!A.ok && A.busy) || (A.busy && !A.ros)) { w.append(FS.el('p', 'fs-note', 'Kadrolar yükleniyor…')); return w; }
+  if (!A.ok || !A.ros || !A.ros.h || !A.ros.h.pl.length) { w.append(FS.el('p', 'fs-note', 'Kadrolar henüz açıklanmadı. İlk 11\'ler genelde maçtan yaklaşık 1 saat önce gelir.')); return w; }
+  const live = r.state === 'in' || r.state === 'post', P = A.plays.map((p) => ({ ...p, ...FS.akT(p.type) }));
+  const nowMin = r.state === 'in' ? Math.max(1, FS.dk(r.clock)) : r.state === 'post' ? Math.max(90, ...P.map((p) => p.min)) : 0;
+  const goals = { h: +(r.hg || 0), a: +(r.ag || 0) };
+  const T = {};
+  ['h', 'a'].forEach((sd) => {
+    const R = A.ros[sd] || { pl: [], form: '' };
+    const pl = R.pl.map((x) => {
+      const p = { ...x, sd, posL: FS.lineOf(x.pos === 'SUB' ? '' : x.pos) };
+      if (x.pos === 'SUB') p.posL = 3;
+      const inn = P.find((q) => q.k === 'sub' && q.who === x.name), out = P.find((q) => q.k === 'sub' && q.who2 === x.name), red = P.find((q) => q.k === 'red' && q.who === x.name);
+      const from = x.st0 ? 0 : inn ? inn.min : x.subIn ? null : null, to = out ? out.min : red ? red.min : nowMin;
+      p.inn = inn ? inn.min : null; p.out = out ? out.min : null;
+      p.mins = live && from != null ? Math.max(1, to - from) : 0;
+      p.wood = P.filter((q) => q.k === 'wood' && q.who === x.name).length;
+      p.rt = live ? FS.puan(p, p.mins, goals[sd], goals[sd === 'h' ? 'a' : 'h'], p.wood) : null;
+      return p;
+    });
+    T[sd] = { form: R.form, xi: pl.filter((p) => p.st0), bench: pl.filter((p) => !p.st0), name: sd === 'h' ? r.home : r.away };
+  });
+  const all = [...T.h.xi, ...T.h.bench, ...T.a.xi, ...T.a.bench];
+  const sel = all.find((p) => p.id === FS.oyuncu);
+  const pick = (p) => { FS.oyuncu = FS.oyuncu === p.id ? null : p.id; if (FS.oyuncu) FS.athFetch(p.id); dash.draw('mac-detay'); };
+  const HC = 'var(--blue)', AC = 'var(--gold)';
+  // Saha
+  const svg = FS.sv('svg', { viewBox: '-2 -2 109 72', class: 'lpitch', role: 'img', 'aria-label': 'İlk 11 dizilişleri' });
+  const ln = { fill: 'none', stroke: 'rgba(255,255,255,.6)', 'stroke-width': '.35' };
+  svg.append(FS.sv('rect', { x: -2, y: -2, width: 109, height: 72, class: 'grass' }), FS.sv('rect', { x: 0, y: 0, width: 105, height: 68, ...ln }), FS.sv('line', { x1: 52.5, y1: 0, x2: 52.5, y2: 68, ...ln }), FS.sv('circle', { cx: 52.5, cy: 34, r: 9.15, ...ln }));
+  [0, 1].forEach((sd) => svg.append(FS.sv('rect', { x: sd ? 105 - 16.5 : 0, y: 13.85, width: 16.5, height: 40.3, ...ln })));
+  ['h', 'a'].forEach((sd) => {
+    const xi = T[sd].xi.slice(), gk = xi.filter((p) => p.posL === 0), of = xi.filter((p) => p.posL !== 0).sort((a, b) => a.posL - b.posL || a.fp - b.fp);
+    let lines = String(T[sd].form || '').split('-').map(Number).filter((x) => x > 0);
+    if (lines.reduce((a, b) => a + b, 0) !== of.length) { lines = []; of.forEach((p, i) => { if (!i || p.posL !== of[i - 1].posL) lines.push(0); lines[lines.length - 1]++; }); }
+    const rows = [gk]; let k = 0;
+    lines.forEach((nn) => { rows.push(of.slice(k, k + nn)); k += nn; });
+    const lat = (pos) => (/-L$|^L/.test(pos) ? 0 : /-R$|^R/.test(pos) ? 2 : 1);
+    rows.forEach((row, i) => {
+      row.sort((a, b) => lat(a.pos) - lat(b.pos) || a.fp - b.fp);
+      const x0 = i === 0 ? 4.5 : 14 + ((i - 1) * 35) / Math.max(1, rows.length - 2), X = sd === 'h' ? x0 : 105 - x0;
+      row.forEach((p, j) => {
+        let y = (68 * (j + 1)) / (row.length + 1);
+        if (sd === 'a') y = 68 - y;
+        const g = FS.sv('g', { class: 'pl' + (sel === p ? ' on' : ''), tabindex: 0, role: 'button' });
+        g.append(FS.sv('circle', { cx: X, cy: y, r: 2.7, fill: sd === 'h' ? HC : AC, stroke: '#fff', 'stroke-width': sel === p ? '.9' : '.4' }),
+          FS.sv('text', { x: X, y: y + 1, 'text-anchor': 'middle', class: 'no' }, p.no),
+          FS.sv('text', { x: X, y: y + 6, 'text-anchor': 'middle', class: 'nm' }, (p.short || p.name).split(' ').slice(-1)[0].slice(0, 12)));
+        if (p.rt != null) { g.append(FS.sv('rect', { x: X + 1.6, y: y - 5.2, width: 5.6, height: 3.2, rx: 0.8, class: 'rt ' + FS.pCls(p.rt) }), FS.sv('text', { x: X + 4.4, y: y - 2.8, 'text-anchor': 'middle', class: 'rtt' }, p.rt.toFixed(1))); }
+        const ic = (p.st.totalGoals ? '⚽'.repeat(Math.min(3, p.st.totalGoals)) : '') + (p.st.redCards ? '🟥' : p.st.yellowCards ? '🟨' : '') + (p.out != null ? '🔻' : '');
+        if (ic) g.append(FS.sv('text', { x: X - 3.5, y: y + 0.9, 'text-anchor': 'end', class: 'ic' }, ic));
+        g.append(FS.sv('title', {}, `${p.no} ${p.name}${p.rt != null ? ' · puan ' + p.rt.toFixed(1) : ''}`));
+        g.addEventListener('click', () => pick(p));
+        g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(p); } });
+        svg.append(g);
+      });
+    });
+  });
+  const hd = FS.el('div', 'fh');
+  hd.append(FS.el('span', 'h', `${r.home} ${T.h.form ? '· ' + T.h.form : ''}`), FS.el('span', 'a', `${T.a.form ? T.a.form + ' · ' : ''}${r.away}`));
+  w.append(hd, svg);
+  if (sel) w.append(FS.oyuncuBox(sel, r, live));
+  // Listeler
+  const cols = FS.el('div', 'cols');
+  ['h', 'a'].forEach((sd) => {
+    const c = FS.el('div', 'col ' + sd);
+    c.append(FS.el('div', 'ct', T[sd].name));
+    const row = (p) => {
+      const b = FS.el('button', 'pr' + (sel === p ? ' on' : '') + (!p.st0 && !p.mins ? ' dim' : ''));
+      b.type = 'button';
+      const ic = [p.st.totalGoals ? '⚽'.repeat(Math.min(3, p.st.totalGoals)) : '', p.st.goalAssists ? '🅰️'.repeat(Math.min(2, p.st.goalAssists)) : '', p.wood ? '🥅' : '', p.st.redCards ? '🟥' : p.st.yellowCards ? '🟨' : '', p.inn != null ? `🔺${p.inn}'` : '', p.out != null ? `🔻${p.out}'` : ''].filter(Boolean).join(' ');
+      b.append(FS.el('span', 'no', p.no), FS.el('span', 'nm', p.name), FS.el('span', 'ic', ic), FS.el('span', 'rt ' + FS.pCls(p.rt), p.rt != null ? p.rt.toFixed(1) : ''));
+      b.onclick = () => pick(p);
+      return b;
+    };
+    T[sd].xi.forEach((p) => c.append(row(p)));
+    if (T[sd].bench.length) { c.append(FS.el('div', 'bt', 'Yedekler')); T[sd].bench.forEach((p) => c.append(row(p))); }
+    cols.append(c);
+  });
+  w.append(cols);
+  w.append(FS.el('p', 'fs-note sm', (live ? `Puanlar ${r.state === 'in' ? 'maç içinde her 30 saniyede güncellenir; maç bitince son puan kalır' : 'maç sonu puanıdır'}. ` : '') +
+    'Puan bizim hesabımızdır (gol, asist, şut, kurtarış, yenilen gol, kart, faul ve oynanan süreden), resmî bir puan değildir. Oyuncuya tıklayınca yaşı, boyu, uyruğu ve oynadığı kulüpler açılır. Piyasa değeri için ücretsiz ve izinli bir kaynak olmadığından gösterilmiyor; biliniyorsa transfer bedeli yazılır.'));
+  return w;
+};
+
+// Oyuncu ayrıntısı (ESPN oyuncu servisi; ilk tıklamada bir kez alınır)
+FS.ath = {}; FS.tnm = {};
+FS.athFetch = (id) => {
+  if (!id || (FS.ath[id] && (FS.ath[id].ok || FS.ath[id].busy))) return;
+  FS.ath[id] = { busy: true };
+  const H = 'https://sports.core.api.espn.com/v2/sports/soccer/';
+  const J = (u) => fetch(u.replace(/^http:/, 'https:')).then((x) => (x.ok ? x.json() : Promise.reject(x.status)));
+  const tid = (o) => (((o || {}).$ref || '').match(/teams\/(\d+)/) || [])[1];
+  const team = (t) => (FS.tnm[t] ? Promise.resolve() : J(H + 'teams/' + t).then((j) => { FS.tnm[t] = j.shortDisplayName || j.displayName || '?'; }).catch(() => { FS.tnm[t] = '?'; }));
+  Promise.all([J(H + 'athletes/' + id), J(H + 'athletes/' + id + '/transactions?limit=50').catch(() => ({ items: [] }))]).then(([a, tr]) => {
+    const items = (tr.items || []).slice().sort((x, y) => (x.date < y.date ? -1 : 1));
+    const ids = [...new Set(items.flatMap((x) => [tid(x.from), tid(x.to)]).filter(Boolean))];
+    return Promise.all(ids.map(team)).then(() => {
+      const kar = [];
+      items.forEach((x, i) => {
+        const f = tid(x.from), t = tid(x.to);
+        if (i === 0 && f) kar.push({ t: FS.tnm[f], y: '' });
+        if (t && !(kar.length && kar[kar.length - 1].t === FS.tnm[t])) kar.push({ t: FS.tnm[t], y: (x.date || '').slice(0, 4), loan: /loan/i.test(x.type || ''), fee: /\d/.test(x.displayAmount || '') ? x.displayAmount : '' });
+      });
+      const bp = a.birthPlace || {};
+      FS.ath[id] = { ok: true, age: a.age, dob: (a.dateOfBirth || '').slice(0, 10), cm: a.height ? Math.round(a.height * 2.54) : null, kg: a.weight ? Math.round(a.weight * 0.4536) : null,
+        bp: [bp.city, bp.state, bp.country].filter(Boolean).join(', '), cit: a.citizenship || '', kar };
+    });
+  }).catch(() => { FS.ath[id] = { ok: false, at: Date.now() }; }).finally(() => { if (FS.detayOpen) dash.draw('mac-detay'); });
+};
+FS.POSN = ['Kaleci', 'Defans', 'Ön libero', 'Orta saha', 'Ofansif orta saha', 'Forvet'];
+FS.oyuncuBox = (p, r, live) => {
+  const b = FS.el('div', 'fs-oyn ' + p.sd);
+  const I = FS.ath[p.id] || {};
+  const top = FS.el('div', 'ot');
+  top.append(FS.el('span', 'no', p.no), FS.el('div', 'nm'));
+  top.lastChild.append(FS.el('b', '', p.name), FS.el('span', '', `${p.sd === 'h' ? r.home : r.away} · ${p.pos === 'SUB' ? 'Yedek' : FS.POSN[p.posL]}`));
+  if (p.rt != null) { const rt = FS.el('div', 'big ' + FS.pCls(p.rt)); rt.append(FS.el('b', '', p.rt.toFixed(1)), FS.el('small', '', r.state === 'in' ? 'canlı puan' : 'maç puanı')); top.append(rt); }
+  const x = FS.el('button', 'x', '✕'); x.type = 'button'; x.title = 'Kapat'; x.onclick = () => { FS.oyuncu = null; dash.draw('mac-detay'); };
+  top.append(x);
+  b.append(top);
+  if (live) {
+    const s = p.st, bits = [];
+    if (p.mins) bits.push(`${p.mins} dk`);
+    if (s.totalGoals) bits.push(`${s.totalGoals} gol`);
+    if (s.goalAssists) bits.push(`${s.goalAssists} asist`);
+    if (s.totalShots) bits.push(`${s.totalShots} şut (${s.shotsOnTarget || 0} isabetli)`);
+    if (p.wood) bits.push(`${p.wood} direkten dönen`);
+    if (s.saves) bits.push(`${s.saves} kurtarış`);
+    if (p.posL === 0 && p.mins) bits.push(`${s.goalsConceded || 0} yenilen gol`);
+    if (s.foulsCommitted) bits.push(`${s.foulsCommitted} faul`);
+    if (s.foulsSuffered) bits.push(`${s.foulsSuffered} faule uğradı`);
+    if (s.yellowCards) bits.push('sarı kart');
+    if (s.redCards) bits.push('kırmızı kart');
+    b.append(FS.el('div', 'mt', p.mins ? 'Bu maç: ' + bits.join(' · ') : 'Bu maçta oynamadı.'));
+  }
+  if (I.busy) b.append(FS.el('p', 'fs-note sm', 'Oyuncu bilgisi yükleniyor…'));
+  else if (I.ok) {
+    const g = FS.el('div', 'og');
+    const c = (k, v) => { const d = FS.el('div', 'c'); d.append(FS.el('span', 'k', k), FS.el('b', '', v || '—')); return d; };
+    const dob = I.dob ? I.dob.split('-').reverse().join('.') : '';
+    g.append(c('Yaş', I.age ? `${I.age}${dob ? ' (' + dob + ')' : ''}` : ''), c('Boy', I.cm ? I.cm + ' cm' : ''), c('Kilo', I.kg ? I.kg + ' kg' : ''), c('Doğum yeri', I.bp || (I.cit ? 'bilinmiyor' : '')), c('Uyruk', I.cit));
+    b.append(g);
+    if (I.kar.length) {
+      const k = FS.el('div', 'kar');
+      k.append(FS.el('div', 'k', 'Oynadığı kulüpler'));
+      const ol = FS.el('ol', '');
+      I.kar.forEach((q) => { const li = FS.el('li', q.loan ? 'loan' : ''); li.append(FS.el('b', '', q.t), FS.el('span', '', [q.y, q.loan ? 'kiralık' : '', q.fee].filter(Boolean).join(' · '))); ol.append(li); });
+      k.append(ol);
+      b.append(k);
+    } else b.append(FS.el('p', 'fs-note sm', 'Kulüp geçmişi ESPN\'de yok.'));
+  } else if (I.ok === false) b.append(FS.el('p', 'fs-note sm', 'Oyuncu bilgisi alınamadı.'));
+  return b;
 };
