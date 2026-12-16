@@ -90,7 +90,7 @@
     const events = new Map(); // espn id -> satır
     let first = true, lastFull = 0;
     async function pull(pairs) {
-      const res = await Promise.allSettled(pairs.map(([lg, d]) => fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${ESPN[lg]}/scoreboard?dates=${d}`).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((j) => [lg, j])));
+      const res = await Promise.allSettled(pairs.map(([lg, d]) => fetch(`https://site.web.api.espn.com/apis/site/v2/sports/soccer/${ESPN[lg]}/scoreboard?dates=${d}`).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((j) => [lg, j])));
       let ok = 0, changed = false; const goals = [], golEv = [];
       res.forEach((r) => {
         if (r.status !== 'fulfilled') return; ok++;
@@ -154,7 +154,7 @@
       if (!hot && now - bkLast < 10 * 60e3) return;
       bkLast = now;
       const want = new Set([-1, 0, 1, 2].map((k) => trDay(now + k * 864e5)));
-      const res = await Promise.allSettled([-1, 0, 1].map((k) => fetch(`https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=${ymd(now + k * 864e5)}`).then((r) => (r.ok ? r.json() : Promise.reject(r.status)))));
+      const res = await Promise.allSettled([-1, 0, 1].map((k) => fetch(`https://site.web.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=${ymd(now + k * 864e5)}`).then((r) => (r.ok ? r.json() : Promise.reject(r.status)))));
       let changed = false;
       const S = (t, ...ns) => { const m = {}; (t.statistics || []).forEach((x) => { m[x.name] = x.displayValue; }); for (const n of ns) if (m[n]) return m[n]; return ''; };
       const R = (t, k) => { const x = (t.records || []).find((r) => r.type === k); return x ? x.summary : ''; };

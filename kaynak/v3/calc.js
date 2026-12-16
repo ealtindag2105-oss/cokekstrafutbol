@@ -743,7 +743,7 @@ FS.ekFetch = (r, eid) => {
   if (!eid || !slug || (c && (c.busy || c.h || now - c.at < 5 * 60e3))) return;
   if (!(r.state === 'in' || r.state === 'post' || (r.ts && r.ts - now < 90 * 60e3))) return;
   FS.ekLU[eid] = { ...(c || {}), busy: true, at: now };
-  fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/summary?event=${eid}`).then((x) => (x.ok ? x.json() : Promise.reject(x.status))).then((j) => {
+  fetch(`https://site.web.api.espn.com/apis/site/v2/sports/soccer/${slug}/summary?event=${eid}`).then((x) => (x.ok ? x.json() : Promise.reject(x.status))).then((j) => {
     const o = { at: Date.now() };
     (j.rosters || []).forEach((t) => {
       const ro = t.roster || [], xi = ro.filter((p) => p.starter && p.athlete).map((p) => String(p.athlete.id));

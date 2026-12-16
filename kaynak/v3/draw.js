@@ -1701,7 +1701,7 @@ FS.akisFetch = (r, eid) => {
   const slug = FS.SLUG[r.league], c = FS.akis[eid], now = Date.now();
   if (!eid || !slug || (c && (c.busy || now - c.at < (r.state === 'in' ? 30e3 : 10 * 60e3)))) return;
   FS.akis[eid] = { ...(c || {}), busy: true, at: now };
-  fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/summary?event=${eid}`).then((x) => (x.ok ? x.json() : Promise.reject(x.status))).then((j) => {
+  fetch(`https://site.web.api.espn.com/apis/site/v2/sports/soccer/${slug}/summary?event=${eid}`).then((x) => (x.ok ? x.json() : Promise.reject(x.status))).then((j) => {
     const comp = ((j.header || {}).competitions || [])[0] || {}, side = {};
     (comp.competitors || []).forEach((t) => { side[(t.team || {}).displayName] = t.homeAway === 'home' ? 'h' : 'a'; side[(t.team || {}).id] = t.homeAway === 'home' ? 'h' : 'a'; });
     const plays = [], seen = new Set();
