@@ -1165,3 +1165,6 @@ body.night .fs-toast { background: #fff; color: #000; }
 .fs-sim .sec { display: grid; gap: 6px; padding-top: 6px; border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
 .fs-sim .sec:first-child { border-top: 0; padding-top: 0; }
 .fs-sim .st { font-weight: 800; font-size: 14px; }
+
+/* Uyarı şeridi masaüstü ızgarasında tam genişlik kaplasın, menüyü kaydırmasın */
+.fs > .fs-snap { grid-column: 1 / -1; margin-bottom: 12px; }
