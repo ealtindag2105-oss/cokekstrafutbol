@@ -2603,49 +2603,85 @@ FS.simLam = (r) => {
   }
   return [best[1], best[2]];
 };
-FS.simRun = (lh, la, seed, n = 100) => {
+FS.simRun = (lh, la, seed, n = 100, X = {}) => {
   let s = seed >>> 0; const rnd = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
-  const pr = (l) => { const L = Math.exp(-l); let k = 0, p = rnd(); while (p > L) { k++; p *= rnd(); } return k; };
-  const o = { n, h: 0, d: 0, a: 0, g: 0, o3: 0, kg: 0, sc: {} };
+  const pr = (l) => { if (!(l > 0)) return 0; const L = Math.exp(-l); let k = 0, p = rnd(); while (p > L) { k++; p *= rnd(); } return k; };
+  const o = { n, h: 0, d: 0, a: 0, g: 0, o3: 0, kg: 0, g0: 0, ilkH: 0, ilkA: 0, sc: {}, c: null, k: null };
+  const ek = (lh2, la2, esik) => lh2 > 0 && la2 > 0 ? { t: 0, h: 0, a: 0, e: 0, ust: 0, esik, dag: {} } : null;
+  o.c = ek(X.ch, X.ca, 10); o.k = ek(X.kh, X.ka, 5);
   for (let i = 0; i < n; i++) {
     const x = pr(lh), y = pr(la); o.g += x + y;
     if (x > y) o.h++; else if (x === y) o.d++; else o.a++;
-    if (x + y >= 3) o.o3++; if (x && y) o.kg++;
-    const k = x + '-' + y; o.sc[k] = (o.sc[k] || 0) + 1;
+    if (x + y >= 3) o.o3++; if (x && y) o.kg++; if (!x && !y) o.g0++;
+    if (x + y) { if (rnd() < x / (x + y)) o.ilkH++; else o.ilkA++; }
+    const key = x + '-' + y; o.sc[key] = (o.sc[key] || 0) + 1;
+    [[o.c, X.ch, X.ca], [o.k, X.kh, X.ka]].forEach(([q, a, b]) => {
+      if (!q) return; const u = pr(a), v = pr(b), t = u + v; q.t += t;
+      if (u > v) q.h++; else if (u < v) q.a++; else q.e++;
+      if (t >= q.esik) q.ust++; q.dag[t] = (q.dag[t] || 0) + 1;
+    });
   }
   return o;
 };
 FS.simBox = (r) => {
   const L = FS.simLam(r);
   if (!L) return null;
+  const X = { ch: +r.xcH || 0, ca: +r.xcA || 0, kh: +r.xkH || 0, ka: +r.xkA || 0 };
   const w = FS.el('div', 'fs-sim'), body = FS.el('div', 'bd');
   const hd = FS.el('div', 'hd'); hd.append(FS.el('span', 'q', '🎲 Bu maçı 100 kez oynattık'));
   const btn = FS.el('button', 'tk', '🔁 Tekrar oynat'); btn.type = 'button'; hd.append(btn);
   let seed = 0; for (const c of r.home + '|' + r.away + '|' + (r.day || '')) seed = (Math.imul(seed, 31) + c.charCodeAt(0)) >>> 0;
   let tur = 1;
-  const show = (o) => {
-    body.textContent = '';
-    const bar = FS.el('div', 'bar');
-    [[r.home, o.h, 'h', r.home], ['Berabere', o.d, 'd'], [r.away, o.a, 'a', r.away]].forEach(([l, v, c, tm]) => {
+  const bar = (vals) => {
+    const b = FS.el('div', 'bar');
+    vals.forEach(([l, v, c, tm]) => {
       const sg = FS.el('div', 'sg ' + c); sg.style.flexGrow = String(Math.max(v, 12));
       const tp = FS.el('span', 'tp'); if (tm) tp.append(FS.badgeEl(tm)); tp.append(FS.el('b', '', String(v)));
-      sg.append(tp, FS.el('span', '', l)); bar.append(sg);
+      sg.append(tp, FS.el('span', '', l)); b.append(sg);
     });
-    const mx = Math.max(o.h, o.d, o.a), who = o.h === mx && o.h > o.a ? r.home : o.a === mx && o.a > o.h ? r.away : null;
-    const fark = Math.abs(o.h - o.a);
-    const sonuc = who ? (o.d === mx && who ? null : `${who} 100 maçın ${who === r.home ? o.h : o.a} tanesini kazandı` + (fark >= 30 ? '. Açık ara önde.' : fark >= 10 ? '. Önde ama garanti değil.' : '. Kıl payı önde, maç çok dengeli.')) : null;
-    const top = Object.entries(o.sc).sort((p, q) => q[1] - p[1]).slice(0, 3);
-    body.append(bar, FS.el('p', 'an', sonuc || (o.h === o.a ? `İki takım da ${o.h} kez kazandı; tam bir başa baş maç.` : `En çok çıkan sonuç beraberlik (${o.d} kez).`)));
-    const ls = FS.el('div', 'sst');
-    const it = (k, v) => { const d = FS.el('div', 'sk'); d.append(FS.el('small', '', k), FS.el('b', '', v)); ls.append(d); };
-    it('En çok çıkan skorlar', top.map(([k, v]) => `${k} (${v} kez)`).join(' · '));
-    it('Maç başına gol', FS.dec(o.g / o.n));
-    it('3 veya daha fazla gol', `${o.o3} maçta`);
-    it('İki takım da gol attı', `${o.kg} maçta`);
-    body.append(ls, FS.el('p', 'fs-note sm', `${tur}. tur. Her oyunda goller rastgele çekilir; ${r.home} ortalama ${FS.dec(L[0])}, ${r.away} ${FS.dec(L[1])} gol atacak şekilde (bahis oranlarına göre ayarlı). Tekrar oynatınca sayılar biraz değişir.`));
+    return b;
   };
-  btn.addEventListener('click', () => { tur++; show(FS.simRun(L[0], L[1], seed + tur * 7919)); });
-  show(FS.simRun(L[0], L[1], seed));
+  const kim = (h, a, n, ne) => { const f = Math.abs(h - a); if (f < 5) return `İki takım da yaklaşık eşit (${h}'e ${a}).`; const t = h > a ? r.home : r.away; return `${t} ${Math.max(h, a)} maçta daha çok ${ne}` + (f >= 30 ? '; açık ara önde.' : f >= 10 ? '; önde.' : '; kıl payı önde.'); };
+  const enCok = (dag) => Object.entries(dag).sort((p, q) => q[1] - p[1])[0];
+  const show = (o) => {
+    body.textContent = '';
+    // Sonuç
+    const s1 = FS.el('div', 'sec'); s1.append(FS.el('div', 'st', '🏆 Kim kazandı?'));
+    s1.append(bar([[r.home, o.h, 'h', r.home], ['Berabere', o.d, 'd'], [r.away, o.a, 'a', r.away]]));
+    const mx = Math.max(o.h, o.d, o.a), who = o.h === mx && o.h > o.a ? r.home : o.a === mx && o.a > o.h ? r.away : null, fark = Math.abs(o.h - o.a);
+    s1.append(FS.el('p', 'an', who && o.d < mx ? `${who} 100 maçın ${who === r.home ? o.h : o.a} tanesini kazandı` + (fark >= 30 ? '. Açık ara önde.' : fark >= 10 ? '. Önde ama garanti değil.' : '. Kıl payı önde, maç çok dengeli.') : o.h === o.a ? `İki takım da ${o.h} kez kazandı; tam bir başa baş maç.` : `En çok çıkan sonuç beraberlik (${o.d} kez).`));
+    body.append(s1);
+    const grid = (items) => { const g = FS.el('div', 'sst'); items.forEach(([k, v]) => { const d = FS.el('div', 'sk'); d.append(FS.el('small', '', k), FS.el('b', '', v)); g.append(d); }); return g; };
+    // Goller
+    const top = Object.entries(o.sc).sort((p, q) => q[1] - p[1]).slice(0, 3);
+    const s2 = FS.el('div', 'sec'); s2.append(FS.el('div', 'st', '⚽ Goller'));
+    s2.append(grid([
+      ['En çok çıkan skorlar', top.map(([k, v]) => `${k} (${v} kez)`).join(' · ')],
+      ['Maç başına gol', FS.dec(o.g / o.n)],
+      ['3 veya daha fazla gol', `${o.o3} maçta`],
+      ['İki takım da gol attı', `${o.kg} maçta`],
+      ['İlk golü atan', `${r.home} ${o.ilkH} · ${r.away} ${o.ilkA}` + (o.g0 ? ` · golsüz ${o.g0}` : '')],
+    ]));
+    body.append(s2);
+    // Korner ve kart
+    [[o.c, '🚩 Kornerler', 'korner kullandı', 'korner'], [o.k, '🟨 Kartlar', 'kart gördü', 'kart']].forEach(([q, ba, ne, ad]) => {
+      if (!q) return;
+      const s = FS.el('div', 'sec'); s.append(FS.el('div', 'st', ba));
+      s.append(bar([[r.home, q.h, 'h', r.home], ['Eşit', q.e, 'd'], [r.away, q.a, 'a', r.away]]));
+      s.append(FS.el('p', 'an', kim(q.h, q.a, o.n, ne)));
+      const ec = enCok(q.dag);
+      s.append(grid([
+        ['Maç başına ' + ad, FS.dec(q.t / o.n)],
+        [`${q.esik} veya daha fazla ${ad}`, `${q.ust} maçta`],
+        ['En sık çıkan toplam', `${ec[0]} ${ad} (${ec[1]} kez)`],
+      ]));
+      body.append(s);
+    });
+    const yok = [!o.c && 'korner', !o.k && 'kart'].filter(Boolean);
+    body.append(FS.el('p', 'fs-note sm', `${tur}. tur. Her oyunda goller, kornerler ve kartlar rastgele çekilir; ortalamalar bahis oranlarına ve iki takımın bu sezonki maçlarına göre ayarlı (gol: ${r.home} ${FS.dec(L[0])}, ${r.away} ${FS.dec(L[1])}).` + (yok.length ? ` Bu lig için ${yok.join(' ve ')} verisi yok.` : '') + ' Tekrar oynatınca sayılar biraz değişir.'));
+  };
+  btn.addEventListener('click', () => { tur++; show(FS.simRun(L[0], L[1], seed + tur * 7919, 100, X)); });
+  show(FS.simRun(L[0], L[1], seed, 100, X));
   w.append(hd, body);
   return w;
 };

@@ -1162,3 +1162,6 @@ body.night .fs-toast { background: #fff; color: #000; }
 .fs-sim .sst .sk { display: grid; gap: 2px; padding: 7px 9px; border-radius: 9px; background: color-mix(in srgb, currentColor 5%, transparent); }
 .fs-sim .sst .sk small { opacity: .7; font-size: 12px; }
 .fs-sim .sst .sk b { font-size: 14px; }
+.fs-sim .sec { display: grid; gap: 6px; padding-top: 6px; border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+.fs-sim .sec:first-child { border-top: 0; padding-top: 0; }
+.fs-sim .st { font-weight: 800; font-size: 14px; }
