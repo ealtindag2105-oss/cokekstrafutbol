@@ -1145,3 +1145,19 @@ body.night .fs-toast { background: #fff; color: #000; }
 .fs-fav1 .hero .fs-badge, .fs-fav1 .it .fs-badge { width: 26px; height: 26px; flex: none; }
 .fs-fav1 .it.r .tm { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 4px; }
 .fs-fav1 .it.r .tm .fs-badge { width: 16px; height: 16px; }
+
+.fs-sim { border: 2px solid #6c5ce7; border-radius: 14px; padding: 12px 14px; display: grid; gap: 8px; background: color-mix(in srgb, #6c5ce7 7%, transparent); }
+.fs-sim .hd { display: flex; align-items: center; gap: 8px; justify-content: space-between; flex-wrap: wrap; }
+.fs-sim .hd .q { font-weight: 800; font-size: 15px; }
+.fs-sim .hd button { font: inherit; font-size: 13px; font-weight: 700; border: 0; border-radius: 999px; padding: 6px 12px; background: #6c5ce7; color: #fff; cursor: pointer; }
+.fs-sim .bd { display: grid; gap: 8px; }
+.fs-sim .bar { display: flex; gap: 3px; border-radius: 10px; overflow: hidden; }
+.fs-sim .bar .sg { display: grid; gap: 2px; padding: 7px 8px; min-width: 0; font-size: 12px; color: #fff; }
+.fs-sim .bar .sg > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .9; }
+.fs-sim .bar .sg.h { background: #2e7d32; } .fs-sim .bar .sg.d { background: #7d8590; } .fs-sim .bar .sg.a { background: #1565c0; }
+.fs-sim .bar .tp { display: flex; align-items: center; gap: 5px; } .fs-sim .bar .tp b { font-size: 17px; }
+.fs-sim .bar .fs-badge { width: 20px; height: 20px; font-size: 9px; border-width: 2px; }
+.fs-sim .an { margin: 0; font-weight: 600; }
+.fs-sim .ls { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+.fs-sim .ls .it { display: grid; gap: 2px; padding: 7px 9px; border-radius: 9px; background: color-mix(in srgb, currentColor 5%, transparent); }
+.fs-sim .ls small { opacity: .7; font-size: 12px; }
