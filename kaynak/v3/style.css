@@ -1158,6 +1158,7 @@ body.night .fs-toast { background: #fff; color: #000; }
 .fs-sim .bar .tp { display: flex; align-items: center; gap: 5px; } .fs-sim .bar .tp b { font-size: 17px; }
 .fs-sim .bar .fs-badge { width: 20px; height: 20px; font-size: 9px; border-width: 2px; }
 .fs-sim .an { margin: 0; font-weight: 600; }
-.fs-sim .ls { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
-.fs-sim .ls .it { display: grid; gap: 2px; padding: 7px 9px; border-radius: 9px; background: color-mix(in srgb, currentColor 5%, transparent); }
-.fs-sim .ls small { opacity: .7; font-size: 12px; }
+.fs-sim .sst { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+.fs-sim .sst .sk { display: grid; gap: 2px; padding: 7px 9px; border-radius: 9px; background: color-mix(in srgb, currentColor 5%, transparent); }
+.fs-sim .sst .sk small { opacity: .7; font-size: 12px; }
+.fs-sim .sst .sk b { font-size: 14px; }

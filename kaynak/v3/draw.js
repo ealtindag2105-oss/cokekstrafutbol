@@ -2636,8 +2636,8 @@ FS.simBox = (r) => {
     const sonuc = who ? (o.d === mx && who ? null : `${who} 100 maçın ${who === r.home ? o.h : o.a} tanesini kazandı` + (fark >= 30 ? '. Açık ara önde.' : fark >= 10 ? '. Önde ama garanti değil.' : '. Kıl payı önde, maç çok dengeli.')) : null;
     const top = Object.entries(o.sc).sort((p, q) => q[1] - p[1]).slice(0, 3);
     body.append(bar, FS.el('p', 'an', sonuc || (o.h === o.a ? `İki takım da ${o.h} kez kazandı; tam bir başa baş maç.` : `En çok çıkan sonuç beraberlik (${o.d} kez).`)));
-    const ls = FS.el('div', 'ls');
-    const it = (k, v) => { const d = FS.el('div', 'it'); d.append(FS.el('small', '', k), FS.el('b', '', v)); ls.append(d); };
+    const ls = FS.el('div', 'sst');
+    const it = (k, v) => { const d = FS.el('div', 'sk'); d.append(FS.el('small', '', k), FS.el('b', '', v)); ls.append(d); };
     it('En çok çıkan skorlar', top.map(([k, v]) => `${k} (${v} kez)`).join(' · '));
     it('Maç başına gol', FS.dec(o.g / o.n));
     it('3 veya daha fazla gol', `${o.o3} maçta`);
