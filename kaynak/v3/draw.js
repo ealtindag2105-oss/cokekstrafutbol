@@ -774,8 +774,9 @@ FS.todayCard = (r, now, pc) => {
     teams.append(side(r.home, r.hRank, r.hForm, r.homeRec, 'iç saha', r.hg, r.ag), side(r.away, r.aRank, r.aForm, r.awayRec, 'dış saha', r.ag, r.hg));
     const prob = FS.el('div', 'prob');
     if (r.pH != null) {
-      [['1', r.pH, 'h'], ['X', r.pD, 'd'], ['2', r.pA, 'a']].forEach(([l, v, c]) => {
+      [['1', r.pH, 'h', r.oh], ['X', r.pD, 'd', r.od], ['2', r.pA, 'a', r.oa]].forEach(([l, v, c, o]) => {
         const seg = FS.el('span', 'seg ' + c, `${l} %${v}`);
+        if (+o > 1) seg.append(FS.el('small', 'od', FS.oran(o)));
         seg.style.flexGrow = String(Math.max(v, 12));
         prob.append(seg);
       });
@@ -790,7 +791,7 @@ FS.todayCard = (r, now, pc) => {
     };
     stats.append(
       stat('Gol beklentisi', `${FS.dec(r.xgH)}–${FS.dec(r.xgA)}`, `toplam ${FS.dec(r.xgT)}`),
-      stat('2.5 gol üst', pc(r.pO25), `sezonda ${pc(r.o25)}`, r.pO25 ?? r.o25),
+      stat('2.5 gol üst', pc(r.pO25), (+r.ov > 1 ? `oran Ü ${FS.oran(r.ov)}${+r.un > 1 ? ' · A ' + FS.oran(r.un) : ''} · ` : '') + `sezonda ${pc(r.o25)}`, r.pO25 ?? r.o25),
       stat('KG var', pc(r.btts), 'sezonda', r.btts),
     );
     b.append(when, teams, prob, stats);
@@ -1660,7 +1661,7 @@ dash.draw('turk-blok', (box) => {
     b.type = 'button';
     const dl = FS.gunAd(r.day), sc = r.hg != null ? `${r.hg} - ${r.ag}` : (FS.tum() && dl ? dl + ' ' : '') + r.time;
     b.append(FS.el('span', 'lg', r.cup ? `${r.flag} ${r.short}` : ''), FS.badgeEl(r.home, 'sm b1'), FS.el('span', 'h', r.home), FS.el('b', 'sc', r.state === 'in' ? `${sc} · ${r.clock}` : sc), FS.el('span', 'a', r.away), FS.badgeEl(r.away, 'sm b2'));
-    if (r.pH != null && r.state !== 'post') b.append(FS.el('small', 'pr', `1 %${r.pH} · X %${r.pD} · 2 %${r.pA}`));
+    if (r.pH != null && r.state !== 'post') b.append(FS.el('small', 'pr', `1 %${r.pH} · X %${r.pD} · 2 %${r.pA}` + FS.oranStr(r)));
     b.onclick = () => FS.detay(r);
     ls.append(b);
   });
@@ -2091,7 +2092,7 @@ FS.macListe = (rows, now) => {
         });
         const ex = FS.el('span', 'ex');
         if (r.state === 'post' && r.favHit) ex.append(FS.el('small', 'fv ' + (r.favHit === 'evet' ? 'ok' : 'no'), r.favHit === 'evet' ? '✓ favori' : '✗ sürpriz'));
-        else if (r.pH != null && r.state !== 'post') ex.append(FS.el('small', 'pr', `1 %${r.pH} · X %${r.pD} · 2 %${r.pA}`));
+        else if (r.pH != null && r.state !== 'post') ex.append(FS.el('small', 'pr', `1 %${r.pH} · X %${r.pD} · 2 %${r.pA}` + FS.oranStr(r)));
         if (FS.kupon && FS.kupon().some((x) => x.key === r.key)) ex.append(FS.el('small', 'kp', '🎫'));
         b.append(t, tms, scs, ex);
         b.onclick = () => FS.detay(r);
@@ -2685,3 +2686,7 @@ FS.simBox = (r) => {
   w.append(hd, body);
   return w;
 };
+
+// Bahis oranı biçimi: 1,45
+FS.oran = (v) => (+v).toFixed(2).replace('.', ',');
+FS.oranStr = (r) => (+r.oh > 1 && +r.od > 1 && +r.oa > 1 ? ` · oran ${FS.oran(r.oh)} / ${FS.oran(r.od)} / ${FS.oran(r.oa)}` : '');

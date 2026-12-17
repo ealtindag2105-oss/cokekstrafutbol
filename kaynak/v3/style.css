@@ -1168,3 +1168,7 @@ body.night .fs-toast { background: #fff; color: #000; }
 
 /* Uyarı şeridi masaüstü ızgarasında tam genişlik kaplasın, menüyü kaydırmasın */
 .fs > .fs-snap { grid-column: 1 / -1; margin-bottom: 12px; }
+
+/* Maç kartında bahis oranı (1/X/2 kutucuklarının altında) */
+.fs-today .prob .seg, .fs-modal .prob .seg { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.prob .seg .od { font-size: 12px; font-weight: 600; opacity: .85; margin-top: 2px; }
